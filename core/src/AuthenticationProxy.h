@@ -1,26 +1,5 @@
-/*
- * AuthenticationProxy.h - declaration of class AuthenticationProxy
- *
- * Copyright (c) 2020-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2020-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
@@ -52,7 +31,7 @@ public:
 		return m_protocolErrorOccurred;
 	}
 
-	void setAuthenticationTypes( const AuthenticationMethods& authenticationTypes )
+	void setAuthenticationTypes(const AuthenticationMethods& authenticationTypes)
 	{
 		lock();
 		m_authenticationTypes = authenticationTypes;
@@ -63,30 +42,30 @@ public:
 
 	AuthenticationMethods authenticationTypes()
 	{
-		QMutexLocker l( &m_mutex );
+		QMutexLocker l(&m_mutex);
 		return m_authenticationTypes;
 	}
 
-	bool waitForAuthenticationMethods( int timeout )
+	bool waitForAuthenticationMethods(int timeout)
 	{
 		QMutex m;
-		QMutexLocker l( &m );
-		if( authenticationTypes().isEmpty() == false )
+		QMutexLocker l(&m);
+		if (authenticationTypes().isEmpty() == false)
 		{
 			return true;
 		}
-		return m_authenticationMethodsAvailable.wait( &m, timeout );
+		return m_authenticationMethodsAvailable.wait(&m, timeout);
 	}
 
 	AuthenticationCredentials credentials()
 	{
-		QMutexLocker l( &m_mutex );
+		QMutexLocker l(&m_mutex);
 		return m_credentials;
 	}
 
-	void setCredentials( const AuthenticationCredentials& credentials )
+	void setCredentials(const AuthenticationCredentials& credentials)
 	{
-		QMutexLocker l( &m_mutex );
+		QMutexLocker l(&m_mutex);
 		m_credentials = credentials;
 	}
 
@@ -114,5 +93,4 @@ private:
 	AuthenticationCredentials m_credentials;
 	AuthenticationMethods m_authenticationTypes;
 	QWaitCondition m_authenticationMethodsAvailable;
-
 };

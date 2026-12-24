@@ -1,26 +1,5 @@
-/*
- * WebApiPlugin.cpp - implementation of WebApiPlugin class
- *
- * Copyright (c) 2020-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2020-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "CommandLineIO.h"
 #include "WebApiConfigurationPage.h"
@@ -28,19 +7,20 @@
 #include "WebApiPlugin.h"
 
 
-WebApiPlugin::WebApiPlugin( QObject* parent ) :
-	QObject( parent ),
-	m_configuration( &VeyonCore::config() ),
-	m_httpServerThread( this ),
-	m_commands( {
-		{ QStringLiteral("runserver"), tr( "Run WebAPI server" ) }
-	} )
+WebApiPlugin::WebApiPlugin(QObject* parent) :
+	QObject(parent),
+	m_configuration(&VeyonCore::config()),
+	m_httpServerThread(this),
+	m_commands({
+		{QStringLiteral("help"), tr("Show help about command")},
+		{QStringLiteral("runserver"), tr("Run WebAPI server")}
+	})
 {
-	if( VeyonCore::component() == VeyonCore::Component::Service &&
-		m_configuration.httpServerEnabled() )
+	if (VeyonCore::component() == VeyonCore::Component::Service &&
+		m_configuration.httpServerEnabled())
 	{
-		connect( VeyonCore::instance(), &VeyonCore::initialized,
-				 this, &WebApiPlugin::startHttpServerThread );
+		connect(VeyonCore::instance(), &VeyonCore::initialized,
+				this, &WebApiPlugin::startHttpServerThread);
 	}
 }
 
@@ -48,10 +28,10 @@ WebApiPlugin::WebApiPlugin( QObject* parent ) :
 
 WebApiPlugin::~WebApiPlugin()
 {
-	if( m_httpServerThread.isRunning() )
+	if (m_httpServerThread.isRunning())
 	{
 		m_httpServerThread.quit();
-		m_httpServerThread.wait( ServerThreadTerminationTimeout );
+		m_httpServerThread.wait(ServerThreadTerminationTimeout);
 	}
 }
 
@@ -59,25 +39,42 @@ WebApiPlugin::~WebApiPlugin()
 
 ConfigurationPage* WebApiPlugin::createConfigurationPage()
 {
-	return new WebApiConfigurationPage( m_configuration );
+	return new WebApiConfigurationPage(m_configuration);
 }
 
 
 
-CommandLinePluginInterface::RunResult WebApiPlugin::handle_runserver( const QStringList& arguments )
+CommandLinePluginInterface::RunResult WebApiPlugin::handle_help(const QStringList& arguments)
+{
+	const auto command = arguments.value(0);
+
+	if (command.isEmpty() || command == QLatin1String("runserver"))
+	{
+		CommandLineIO::printUsage(QStringLiteral("webapi"), QStringLiteral("runserver"), {});
+		CommandLineIO::printDescription(tr("Runs the WebAPI server in the foreground with the configured settings "
+										   "until the program is terminated."));
+		return NoResult;
+	}
+
+	return InvalidCommand;
+}
+
+
+
+CommandLinePluginInterface::RunResult WebApiPlugin::handle_runserver(const QStringList& arguments)
 {
 	Q_UNUSED(arguments)
 
-	m_httpServer = new WebApiHttpServer{ m_configuration };
+	m_httpServer = new WebApiHttpServer{m_configuration};
 
-	if( m_httpServer->start() == false )
+	if (m_httpServer->start() == false)
 	{
-		CommandLineIO::error( tr( "Failed to start WebAPI server at port %1" ).arg( m_configuration.httpServerPort() ) );
+		CommandLineIO::error(tr("Failed to start WebAPI server at port %1").arg(m_configuration.httpServerPort()));
 
 		return Failed;
 	}
 
-	CommandLineIO::info( tr("WebAPI server running at port %1").arg( m_configuration.httpServerPort() ) );
+	CommandLineIO::info(tr("WebAPI server running at port %1").arg(m_configuration.httpServerPort()));
 
 	return VeyonCore::instance()->exec() == 0 ? Successful : Failed;
 }
@@ -86,10 +83,10 @@ CommandLinePluginInterface::RunResult WebApiPlugin::handle_runserver( const QStr
 
 void WebApiPlugin::startHttpServerThread()
 {
-	m_httpServer = new WebApiHttpServer{ m_configuration };
-	m_httpServer->moveToThread( &m_httpServerThread );
+	m_httpServer = new WebApiHttpServer{m_configuration};
+	m_httpServer->moveToThread(&m_httpServerThread);
 
-	connect( &m_httpServerThread, &QThread::started, m_httpServer, &WebApiHttpServer::start );
+	connect(&m_httpServerThread, &QThread::started, m_httpServer, &WebApiHttpServer::start);
 
 	m_httpServerThread.start();
 }

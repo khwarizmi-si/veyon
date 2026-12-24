@@ -1,6 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
-<TS version="2.1" language="uk">
+<?xml version="1.0" ?><!DOCTYPE TS><TS version="2.1" language="uk">
 <context>
     <name>AboutDialog</name>
     <message>
@@ -1727,6 +1725,10 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Не вдалося надіслати повідомлення керування можливістю на вузол %1</translation>
     </message>
     <message>
+        <source>Failed to control feature on host %1</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Feature-related CLI operations</source>
         <translation>Пов&apos;язані із можливістю дії командного рядка</translation>
     </message>
@@ -1736,10 +1738,105 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
+    <name>FileCollectController</name>
+    <message>
+        <source>The collection was cancelled.</source>
+        <translation>Збирання було скасовано.</translation>
+    </message>
+    <message>
+        <source>The file transfer was interrupted.</source>
+        <translation>Передавання файла було перервано.</translation>
+    </message>
+    <message>
+        <source>The announced file size is invalid.</source>
+        <translation>Оголошений розмір файла є некоректним.</translation>
+    </message>
+    <message>
+        <source>The file name is not supported on this computer.</source>
+        <translation>Назва файла не підтримується на цьому комп&apos;ютері.</translation>
+    </message>
+    <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation>У каталозі виведення міститься прихований каталог.</translation>
+    </message>
+    <message>
+        <source>The output directory could not be created.</source>
+        <translation>Не вдалося створити каталог результатів.</translation>
+    </message>
+    <message>
+        <source>The output path is outside of the collection directory.</source>
+        <translation>Шлях до результатів перебуває поза каталогом збирання.</translation>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
+        <translation>Файл результатів вже існує.</translation>
+    </message>
+    <message>
+        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
+        <translation>Не вдалося відкрити файл результатів для запису. Можливо, це посилання або файл належить іншому користувачеві.</translation>
+    </message>
+    <message>
+        <source>The file is larger than announced.</source>
+        <translation>Файл є більшим, ніж було оголошено.</translation>
+    </message>
+    <message>
+        <source>The output file could not be written.</source>
+        <translation>Не вдалося записати файл результатів.</translation>
+    </message>
+    <message>
+        <source>The file was skipped on the computer because it is still open in an application.</source>
+        <translation>Файл на комп&apos;ютері було пропущено, оскільки його все ще відкрито у якійсь програмі.</translation>
+    </message>
+    <message>
+        <source>The file transfer was not started.</source>
+        <translation>Передавання файла не було розпочато.</translation>
+    </message>
+</context>
+<context>
     <name>FileCollectDialog</name>
     <message>
         <source>File transfer</source>
         <translation>Передавання файлів</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Параметри</translation>
+    </message>
+    <message>
+        <source>Subfolder handling</source>
+        <translation>Обробка підтек</translation>
+    </message>
+    <message>
+        <source>*.* or *.docx;*.pdf (leave empty for all files)</source>
+        <translation>*.* або *.docx;*.pdf (не заповнюйте, якщо слід обробити усі файли)</translation>
+    </message>
+    <message>
+        <source>File pattern</source>
+        <translation>Взірець назви файла</translation>
+    </message>
+    <message>
+        <source>Local destination directory</source>
+        <translation>Локальний каталог призначення</translation>
+    </message>
+    <message>
+        <source>Relative (Documents/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
+        <translation>Відносний (Documents/) або абсолютний (/tmp/ або C:\TMP) шлях чи порожнє значення для налаштованого каталогу</translation>
+    </message>
+    <message>
+        <source>Source directory on remote computers</source>
+        <translation>Початковий каталог на віддалених комп&apos;ютерах</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Типове</translation>
+    </message>
+    <message>
+        <source>Files in source directory only</source>
+        <translation>Лише файли у початковому каталозі</translation>
+    </message>
+    <message>
+        <source>Files in source directory and subdirectories</source>
+        <translation>Файли у початковому каталозі та його підкаталогах</translation>
     </message>
     <message>
         <source>Collected files</source>
@@ -1750,12 +1847,16 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Загальний поступ</translation>
     </message>
     <message>
-        <source>Output directory</source>
-        <translation>Каталог виведення</translation>
-    </message>
-    <message>
         <source>Start</source>
         <translation>Почати</translation>
+    </message>
+    <message>
+        <source>Select destination directory</source>
+        <translation>Виберіть каталог призначення</translation>
+    </message>
+    <message>
+        <source>Open output directory</source>
+        <translation>Відкрити катало виведених даних</translation>
     </message>
     <message>
         <source>Enter collection name</source>
@@ -1773,6 +1874,18 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
         <translation>Каталогу результатів «%1» не існує, і його не вдалося створити. Будь ласка, перевірте налаштування і права доступу до файлів для налаштованого каталогу призначення.</translation>
     </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
+        <translation>&lt;b&gt;Попередження:&lt;/b&gt; збирання було скасовано. Файли, які не вдалося зібрати, позначено у списку вище.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;Попередження:&lt;/b&gt; не вдалося зібрати 1 файл. Його позначено у списку вище, причину показано у підказці.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;Попередження:&lt;/b&gt; не вдалося зібрати файли (%1). Їх позначено у списку вище, причину показано у підказці.</translation>
+    </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
@@ -1788,6 +1901,18 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>Number of files</source>
         <translation>Кількість файлів</translation>
     </message>
+    <message>
+        <source>1 file could not be collected.</source>
+        <translation>Не вдалося зібрати 1 файл.</translation>
+    </message>
+    <message>
+        <source>%1 files could not be collected.</source>
+        <translation>Не вдалося зібрати файли: %1.</translation>
+    </message>
+    <message>
+        <source>%1 (%2 not collected)</source>
+        <translation>%1 (не зібрано: %2)</translation>
+    </message>
 </context>
 <context>
     <name>FileTransferConfigurationPage</name>
@@ -1798,6 +1923,10 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>Settings for distributing files</source>
         <translation>Параметри для поширення файлів</translation>
+    </message>
+    <message>
+        <source>Allow master to choose the destination directory</source>
+        <translation>Дозволити Veyon Master вибирати каталог призначення</translation>
     </message>
     <message>
         <source>Settings for collecting files</source>
@@ -1927,8 +2056,8 @@ Make sure that the names of the keys belonging to each other are identical on al
 <context>
     <name>FileTransferController</name>
     <message>
-        <source>Could not open file %1 for reading! Please check your permissions!</source>
-        <translation>Не вдалося відкрити файл %1 для читання! Будь ласка, перевірте, чи маєте ви достатні права доступу!</translation>
+        <source>Could not open file %1 for reading. Please check your permissions. The file will be skipped, remaining files will still be transferred.</source>
+        <translation>Не вдалося відкрити файл %1 для читання. Будь ласка, перевірте ваші права доступу. Файл буде пропущено. Решту файлів буде передано.</translation>
     </message>
 </context>
 <context>
@@ -1940,6 +2069,14 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>Options</source>
         <translation>Параметри</translation>
+    </message>
+    <message>
+        <source>Destination directory on remote computers:</source>
+        <translation>Каталог призначення на віддалених комп&apos;ютерах:</translation>
+    </message>
+    <message>
+        <source>Relative (Desktop/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
+        <translation>Відносний (Desktop/) або абсолютний (/tmp/ або C:\TMP) шлях чи порожнє значення для налаштованого каталогу</translation>
     </message>
     <message>
         <source>Overwrite existing files</source>
@@ -1964,6 +2101,10 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>Start</source>
         <translation>Почати</translation>
+    </message>
+    <message>
+        <source>File transfer error</source>
+        <translation>Помилка передавання файла</translation>
     </message>
 </context>
 <context>
@@ -2011,6 +2152,18 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>Are you sure you want to skip transferring the file %1?</source>
         <translation>Ви справді хочете пропустити передавання файла %1?</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory is invalid.</source>
+        <translation>Не вдалося отримати файл, оскільки каталог призначення є некоректним.</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory could not be created.</source>
+        <translation>Не вдалося отримати файл, оскільки не вдалося створити каталог призначення.</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because its name is invalid.</source>
+        <translation>Не вдалося отримати файл, оскільки його назва є некоректною.</translation>
     </message>
     <message>
         <source>Could not receive file %1 as it already exists.</source>
@@ -2376,8 +2529,8 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Атрибути об’єкта</translation>
     </message>
     <message>
-        <source>e.g. name or description</source>
-        <translation>наприклад назва чи опис</translation>
+        <source>e.g. name, ou or description</source>
+        <translation>наприклад, назва, ou або опис</translation>
     </message>
     <message>
         <source>Hostnames stored as fully qualified domain names (FQDN, e.g. myhost.example.org)</source>
@@ -2488,6 +2641,10 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Параметри запиту</translation>
     </message>
     <message>
+        <source>Query user groups from user attribute</source>
+        <translation>Запитувати групи користувача з атрибута користувача</translation>
+    </message>
+    <message>
         <source>Query nested user groups (supported by AD only)</source>
         <translation>Опитати вкладені групи користувачів (лише для AD)</translation>
     </message>
@@ -2528,8 +2685,28 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Перевірки інтеграції</translation>
     </message>
     <message>
+        <source>User groups</source>
+        <translation>Групи користувачів</translation>
+    </message>
+    <message>
+        <source>List all user groups</source>
+        <translation>Вивести список усіх груп користувача</translation>
+    </message>
+    <message>
         <source>List all groups of a user</source>
         <translation>Список усіх груп користувача</translation>
+    </message>
+    <message>
+        <source>Locations</source>
+        <translation>Місця</translation>
+    </message>
+    <message>
+        <source>List all computers at a specific location</source>
+        <translation>Вивести список усіх комп&apos;ютерів у вказаному місці</translation>
+    </message>
+    <message>
+        <source>Computers</source>
+        <translation>Комп&apos;ютери</translation>
     </message>
     <message>
         <source>List all groups of a computer</source>
@@ -2538,10 +2715,6 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>Get computer object by IP address</source>
         <translation>Отримати об’єкт комп’ютера за IP-адресою</translation>
-    </message>
-    <message>
-        <source>List all entries of a location</source>
-        <translation>Вивести список усіх записів місця</translation>
     </message>
     <message>
         <source>List all locations</source>
@@ -3074,8 +3247,8 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Зберегти параметри до файла</translation>
     </message>
     <message>
-        <source>Ctrl+S</source>
-        <translation>Ctrl+S</translation>
+        <source>Ctrl+Shift+S</source>
+        <translation>Ctrl+Shift+S</translation>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
@@ -3154,12 +3327,32 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>Засіб налаштовування Veyon %1</translation>
     </message>
     <message>
+        <source>Apply configuration (%1)</source>
+        <translation>Застосувати налаштування (%1)</translation>
+    </message>
+    <message>
         <source>Load settings from file</source>
         <translation>Завантажити параметри з файла</translation>
     </message>
     <message>
         <source>JSON files (*.json)</source>
         <translation>файли JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>Could not open the file %1 for reading: %2</source>
+        <translation>Не вдалося відкрити файл %1 для читання: %2</translation>
+    </message>
+    <message>
+        <source>The file %1 does not contain valid settings.</source>
+        <translation>Файл %1 не містить коректних параметрів.</translation>
+    </message>
+    <message>
+        <source>Could not open the file %1 for writing: %2</source>
+        <translation>Не вдалося відкрити файл %1 для запису: %2</translation>
+    </message>
+    <message>
+        <source>Could not write the settings to the file %1.</source>
+        <translation>Не вдалося записати параметри до файла %1.</translation>
     </message>
     <message>
         <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
@@ -3249,10 +3442,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>Знімки вікон</translation>
     </message>
     <message>
-        <source>User interface</source>
-        <translation>Інтерфейс користувача</translation>
-    </message>
-    <message>
         <source>Text color</source>
         <translation>Колір тексту</translation>
     </message>
@@ -3265,20 +3454,12 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>Колір тла</translation>
     </message>
     <message>
-        <source>Thumbnail spacing</source>
-        <translation>Інтервали між мініатюрами</translation>
-    </message>
-    <message>
         <source> px</source>
         <translation>пк</translation>
     </message>
     <message>
         <source>Auto</source>
         <translation>Авто</translation>
-    </message>
-    <message>
-        <source>Computer thumbnail caption</source>
-        <translation>Підпис мініатюри комп&apos;ютера</translation>
     </message>
     <message>
         <source>Computer and user name</source>
@@ -3301,16 +3482,8 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>Користувач і назва комп&apos;ютера</translation>
     </message>
     <message>
-        <source>Thumbnail update interval</source>
-        <translation>Інтервал оновлення мініатюри</translation>
-    </message>
-    <message>
         <source>Sort order</source>
         <translation>Критерій упорядковування</translation>
-    </message>
-    <message>
-        <source>Thumbnail aspect ratio</source>
-        <translation>Співвідношення розмірів мініатюри</translation>
     </message>
     <message>
         <source>Highest</source>
@@ -3331,14 +3504,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <message>
         <source>Lowest</source>
         <translation>Найнижча</translation>
-    </message>
-    <message>
-        <source>Image quality in monitoring mode</source>
-        <translation>Якість зображення у режимі стеження</translation>
-    </message>
-    <message>
-        <source>Remote access image quality</source>
-        <translation>Якість зображення віддаленого доступу</translation>
     </message>
     <message>
         <source>Identify users in guest sessions</source>
@@ -3362,7 +3527,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Guest user identity extension</source>
-        <translation type="unfinished"></translation>
+        <translation>Розширення профілю гостьового користувача</translation>
     </message>
     <message>
         <source>None</source>
@@ -3370,11 +3535,11 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Prefix</source>
-        <translation type="unfinished"></translation>
+        <translation>Префікс</translation>
     </message>
     <message>
         <source>Suffix</source>
-        <translation type="unfinished"></translation>
+        <translation>Суфікс</translation>
     </message>
     <message>
         <source>Behaviour</source>
@@ -3477,6 +3642,62 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>Шаблони налаштувань</translation>
     </message>
     <message>
+        <source>Monitoring view</source>
+        <translation>Панель спостереження</translation>
+    </message>
+    <message>
+        <source>Visibility mode</source>
+        <translation>Режим видимості</translation>
+    </message>
+    <message>
+        <source>Aspect ratio</source>
+        <translation>Співвідношення розмірів</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Звичайний</translation>
+    </message>
+    <message>
+        <source>Blurred</source>
+        <translation>Розмитий</translation>
+    </message>
+    <message>
+        <source>Hidden</source>
+        <translation>Прихований</translation>
+    </message>
+    <message>
+        <source>Grid spacing</source>
+        <translation>Інтервали у таблиці</translation>
+    </message>
+    <message>
+        <source>Image quality</source>
+        <translation>Якість зображення</translation>
+    </message>
+    <message>
+        <source>Display label</source>
+        <translation>Мітка дисплея</translation>
+    </message>
+    <message>
+        <source>Refresh rate</source>
+        <translation>Частота оновлення</translation>
+    </message>
+    <message>
+        <source>Grid sizing mode</source>
+        <translation>Режим масштабування таблиці</translation>
+    </message>
+    <message>
+        <source>Full-length labels (scales down all thumbnails)</source>
+        <translation>Повні мітки (зменшити масштаб усіх мініатюр)</translation>
+    </message>
+    <message>
+        <source>Maximized thumbnails (truncated labels)</source>
+        <translation>Максимізовані мініатюри (обрізані мітки)</translation>
+    </message>
+    <message>
+        <source>Remote access</source>
+        <translation>Віддалений доступ</translation>
+    </message>
+    <message>
         <source>Advanced</source>
         <translation>Додатково</translation>
     </message>
@@ -3548,8 +3769,12 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>Опитати віддалені доступні екрани щодо властивостей</translation>
     </message>
     <message>
-        <source>Identify users in guest sessions</source>
-        <translation>Ідентифікувати користувачів у гостьових сеансах</translation>
+        <source>Identify users</source>
+        <translation>Ідентифікувати користувачів</translation>
+    </message>
+    <message>
+        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
+        <translation>Натисніть цю кнопку, щоб попросити користувачів у гостьових сеансах на позначених комп&apos;ютерах повторно ввести свої імена.</translation>
     </message>
     <message>
         <source>Identification request</source>
@@ -3627,6 +3852,28 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <message>
         <source>Logon failed with given username and password. Please try again!</source>
         <translation>Не вдалося увійти на основі вказаних імені користувача і пароля. Будь ласка, повторіть спробу!</translation>
+    </message>
+</context>
+<context>
+    <name>PipeWireVncConfigurationWidget</name>
+    <message>
+        <source>PipeWire VNC server configuration</source>
+        <translation>Налаштування сервера VNC PipeWire</translation>
+    </message>
+    <message>
+        <source>Remember the screen sharing approval across restarts</source>
+        <translation>Запам&apos;ятовувати стан підтвердження оприлюднення екрана між перезапусками</translation>
+    </message>
+    <message>
+        <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
+        <translation>Жетон дозволу зберігається в каталозі стану користувача. Будь-яка програма, що працює від імені того самого користувача, може прочитати його та надати спільний доступ до екрана без запиту.</translation>
+    </message>
+</context>
+<context>
+    <name>PipeWireVncServer</name>
+    <message>
+        <source>Wayland VNC server (PipeWire/XDG Desktop Portal)</source>
+        <translation>Сервер VNC Wayland (Портал PipeWire/стільниці XDG)</translation>
     </message>
 </context>
 <context>
@@ -3717,10 +3964,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <message>
         <source>This command broadcasts a Wake-on-LAN (WOL) packet to the network in order to power on the computer with the given MAC address.</source>
         <translation>Ця команда транслює пакет Wake-on-LAN (WOL) до мережі з метою вмикання живлення на комп&apos;ютері із вказаною MAC-адресою.</translation>
-    </message>
-    <message>
-        <source>Please specify the command to display help for!</source>
-        <translation>Будь ласка, вкажіть команду, для якої слід показати довідку!</translation>
     </message>
     <message>
         <source>Confirm reboot</source>
@@ -4077,6 +4320,14 @@ Please save your work and close all programs.</source>
         <translation>Показувати сповіщення щодо віддаленого з&apos;єднання</translation>
     </message>
     <message>
+        <source>Maximum simultaneous server connections</source>
+        <translation>Максимальна кількість одночасних з&apos;єднань із сервером</translation>
+    </message>
+    <message>
+        <source>Limits simultaneous remote connections to protect the server against resource exhaustion.</source>
+        <translation>Обмежує кількість одночасних віддалених з&apos;єднань для захисту сервера від вичерпання ресурсів.</translation>
+    </message>
+    <message>
         <source>Hide tray icon</source>
         <translation>Сховати піктограму у лотку</translation>
     </message>
@@ -4113,6 +4364,14 @@ Please save your work and close all programs.</source>
 Typically this is required to support terminal servers.</source>
         <translation>Позначення цього пункту призведе до того, що служба запускатиме процес сервера для кожного інтерактивного сеансу на комп&apos;ютері.
 Типово, таке налаштування потрібне для реалізації підтримки термінальних серверів.</translation>
+    </message>
+    <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation>Введіть повний шлях значення регістру для читання контексту користувача сеансу.
+
+Приклад: HKEY_CURRENT_USER\Software\Example\ValueName</translation>
     </message>
     <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
@@ -4201,14 +4460,6 @@ Typically this is required to support terminal servers.</source>
     <message>
         <source>Value of a registry key</source>
         <translation>Значення ключа реєстру</translation>
-    </message>
-    <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>Якщо хочете, введіть формальний вираз із використанням захоплення даних для видобування частини назви комп&apos;ютера і використання її як показану назву комп&apos;ютера.
-
-Приклад: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
@@ -4436,6 +4687,22 @@ Example: [^-]*-(PC[0-9]*)</source>
         <source>Use the field below to type your message which will be sent to all selected users.</source>
         <translation>Використовуйте це поле, щоб набрати текст повідомлення, яке буде надіслано всім позначеним користувачам.</translation>
     </message>
+    <message>
+        <source>Title:</source>
+        <translation>Заголовок:</translation>
+    </message>
+    <message>
+        <source>Optional custom title for the message window</source>
+        <translation>Необов&apos;язковий нетиповий заголовок для вікна повідомлень</translation>
+    </message>
+    <message>
+        <source>Message from teacher</source>
+        <translation>Повідомлення від вчителя</translation>
+    </message>
+    <message>
+        <source>Message from %1</source>
+        <translation>Повідомлення від %1</translation>
+    </message>
 </context>
 <context>
     <name>TextMessageFeaturePlugin</name>
@@ -4552,10 +4819,6 @@ Example: [^-]*-(PC[0-9]*)</source>
         <translation>[ПОМИЛКА]</translation>
     </message>
     <message>
-        <source>Invalid command!</source>
-        <translation>Некоректна команда!</translation>
-    </message>
-    <message>
         <source>Invalid arguments given</source>
         <translation>Вказано некоректні аргументи</translation>
     </message>
@@ -4564,16 +4827,24 @@ Example: [^-]*-(PC[0-9]*)</source>
         <translation>Вказано недостатньо аргументів — скористайтеся командою «%1 help», щоб дізнатися більше</translation>
     </message>
     <message>
+        <source>No command given</source>
+        <translation>Не вказано команди</translation>
+    </message>
+    <message>
+        <source>Invalid command given</source>
+        <translation>Вказано некоректну команду</translation>
+    </message>
+    <message>
         <source>Plugin not licensed</source>
         <translation>Додаток не ліцензовано</translation>
     </message>
     <message>
-        <source>Unknown result!</source>
-        <translation>Невідомий результат!</translation>
-    </message>
-    <message>
         <source>Available commands:</source>
         <translation>Доступні команди:</translation>
+    </message>
+    <message>
+        <source>Unknown command result</source>
+        <translation>Невідомий результат команди</translation>
     </message>
     <message>
         <source>Available modules:</source>
@@ -4704,8 +4975,16 @@ Example: [^-]*-(PC[0-9]*)</source>
 <context>
     <name>WebApiPlugin</name>
     <message>
+        <source>Show help about command</source>
+        <translation>Показати довідку щодо команди</translation>
+    </message>
+    <message>
         <source>Run WebAPI server</source>
         <translation>Запустити сервер WebAPI</translation>
+    </message>
+    <message>
+        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
+        <translation>Запускає сервер WebAPI на передньому плані з налаштованими параметрами, доки роботу програми не буде завершено.</translation>
     </message>
     <message>
         <source>Failed to start WebAPI server at port %1</source>

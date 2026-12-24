@@ -1,30 +1,10 @@
-/*
- * DemoFeaturePlugin.h - declaration of DemoFeaturePlugin class
- *
- * Copyright (c) 2017-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
 #include <QGuiApplication>
+#include <QMutex>
 
 #include "ConfigurationPagePluginInterface.h"
 #include "DemoConfiguration.h"
@@ -58,17 +38,17 @@ public:
 	};
 	Q_ENUM(Argument)
 
-	explicit DemoFeaturePlugin( QObject* parent = nullptr );
+	explicit DemoFeaturePlugin(QObject* parent = nullptr);
 	~DemoFeaturePlugin() override = default;
 
 	Plugin::Uid uid() const override
 	{
-		return Plugin::Uid{ QStringLiteral("1b08265b-348f-4978-acaa-45d4f6b90bd9") };
+		return Plugin::Uid{QStringLiteral("1b08265b-348f-4978-acaa-45d4f6b90bd9")};
 	}
 
 	QVersionNumber version() const override
 	{
-		return QVersionNumber( 1, 1 );
+		return QVersionNumber(1, 1);
 	}
 
 	QString name() const override
@@ -78,7 +58,7 @@ public:
 
 	QString description() const override
 	{
-		return tr( "Give a demonstration by screen broadcasting" );
+		return tr("Give a demonstration by screen broadcasting");
 	}
 
 	QString vendor() const override
@@ -96,22 +76,26 @@ public:
 		return m_features;
 	}
 
-	Feature::Uid metaFeature( Feature::Uid featureUid ) const override;
+	Feature::Uid metaFeature(Feature::Uid featureUid) const override;
 
-	bool controlFeature( Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-						const ComputerControlInterfaceList& computerControlInterfaces ) override;
+	QStringList sensitiveArguments(Feature::Uid featureUid) const override;
 
-	bool startFeature( VeyonMasterInterface& master, const Feature& feature,
-					   const ComputerControlInterfaceList& computerControlInterfaces ) override;
+	bool controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
+						const ComputerControlInterfaceList& computerControlInterfaces) override;
 
-	bool stopFeature( VeyonMasterInterface& master, const Feature& feature,
-					  const ComputerControlInterfaceList& computerControlInterfaces ) override;
+	bool startFeature(VeyonMasterInterface& master, const Feature& feature,
+					  const ComputerControlInterfaceList& computerControlInterfaces) override;
 
-	bool handleFeatureMessage( VeyonServerInterface& server,
-							   const MessageContext& messageContext,
-							   const FeatureMessage& message ) override;
+	bool stopFeature(VeyonMasterInterface& master, const Feature& feature,
+					 const ComputerControlInterfaceList& computerControlInterfaces) override;
 
-	bool handleFeatureMessage( VeyonWorkerInterface& worker, const FeatureMessage& message ) override;
+	bool handleFeatureMessage(VeyonServerInterface& server,
+							  const MessageContext& messageContext,
+							  const FeatureMessage& message) override;
+
+	bool handleFeatureMessage(VeyonWorkerInterface& worker, const FeatureMessage& message) override;
+
+	bool isFeatureActive(VeyonServerInterface& server, Feature::Uid featureUid) const override;
 
 	ConfigurationPage* createConfigurationPage() override;
 
@@ -119,16 +103,17 @@ private:
 	static constexpr auto ScreenSelectionNone = 0;
 	static constexpr auto DemoServerControlInterval = 1000;
 
-	void addScreen( QScreen* screen );
-	void removeScreen( QScreen* screen );
+	void addScreen(QScreen* screen);
+	void removeScreen(QScreen* screen);
 
 	void updateFeatures();
 
 	QRect viewportFromScreenSelection() const;
 
+	void setDemoServerActive(bool active);
 	void controlDemoServer();
-	bool controlDemoClient( Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-						   const ComputerControlInterfaceList& computerControlInterfaces );
+	bool controlDemoClient(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
+						   const ComputerControlInterfaceList& computerControlInterfaces);
 
 	enum class FeatureCommand {
 		StartDemoServer,
@@ -150,7 +135,7 @@ private:
 
 	FeatureList m_screenSelectionFeatures{};
 	int m_screenSelection{ScreenSelectionNone};
-	QList<QScreen *> m_screens{QGuiApplication::screens()};
+	QList<QScreen*> m_screens{QGuiApplication::screens()};
 
 	Token m_demoAccessToken;
 
@@ -159,9 +144,10 @@ private:
 	DemoServer* m_demoServer;
 	DemoClient* m_demoClient;
 
+	QMutex m_demoServerMutex;
 	ComputerControlInterfaceList m_demoServerControlInterfaces{};
 	ComputerControlInterfaceList m_demoServerClients{};
 	QVariantMap m_demoServerArguments{};
 	QTimer m_demoServerControlTimer{this};
-
+	bool m_demoServerActive{false};
 };

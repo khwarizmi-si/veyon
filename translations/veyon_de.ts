@@ -1,6 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
-<TS version="2.1" language="de">
+<?xml version="1.0" ?><!DOCTYPE TS><TS version="2.1" language="de">
 <context>
     <name>AboutDialog</name>
     <message>
@@ -1727,6 +1725,10 @@ Achten Sie darauf, dass die Namen der zueinander gehörenden Schlüssel auf alle
         <translation>Die Funktionskontrollnachricht konnte nicht an den Computer %1 gesendet werden.</translation>
     </message>
     <message>
+        <source>Failed to control feature on host %1</source>
+        <translation>Steuern der Funktion auf Computer %1 fehlgeschlagen</translation>
+    </message>
+    <message>
         <source>Feature-related CLI operations</source>
         <translation>Funktionsbezogene CLI-Operationen</translation>
     </message>
@@ -1736,10 +1738,105 @@ Achten Sie darauf, dass die Namen der zueinander gehörenden Schlüssel auf alle
     </message>
 </context>
 <context>
+    <name>FileCollectController</name>
+    <message>
+        <source>The collection was cancelled.</source>
+        <translation>Das Einsammeln wurde abgebrochen.</translation>
+    </message>
+    <message>
+        <source>The file transfer was interrupted.</source>
+        <translation>Die Dateiübertragung wurde unterbrochen.</translation>
+    </message>
+    <message>
+        <source>The announced file size is invalid.</source>
+        <translation>Die angekündigte Dateigröße ist ungültig.</translation>
+    </message>
+    <message>
+        <source>The file name is not supported on this computer.</source>
+        <translation>Der Dateiname wird auf diesem Computer nicht unterstützt.</translation>
+    </message>
+    <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation>Der Ausgabepfad enthält ein verstecktes Verzeichnis.</translation>
+    </message>
+    <message>
+        <source>The output directory could not be created.</source>
+        <translation>Das Ausgabeverzeichnis konnte nicht erstellt werden.</translation>
+    </message>
+    <message>
+        <source>The output path is outside of the collection directory.</source>
+        <translation>Der Ausgabepfad liegt außerhalb des Sammlungsverzeichnisses.</translation>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
+        <translation>Die Ausgabedatei ist bereits vorhanden.</translation>
+    </message>
+    <message>
+        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
+        <translation>Die Ausgabedatei konnte nicht zum Schreiben geöffnet werden. Möglicherweise handelt es sich um eine Verknüpfung oder sie gehört einem anderen Benutzer.</translation>
+    </message>
+    <message>
+        <source>The file is larger than announced.</source>
+        <translation>Die Datei ist größer als angekündigt.</translation>
+    </message>
+    <message>
+        <source>The output file could not be written.</source>
+        <translation>Die Ausgabedatei konnte nicht geschrieben werden.</translation>
+    </message>
+    <message>
+        <source>The file was skipped on the computer because it is still open in an application.</source>
+        <translation>Die Datei wurde auf dem Computer übersprungen, da sie noch in einem Programm geöffnet ist.</translation>
+    </message>
+    <message>
+        <source>The file transfer was not started.</source>
+        <translation>Die Dateiübertragung wurde nicht gestartet.</translation>
+    </message>
+</context>
+<context>
     <name>FileCollectDialog</name>
     <message>
         <source>File transfer</source>
         <translation>Dateiübertragung</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <source>Subfolder handling</source>
+        <translation>Umgang mit Unterordnern</translation>
+    </message>
+    <message>
+        <source>*.* or *.docx;*.pdf (leave empty for all files)</source>
+        <translation>*.* oder *.docx;*.pdf (leer lassen für alle Dateien)</translation>
+    </message>
+    <message>
+        <source>File pattern</source>
+        <translation>Dateimuster</translation>
+    </message>
+    <message>
+        <source>Local destination directory</source>
+        <translation>Lokales Zielverzeichnis</translation>
+    </message>
+    <message>
+        <source>Relative (Documents/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
+        <translation>Relativ (Dokumente/) oder absolut (/tmp oder C:\TMP) oder leer lassen für konfiguriertes Verzeichnis</translation>
+    </message>
+    <message>
+        <source>Source directory on remote computers</source>
+        <translation>Quellverzeichnis auf Zielcomputern</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Standard</translation>
+    </message>
+    <message>
+        <source>Files in source directory only</source>
+        <translation>Nur Dateien im Quellverzeichnis</translation>
+    </message>
+    <message>
+        <source>Files in source directory and subdirectories</source>
+        <translation>Dateien im Quellverzeichnis und in den Unterverzeichnissen</translation>
     </message>
     <message>
         <source>Collected files</source>
@@ -1750,12 +1847,16 @@ Achten Sie darauf, dass die Namen der zueinander gehörenden Schlüssel auf alle
         <translation>Gesamtfortschritt</translation>
     </message>
     <message>
-        <source>Output directory</source>
-        <translation>Ausgabeverzeichnis</translation>
-    </message>
-    <message>
         <source>Start</source>
         <translation>Start</translation>
+    </message>
+    <message>
+        <source>Select destination directory</source>
+        <translation>Zielverzeichnis wählen</translation>
+    </message>
+    <message>
+        <source>Open output directory</source>
+        <translation>Ausgabeverzeichnis öffnen</translation>
     </message>
     <message>
         <source>Enter collection name</source>
@@ -1773,6 +1874,18 @@ Achten Sie darauf, dass die Namen der zueinander gehörenden Schlüssel auf alle
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
         <translation>Das Ausgabeverzeichnis „%1“ existiert nicht und konnte nicht erstellt werden. Bitte überprüfen Sie die Konfiguration und die Dateiberechtigungen für das konfigurierte Zielverzeichnis.</translation>
     </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
+        <translation>&lt;b&gt;Warnung:&lt;/b&gt; Das Einsammeln wurde abgebrochen. Nicht eingesammelte Dateien sind in der obigen Liste markiert.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;Warnung:&lt;/b&gt; 1 Datei konnte nicht eingesammelt werden. Sie ist in der obigen Liste markiert, der Grund wird als Tooltip angezeigt.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;Warnung:&lt;/b&gt; %1 Dateien konnten nicht eingesammelt werden. Sie sind in der obigen Liste markiert, der Grund wird jeweils als Tooltip angezeigt.</translation>
+    </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
@@ -1788,6 +1901,18 @@ Achten Sie darauf, dass die Namen der zueinander gehörenden Schlüssel auf alle
         <source>Number of files</source>
         <translation>Anzahl an Dateien</translation>
     </message>
+    <message>
+        <source>1 file could not be collected.</source>
+        <translation>1 Datei konnte nicht eingesammelt werden.</translation>
+    </message>
+    <message>
+        <source>%1 files could not be collected.</source>
+        <translation>%1 Dateien konnten nicht eingesammelt werden.</translation>
+    </message>
+    <message>
+        <source>%1 (%2 not collected)</source>
+        <translation>%1 (%2 nicht eingesammelt)</translation>
+    </message>
 </context>
 <context>
     <name>FileTransferConfigurationPage</name>
@@ -1798,6 +1923,10 @@ Achten Sie darauf, dass die Namen der zueinander gehörenden Schlüssel auf alle
     <message>
         <source>Settings for distributing files</source>
         <translation>Einstellungen für die Verteilung von Dateien</translation>
+    </message>
+    <message>
+        <source>Allow master to choose the destination directory</source>
+        <translation>Auswahl des Zielverzeichnisses in Veyon Master erlauben</translation>
     </message>
     <message>
         <source>Settings for collecting files</source>
@@ -1927,8 +2056,8 @@ Achten Sie darauf, dass die Namen der zueinander gehörenden Schlüssel auf alle
 <context>
     <name>FileTransferController</name>
     <message>
-        <source>Could not open file %1 for reading! Please check your permissions!</source>
-        <translation>Datei %1 konnte nicht zum Lesen geöffnet werden! Bitte Berechtigungen überprüfen!</translation>
+        <source>Could not open file %1 for reading. Please check your permissions. The file will be skipped, remaining files will still be transferred.</source>
+        <translation>Die Datei %1 konnte nicht zum Lesen geöffnet werden. Bitte überprüfen Sie Ihre Zugriffsrechte. Die Datei wird übersprungen, die übrigen Dateien werden weiterhin übertragen.</translation>
     </message>
 </context>
 <context>
@@ -1940,6 +2069,14 @@ Achten Sie darauf, dass die Namen der zueinander gehörenden Schlüssel auf alle
     <message>
         <source>Options</source>
         <translation>Optionen</translation>
+    </message>
+    <message>
+        <source>Destination directory on remote computers:</source>
+        <translation>Zielverzeichnis auf Zielcomputern:</translation>
+    </message>
+    <message>
+        <source>Relative (Desktop/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
+        <translation>Relativ (Desktop/) oder absolut (/tmp oder C:\TMP) oder leer lassen für konfiguriertes Verzeichnis</translation>
     </message>
     <message>
         <source>Overwrite existing files</source>
@@ -1964,6 +2101,10 @@ Achten Sie darauf, dass die Namen der zueinander gehörenden Schlüssel auf alle
     <message>
         <source>Start</source>
         <translation>Start</translation>
+    </message>
+    <message>
+        <source>File transfer error</source>
+        <translation>Fehler bei der Dateiübertragung</translation>
     </message>
 </context>
 <context>
@@ -2011,6 +2152,18 @@ Achten Sie darauf, dass die Namen der zueinander gehörenden Schlüssel auf alle
     <message>
         <source>Are you sure you want to skip transferring the file %1?</source>
         <translation>Sind Sie sicher, dass Sie die Übertragung der Datei %1 überspringen möchten?</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory is invalid.</source>
+        <translation>Die Datei konnte nicht empfangen werden, da das Zielverzeichnis ungültig ist.</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory could not be created.</source>
+        <translation>Die Datei konnte nicht empfangen werden, da das Zielverzeichnis nicht erstellt werden konnte.</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because its name is invalid.</source>
+        <translation>Die Datei konnte nicht empfangen werden, da ihr Name ungültig ist.</translation>
     </message>
     <message>
         <source>Could not receive file %1 as it already exists.</source>
@@ -2376,8 +2529,8 @@ Achten Sie darauf, dass die Namen der zueinander gehörenden Schlüssel auf alle
         <translation>Objektattribute</translation>
     </message>
     <message>
-        <source>e.g. name or description</source>
-        <translation>z.B. name oder description</translation>
+        <source>e.g. name, ou or description</source>
+        <translation>z.B. name, ou oder description</translation>
     </message>
     <message>
         <source>Hostnames stored as fully qualified domain names (FQDN, e.g. myhost.example.org)</source>
@@ -2488,6 +2641,10 @@ Achten Sie darauf, dass die Namen der zueinander gehörenden Schlüssel auf alle
         <translation>Abfrageoptionen</translation>
     </message>
     <message>
+        <source>Query user groups from user attribute</source>
+        <translation>Benutzergruppen aus Benutzerattribut abfragen</translation>
+    </message>
+    <message>
         <source>Query nested user groups (supported by AD only)</source>
         <translation>Verschachtelte Benutzergruppen abfragen (nur von AD unterstützt)</translation>
     </message>
@@ -2528,8 +2685,28 @@ Achten Sie darauf, dass die Namen der zueinander gehörenden Schlüssel auf alle
         <translation>Integrationstests</translation>
     </message>
     <message>
+        <source>User groups</source>
+        <translation>Benutzergruppen</translation>
+    </message>
+    <message>
+        <source>List all user groups</source>
+        <translation>Alle Benutzergruppen auflisten</translation>
+    </message>
+    <message>
         <source>List all groups of a user</source>
         <translation>Alle Gruppen eines Benutzers auflisten</translation>
+    </message>
+    <message>
+        <source>Locations</source>
+        <translation>Standorte</translation>
+    </message>
+    <message>
+        <source>List all computers at a specific location</source>
+        <translation>Alle Computer an einem bestimmten Standort auflisten</translation>
+    </message>
+    <message>
+        <source>Computers</source>
+        <translation>Computer</translation>
     </message>
     <message>
         <source>List all groups of a computer</source>
@@ -2538,10 +2715,6 @@ Achten Sie darauf, dass die Namen der zueinander gehörenden Schlüssel auf alle
     <message>
         <source>Get computer object by IP address</source>
         <translation>Computerobjekt über IP-Adresse ermitteln</translation>
-    </message>
-    <message>
-        <source>List all entries of a location</source>
-        <translation>Alle Einträge eines Standortes auflisten</translation>
     </message>
     <message>
         <source>List all locations</source>
@@ -2631,7 +2804,7 @@ Achten Sie darauf, dass die Namen der zueinander gehörenden Schlüssel auf alle
     </message>
     <message>
         <source>Enter group name</source>
-        <translation>Grupenname eingeben</translation>
+        <translation>Gruppenname eingeben</translation>
     </message>
     <message>
         <source>Please enter a group name whose members to query:</source>
@@ -3072,8 +3245,8 @@ Achten Sie darauf, dass die Namen der zueinander gehörenden Schlüssel auf alle
         <translation>Einstellungen in Datei speichern</translation>
     </message>
     <message>
-        <source>Ctrl+S</source>
-        <translation>Strg+S</translation>
+        <source>Ctrl+Shift+S</source>
+        <translation>Strg+Umschalt+S</translation>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
@@ -3152,12 +3325,32 @@ Achten Sie darauf, dass die Namen der zueinander gehörenden Schlüssel auf alle
         <translation>Veyon Configurator %1</translation>
     </message>
     <message>
+        <source>Apply configuration (%1)</source>
+        <translation>Konfiguration anwenden (%1)</translation>
+    </message>
+    <message>
         <source>Load settings from file</source>
         <translation>Einstellungen aus Datei laden</translation>
     </message>
     <message>
         <source>JSON files (*.json)</source>
         <translation>JSON-Dateien (*.json)</translation>
+    </message>
+    <message>
+        <source>Could not open the file %1 for reading: %2</source>
+        <translation>Die Datei %1 konnte nicht zum Lesen geöffnet werden: %2</translation>
+    </message>
+    <message>
+        <source>The file %1 does not contain valid settings.</source>
+        <translation>Die Datei %1 enthält keine gültigen Einstellungen.</translation>
+    </message>
+    <message>
+        <source>Could not open the file %1 for writing: %2</source>
+        <translation>Die Datei %1 konnte nicht zum Schreiben geöffnet werden: %2</translation>
+    </message>
+    <message>
+        <source>Could not write the settings to the file %1.</source>
+        <translation>Die Einstellungen konnten nicht in die Datei %1 geschrieben werden.</translation>
     </message>
     <message>
         <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
@@ -3247,10 +3440,6 @@ Gedrückt halten, um die Anordnung aus einer Datei zu laden oder die aktuelle An
         <translation>Bildschirmfotos</translation>
     </message>
     <message>
-        <source>User interface</source>
-        <translation>Benutzeroberfläche</translation>
-    </message>
-    <message>
         <source>Text color</source>
         <translation>Textfarbe</translation>
     </message>
@@ -3263,20 +3452,12 @@ Gedrückt halten, um die Anordnung aus einer Datei zu laden oder die aktuelle An
         <translation>Hintergrundfarbe</translation>
     </message>
     <message>
-        <source>Thumbnail spacing</source>
-        <translation>Abstand Miniaturbilder</translation>
-    </message>
-    <message>
         <source> px</source>
         <translation> px</translation>
     </message>
     <message>
         <source>Auto</source>
         <translation>Auto</translation>
-    </message>
-    <message>
-        <source>Computer thumbnail caption</source>
-        <translation>Computerminiaturbild-Beschriftung</translation>
     </message>
     <message>
         <source>Computer and user name</source>
@@ -3299,16 +3480,8 @@ Gedrückt halten, um die Anordnung aus einer Datei zu laden oder die aktuelle An
         <translation>Benutzer- und Computername</translation>
     </message>
     <message>
-        <source>Thumbnail update interval</source>
-        <translation>Aktualisierungsintervall Miniaturbilder</translation>
-    </message>
-    <message>
         <source>Sort order</source>
         <translation>Sortierreihenfolge</translation>
-    </message>
-    <message>
-        <source>Thumbnail aspect ratio</source>
-        <translation>Seitenverhältnis Miniaturbilder</translation>
     </message>
     <message>
         <source>Highest</source>
@@ -3329,14 +3502,6 @@ Gedrückt halten, um die Anordnung aus einer Datei zu laden oder die aktuelle An
     <message>
         <source>Lowest</source>
         <translation>Niedrigste</translation>
-    </message>
-    <message>
-        <source>Image quality in monitoring mode</source>
-        <translation>Bildqualität im Beobachtungsmodus</translation>
-    </message>
-    <message>
-        <source>Remote access image quality</source>
-        <translation>Bildqualität beim Fernzugriff</translation>
     </message>
     <message>
         <source>Identify users in guest sessions</source>
@@ -3475,6 +3640,62 @@ Gedrückt halten, um die Anordnung aus einer Datei zu laden oder die aktuelle An
         <translation>Konfigurationsvorlagen</translation>
     </message>
     <message>
+        <source>Monitoring view</source>
+        <translation>Beobachtungsansicht</translation>
+    </message>
+    <message>
+        <source>Visibility mode</source>
+        <translation>Sichtbarkeitsmodus</translation>
+    </message>
+    <message>
+        <source>Aspect ratio</source>
+        <translation>Seitenverhältnis</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <source>Blurred</source>
+        <translation>Weichgezeichnet</translation>
+    </message>
+    <message>
+        <source>Hidden</source>
+        <translation>Ausgeblendet</translation>
+    </message>
+    <message>
+        <source>Grid spacing</source>
+        <translation>Gitterabstand</translation>
+    </message>
+    <message>
+        <source>Image quality</source>
+        <translation>Bildqualität</translation>
+    </message>
+    <message>
+        <source>Display label</source>
+        <translation>Anzeigebeschriftung</translation>
+    </message>
+    <message>
+        <source>Refresh rate</source>
+        <translation>Aktualisierungsrate</translation>
+    </message>
+    <message>
+        <source>Grid sizing mode</source>
+        <translation>Gitterdimensionierungsmodus</translation>
+    </message>
+    <message>
+        <source>Full-length labels (scales down all thumbnails)</source>
+        <translation>Vollständige Beschriftungen (verkleinert alle Vorschaubilder)</translation>
+    </message>
+    <message>
+        <source>Maximized thumbnails (truncated labels)</source>
+        <translation>Maximierte Vorschaubilder (abgeschnittene Beschriftungen)</translation>
+    </message>
+    <message>
+        <source>Remote access</source>
+        <translation>Fernzugriff</translation>
+    </message>
+    <message>
         <source>Advanced</source>
         <translation>Erweitert</translation>
     </message>
@@ -3546,8 +3767,12 @@ Gedrückt halten, um die Anordnung aus einer Datei zu laden oder die aktuelle An
         <translation>Eigenschaften entfernt verfügbarer Bildschirme abfragen</translation>
     </message>
     <message>
-        <source>Identify users in guest sessions</source>
-        <translation>Benutzer in Gastsitzungen identifizieren</translation>
+        <source>Identify users</source>
+        <translation>Benutzer identifizieren</translation>
+    </message>
+    <message>
+        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
+        <translation>Klicken Sie auf diesen Button, um die Benutzer in Gastsitzungen auf den gewählten Computern erneut zur Eingabe ihres Namens aufzufordern.</translation>
     </message>
     <message>
         <source>Identification request</source>
@@ -3625,6 +3850,28 @@ Gedrückt halten, um die Anordnung aus einer Datei zu laden oder die aktuelle An
     <message>
         <source>Logon failed with given username and password. Please try again!</source>
         <translation>Die Anmeldung mit dem angegebenen Benutzername und Passwort ist fehlgeschlagen. Bitte versuchen Sie es erneut!</translation>
+    </message>
+</context>
+<context>
+    <name>PipeWireVncConfigurationWidget</name>
+    <message>
+        <source>PipeWire VNC server configuration</source>
+        <translation>Konfiguration des PipeWire-VNC-Servers</translation>
+    </message>
+    <message>
+        <source>Remember the screen sharing approval across restarts</source>
+        <translation>Freigabe für die Bildschirmübertragung dauerhaft merken</translation>
+    </message>
+    <message>
+        <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
+        <translation>Das Freigabe-Token wird im Statusverzeichnis des Benutzers gespeichert. Jedes Programm, das unter demselben Benutzer ausgeführt wird, kann dieses Token lesen und den Bildschirm ohne erneute Nachfrage freigeben.</translation>
+    </message>
+</context>
+<context>
+    <name>PipeWireVncServer</name>
+    <message>
+        <source>Wayland VNC server (PipeWire/XDG Desktop Portal)</source>
+        <translation>Wayland-VNC-Server (Pipewire/XDG Desktop Portal)</translation>
     </message>
 </context>
 <context>
@@ -3715,10 +3962,6 @@ Gedrückt halten, um die Anordnung aus einer Datei zu laden oder die aktuelle An
     <message>
         <source>This command broadcasts a Wake-on-LAN (WOL) packet to the network in order to power on the computer with the given MAC address.</source>
         <translation>Dieser Befehl sendet ein Wake-on-LAN (WOL) Paket an das Netzwerk, um den Computer mit der angegebenen MAC-Adresse einzuschalten</translation>
-    </message>
-    <message>
-        <source>Please specify the command to display help for!</source>
-        <translation>Bitte geben Sie den Befehl an, für den Hilfe angezeigt werden soll!</translation>
     </message>
     <message>
         <source>Confirm reboot</source>
@@ -4075,6 +4318,14 @@ Bitte speichern Sie Ihre Arbeiten und schließen alle Programme.</translation>
         <translation>Benachrichtigung bei Fernzugriff anzeigen</translation>
     </message>
     <message>
+        <source>Maximum simultaneous server connections</source>
+        <translation>Maximale Anzahl gleichzeitiger Serververbindungen</translation>
+    </message>
+    <message>
+        <source>Limits simultaneous remote connections to protect the server against resource exhaustion.</source>
+        <translation>Begrenzt die Anzahl gleichzeitiger Fernverbindungen, um den Server vor einer Ressourcenerschöpfung zu schützen.</translation>
+    </message>
+    <message>
         <source>Hide tray icon</source>
         <translation>Icon im Infobereich verstecken</translation>
     </message>
@@ -4111,6 +4362,14 @@ Bitte speichern Sie Ihre Arbeiten und schließen alle Programme.</translation>
 Typically this is required to support terminal servers.</source>
         <translation>Wenn diese Option aktiviert wird, startet der Dienst einen Serverprozess für jede interaktive Sitzung auf einem Computer.
 Normalerweise ist dies erforderlich, um Terminalserver zu unterstützen.</translation>
+    </message>
+    <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation>Geben Sie den vollständigen Pfad eines Registrywerts ein, der im Kontext des Sitzungsbenutzers gelesen werden soll.
+
+Beispiel: HKEY_CURRENT_USER\Software\Beispiel\Wertname</translation>
     </message>
     <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
@@ -4199,14 +4458,6 @@ Normalerweise ist dies erforderlich, um Terminalserver zu unterstützen.</transl
     <message>
         <source>Value of a registry key</source>
         <translation>Wert eines Registryschlüssels</translation>
-    </message>
-    <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>Geben Sie optional einen regulären Ausdruck mit einem Capture ein, um einen Teil des Computernamens zu extrahieren und ihn als Anzeigenamen für den Computer zu verwenden.
-
-Beispiel: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
@@ -4434,6 +4685,22 @@ Beispiel: [^-]*-(PC[0-9]*)</translation>
         <source>Use the field below to type your message which will be sent to all selected users.</source>
         <translation>Nutzen Sie das Feld unterhalb, um Ihre Nachricht zu tippen, die an alle Benutzer übermittelt wird.</translation>
     </message>
+    <message>
+        <source>Title:</source>
+        <translation>Titel:</translation>
+    </message>
+    <message>
+        <source>Optional custom title for the message window</source>
+        <translation>Optionaler benutzerdefinierter Titel für das Nachrichtenfenster</translation>
+    </message>
+    <message>
+        <source>Message from teacher</source>
+        <translation>Nachricht der Lehrkraft</translation>
+    </message>
+    <message>
+        <source>Message from %1</source>
+        <translation>Nachricht von %1</translation>
+    </message>
 </context>
 <context>
     <name>TextMessageFeaturePlugin</name>
@@ -4550,10 +4817,6 @@ Beispiel: [^-]*-(PC[0-9]*)</translation>
         <translation>[FEHLGESCHLAGEN]</translation>
     </message>
     <message>
-        <source>Invalid command!</source>
-        <translation>Ungültiger Befehl!</translation>
-    </message>
-    <message>
         <source>Invalid arguments given</source>
         <translation>Ungültige Argumente angegeben</translation>
     </message>
@@ -4562,16 +4825,24 @@ Beispiel: [^-]*-(PC[0-9]*)</translation>
         <translation>Nicht genügend Argumente angegeben - benutzen Sie &quot;%1 help&quot; für mehr Informationen</translation>
     </message>
     <message>
+        <source>No command given</source>
+        <translation>Kein Befehl angegeben</translation>
+    </message>
+    <message>
+        <source>Invalid command given</source>
+        <translation>Ungültiger Befehl angegeben</translation>
+    </message>
+    <message>
         <source>Plugin not licensed</source>
         <translation>Plugin nicht lizenziert</translation>
     </message>
     <message>
-        <source>Unknown result!</source>
-        <translation>Unbekanntes Ergebnis!</translation>
-    </message>
-    <message>
         <source>Available commands:</source>
         <translation>Verfügbare Befehle:</translation>
+    </message>
+    <message>
+        <source>Unknown command result</source>
+        <translation>Unbekanntes Befehlsergebnis</translation>
     </message>
     <message>
         <source>Available modules:</source>
@@ -4702,8 +4973,16 @@ Beispiel: [^-]*-(PC[0-9]*)</translation>
 <context>
     <name>WebApiPlugin</name>
     <message>
+        <source>Show help about command</source>
+        <translation>Hilfe über Befehl anzeigen</translation>
+    </message>
+    <message>
         <source>Run WebAPI server</source>
         <translation>WebAPI-Server ausführen</translation>
+    </message>
+    <message>
+        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
+        <translation>Führt den WebAPI-Server mit den konfigurierten Einstellungen im Vordergrund aus, bis das Programm beendet wird.</translation>
     </message>
     <message>
         <source>Failed to start WebAPI server at port %1</source>

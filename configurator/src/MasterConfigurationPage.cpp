@@ -1,36 +1,15 @@
-/*
- * MasterConfigurationPage.cpp - page for configuring master application
- *
- * Copyright (c) 2017-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "BuiltinFeatures.h"
-#include "PluginManager.h"
+#include "Configuration/UiMapping.h"
 #include "FeatureManager.h"
 #include "FileSystemBrowser.h"
-#include "MonitoringMode.h"
-#include "VeyonCore.h"
-#include "VeyonConfiguration.h"
 #include "MasterConfigurationPage.h"
-#include "Configuration/UiMapping.h"
+#include "MonitoringMode.h"
+#include "PluginManager.h"
+#include "VeyonConfiguration.h"
+#include "VeyonCore.h"
 
 #include "ui_MasterConfigurationPage.h"
 
@@ -44,13 +23,13 @@ MasterConfigurationPage::MasterConfigurationPage() :
 	Configuration::UiMapping::setFlags(ui->advancedSettingsGroupBox, Configuration::Property::Flag::Advanced);
 
 	connect(ui->openUserConfigurationDirectory, &QPushButton::clicked,
-			 this, &MasterConfigurationPage::openUserConfigurationDirectory);
+			this, &MasterConfigurationPage::openUserConfigurationDirectory);
 
 	connect(ui->openScreenshotDirectory, &QPushButton::clicked,
-			 this, &MasterConfigurationPage::openScreenshotDirectory);
+			this, &MasterConfigurationPage::openScreenshotDirectory);
 
 	connect(ui->openConfigurationTemplatesDirectory, &QPushButton::clicked,
-			 this, &MasterConfigurationPage::openConfigurationTemplatesDirectory);
+			this, &MasterConfigurationPage::openConfigurationTemplatesDirectory);
 
 	connect(ui->guestUserProperty, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this]() {
 		ui->guestUserValue->setEnabled(ui->guestUserProperty->currentIndex() > 0);
@@ -103,12 +82,12 @@ void MasterConfigurationPage::enableFeature()
 {
 	const auto items = ui->disabledFeaturesListWidget->selectedItems();
 
-	for( auto item : items )
+	for (auto item : items)
 	{
-		m_disabledFeatures.removeAll( item->data( Qt::UserRole ).toString() );
+		m_disabledFeatures.removeAll(item->data(Qt::UserRole).toString());
 	}
 
-	VeyonCore::config().setDisabledFeatures( m_disabledFeatures );
+	VeyonCore::config().setDisabledFeatures(m_disabledFeatures);
 
 	updateFeatureLists();
 }
@@ -119,14 +98,14 @@ void MasterConfigurationPage::disableFeature()
 {
 	const auto items = ui->allFeaturesListWidget->selectedItems();
 
-	for( auto item : items )
+	for (auto item : items)
 	{
-		QString featureUid = item->data( Qt::UserRole ).toString();
-		m_disabledFeatures.removeAll( featureUid );
-		m_disabledFeatures.append( featureUid );
+		QString featureUid = item->data(Qt::UserRole).toString();
+		m_disabledFeatures.removeAll(featureUid);
+		m_disabledFeatures.append(featureUid);
 	}
 
-	VeyonCore::config().setDisabledFeatures( m_disabledFeatures );
+	VeyonCore::config().setDisabledFeatures(m_disabledFeatures);
 
 	updateFeatureLists();
 }
@@ -156,17 +135,17 @@ void MasterConfigurationPage::openConfigurationTemplatesDirectory()
 
 void MasterConfigurationPage::populateFeatureComboBox()
 {
-	ui->computerDoubleClickFeature->addItem( QIcon(), tr( "<no feature>" ), QUuid() );
-	ui->computerDoubleClickFeature->insertSeparator( ui->computerDoubleClickFeature->count() );
+	ui->computerDoubleClickFeature->addItem(QIcon(), tr("<no feature>"), QUuid());
+	ui->computerDoubleClickFeature->insertSeparator(ui->computerDoubleClickFeature->count());
 
-	for( const auto& feature : VeyonCore::featureManager().features() )
+	for (const auto& feature : VeyonCore::featureManager().features())
 	{
-		if( feature.testFlag( Feature::Flag::Master ) &&
-			feature.testFlag( Feature::Flag::Meta ) == false )
+		if (feature.testFlag(Feature::Flag::Master) &&
+			feature.testFlag(Feature::Flag::Meta) == false)
 		{
-			ui->computerDoubleClickFeature->addItem( QIcon( feature.iconUrl() ),
-													 feature.displayName(),
-													 feature.uid() );
+			ui->computerDoubleClickFeature->addItem(QIcon(feature.iconUrl()),
+													feature.displayName(),
+													feature.uid());
 		}
 	}
 }
@@ -175,34 +154,34 @@ void MasterConfigurationPage::populateFeatureComboBox()
 
 void MasterConfigurationPage::updateFeatureLists()
 {
-	ui->allFeaturesListWidget->setUpdatesEnabled( false );
-	ui->disabledFeaturesListWidget->setUpdatesEnabled( false );
+	ui->allFeaturesListWidget->setUpdatesEnabled(false);
+	ui->disabledFeaturesListWidget->setUpdatesEnabled(false);
 
 	ui->allFeaturesListWidget->clear();
 	ui->disabledFeaturesListWidget->clear();
 
-	for( const auto& feature : std::as_const( VeyonCore::featureManager().features() ) )
+	for (const auto& feature : std::as_const(VeyonCore::featureManager().features()))
 	{
-		if( feature.testFlag( Feature::Flag::Master ) == false ||
-			feature.testFlag( Feature::Flag::Meta ) ||
-			feature == VeyonCore::builtinFeatures().monitoringMode().feature() )
+		if (feature.testFlag(Feature::Flag::Master) == false ||
+			feature.testFlag(Feature::Flag::Meta) ||
+			feature == VeyonCore::builtinFeatures().monitoringMode().feature())
 		{
 			continue;
 		}
 
-		auto item = new QListWidgetItem( QIcon( feature.iconUrl() ), feature.displayName() );
-		item->setData( Qt::UserRole, feature.uid().toString() );
+		auto item = new QListWidgetItem(QIcon(feature.iconUrl()), feature.displayName());
+		item->setData(Qt::UserRole, feature.uid().toString());
 
-		if( m_disabledFeatures.contains( feature.uid().toString() ) )
+		if (m_disabledFeatures.contains(feature.uid().toString()))
 		{
-			ui->disabledFeaturesListWidget->addItem( item );
+			ui->disabledFeaturesListWidget->addItem(item);
 		}
 		else
 		{
-			ui->allFeaturesListWidget->addItem( item );
+			ui->allFeaturesListWidget->addItem(item);
 		}
 	}
 
-	ui->allFeaturesListWidget->setUpdatesEnabled( true );
-	ui->disabledFeaturesListWidget->setUpdatesEnabled( true );
+	ui->allFeaturesListWidget->setUpdatesEnabled(true);
+	ui->disabledFeaturesListWidget->setUpdatesEnabled(true);
 }

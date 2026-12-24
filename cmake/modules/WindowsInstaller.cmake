@@ -25,6 +25,7 @@ add_custom_target(windows-binaries
 		${DLL_DDENGINE}
 		${MINGW_PREFIX}
 		${MINGW_TOOL_PREFIX}strip
+		$<BOOL:${WITH_BUNDLED_LIBVNC}>
 )
 
 add_custom_target(create-windows-installer

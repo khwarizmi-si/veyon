@@ -1,5 +1,4 @@
-// Copyright (c) 2019-2026 Tobias Junghans <tobydox@veyon.io>
-// This file is part of Veyon - https://veyon.io
+// SPDX-FileCopyrightText: 2019-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: LGPL-2.0-or-later
 
 #pragma once
@@ -15,7 +14,7 @@ class LdapDirectory : public QObject
 {
 	Q_OBJECT
 public:
-	explicit LdapDirectory( const LdapConfiguration& configuration, QObject* parent = nullptr );
+	explicit LdapDirectory(const LdapConfiguration& configuration, QObject* parent = nullptr);
 	~LdapDirectory() override = default;
 
 	const QString& configInstanceId() const;
@@ -38,30 +37,30 @@ public:
 	void disableAttributes();
 	void disableFilters();
 
-	QStringList users( const QString& filterValue = {} );
-	QStringList groups( const QString& filterValue = {} );
-	QStringList userGroups( const QString& filterValue = {} );
-	QStringList computersByDisplayName( const QString& filterValue = {} );
-	QStringList computersByHostName( const QString& filterValue = {} );
-	QStringList computerGroups( const QString& filterValue = {} );
-	QStringList computerLocations( const QString& filterValue = {} );
+	QStringList users(const QString& filterValue = {});
+	QStringList groups(const QString& filterValue = {});
+	QStringList userGroups(const QString& filterValue = {});
+	QStringList computersByDisplayName(const QString& filterValue = {});
+	QStringList computersByHostName(const QString& filterValue = {});
+	QStringList computerGroups(const QString& filterValue = {});
+	QStringList computerLocations(const QString& filterValue = {});
 
-	QStringList groupMembers( const QString& groupDn );
-	QStringList groupsOfUser( const QString& userDn );
-	QStringList groupsOfComputer( const QString& computerDn );
-	QStringList locationsOfComputer( const QString& computerDn );
+	QStringList groupMembers(const QString& groupDn);
+	QStringList groupsOfUser(const QString& userDn);
+	QStringList groupsOfComputer(const QString& computerDn);
+	QStringList locationsOfComputer(const QString& computerDn);
 
-	QString userLoginName( const QString& userDn );
-	QString computerDisplayName( const QString& computerDn );
-	QString computerHostName( const QString& computerDn );
-	QString computerMacAddress( const QString& computerDn );
-	QString groupMemberUserIdentification( const QString& userDn );
-	QString groupMemberComputerIdentification( const QString& computerDn );
+	QString userLoginName(const QString& userDn);
+	QString computerDisplayName(const QString& computerDn);
+	QString computerHostName(const QString& computerDn);
+	QString computerMacAddress(const QString& computerDn);
+	QString groupMemberUserIdentification(const QString& userDn);
+	QString groupMemberComputerIdentification(const QString& computerDn);
 
-	QStringList computerLocationEntries( const QString& locationName );
+	QStringList computerLocationEntries(const QString& locationName);
 
-	QString hostToLdapFormat( const QString& host );
-	QString computerObjectFromHost( const QString& host );
+	QString hostToLdapFormat(const QString& host);
+	QString computerObjectFromHost(const QString& host);
 
 	const QString& computersFilter() const
 	{
@@ -137,6 +136,8 @@ private:
 	bool m_computerLocationsByAttribute = false;
 	bool m_computerHostNameAsFQDN = false;
 
-	bool m_mapContainerStructureToLocations = false;
+	bool m_queryUserGroupsFromUserAttribute = false;
+	QString m_userGroupsAttribute;
 
+	bool m_mapContainerStructureToLocations = false;
 };

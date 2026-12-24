@@ -1,26 +1,5 @@
-/*
- * AccessControlProvider.h - declaration of class AccessControlProvider
- *
- * Copyright (c) 2016-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2016-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
@@ -40,7 +19,7 @@ public:
 		Deny,
 		Allow,
 		ToBeConfirmed,
-	} ;
+	};
 
 	enum class Reason {
 		Unknown,
@@ -52,12 +31,12 @@ public:
 		UserInAuthorizedUserGroups,
 	};
 
-	enum class Argument
-	{
+	enum class Argument {
 		Details,
 	};
 
-	struct CheckResult {
+	struct CheckResult
+	{
 		Access access = Access::Deny;
 		Reason reason = Reason::Unknown;
 		AccessControlRule::Pointer matchedRule = nullptr;
@@ -67,12 +46,12 @@ public:
 
 	QStringList userGroups() const;
 	QStringList locations() const;
-	QStringList locationsOfComputer( const QString& computer ) const;
+	QStringList locationsOfComputer(const QString& computer) const;
 
 	CheckResult checkAccess(const QString& accessingUser, const QString& accessingComputer,
 							const QStringList& connectedUsers);
 
-	bool processAuthorizedGroups( const QString& accessingUser );
+	bool processAuthorizedGroups(const QString& accessingUser);
 
 	AccessControlRule::Pointer processAccessControlRules(const QString& accessingUser,
 														 const QString& accessingComputer,
@@ -99,7 +78,7 @@ public:
 
 	QString description() const override
 	{
-		return tr( "Provider for access control features" );
+		return tr("Provider for access control features");
 	}
 
 	QString vendor() const override
@@ -139,24 +118,24 @@ public:
 	void sendDetails(QIODevice* ioDevice, const QString& details);
 
 private:
-	bool isMemberOfUserGroup( const QString& user, const QString& groupName ) const;
-	bool isLocatedAt( const QString& computer, const QString& locationName ) const;
-	bool haveGroupsInCommon( const QString& userOne, const QString& userTwo ) const;
-	bool haveSameLocations( const QString& computerOne, const QString& computerTwo ) const;
-	bool isLocalHost( const QString& accessingComputer ) const;
-	bool isLocalUser( const QString& accessingUser, const QString& localUser ) const;
+	bool isMemberOfUserGroup(const QString& user, const QString& groupName) const;
+	bool isLocatedAt(const QString& computer, const QString& locationName) const;
+	bool haveGroupsInCommon(const QString& userOne, const QString& userTwo) const;
+	bool haveSameLocations(const QString& computerOne, const QString& computerTwo) const;
+	bool isLocalHost(const QString& accessingComputer) const;
+	bool isLocalUser(const QString& accessingUser, const QString& localUser) const;
 	bool isNoUserLoggedOn() const;
 
-	QString lookupSubject( AccessControlRule::Subject subject,
-						   const QString& accessingUser, const QString& accessingComputer,
-						   const QString& localUser, const QString& localComputer ) const;
-
-	bool matchConditions( const AccessControlRule& rule,
+	QString lookupSubject(AccessControlRule::Subject subject,
 						  const QString& accessingUser, const QString& accessingComputer,
-						  const QString& localUser, const QString& localComputer,
-						  const QStringList& connectedUsers ) const;
+						  const QString& localUser, const QString& localComputer) const;
 
-	static QStringList objectNames( const NetworkObjectList& objects );
+	bool matchConditions(const AccessControlRule& rule,
+						 const QString& accessingUser, const QString& accessingComputer,
+						 const QString& localUser, const QString& localComputer,
+						 const QStringList& connectedUsers) const;
+
+	static QStringList objectNames(const NetworkObjectList& objects);
 	static bool matchList(const QStringList& list, const QString& pattern);
 
 	QList<AccessControlRule::Pointer> m_accessControlRules{};
@@ -168,5 +147,4 @@ private:
 	FeatureList m_features{m_accessControlFeature};
 
 	QStringList m_authorizedUserGroups;
-
-} ;
+};

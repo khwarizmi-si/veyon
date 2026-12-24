@@ -1,29 +1,11 @@
-/*
- * WindowsFilesystemFunctions.cpp - implementation of WindowsFilesystemFunctions class
- *
- * Copyright (c) 2017-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QDir>
+#include <QFile>
 
+#include <fcntl.h>
+#include <io.h>
 #include <shlobj.h>
 #include <accctrl.h>
 #include <aclapi.h>
@@ -37,15 +19,14 @@
 #include "WindowsFilesystemFunctions.h"
 
 
-static QString windowsConfigPath( const KNOWNFOLDERID folderId )
+static QString windowsConfigPath(const KNOWNFOLDERID folderId)
 {
 	QString result;
 
-	wchar_t* path = nullptr;
-	if( SHGetKnownFolderPath( folderId, KF_FLAG_DEFAULT, nullptr, &path ) == S_OK )
+	SmartCoTaskMemPtr<wchar_t> path;
+	if (SHGetKnownFolderPath(folderId, KF_FLAG_DEFAULT, nullptr, path.put()) == S_OK)
 	{
-		result = QString::fromWCharArray( path );
-		CoTaskMemFree( path );
+		result = QString::fromWCharArray(path.get());
 	}
 
 	return result;
@@ -55,34 +36,34 @@ static QString windowsConfigPath( const KNOWNFOLDERID folderId )
 
 QString WindowsFilesystemFunctions::personalAppDataPath() const
 {
-	return windowsConfigPath( FOLDERID_RoamingAppData ) + QDir::separator() + QStringLiteral("Veyon");
+	return windowsConfigPath(FOLDERID_RoamingAppData) + QDir::separator() + QStringLiteral("Veyon");
 }
 
 
 
 QString WindowsFilesystemFunctions::globalAppDataPath() const
 {
-	return windowsConfigPath( FOLDERID_ProgramData ) + QDir::separator() + QStringLiteral("Veyon");
+	return windowsConfigPath(FOLDERID_ProgramData) + QDir::separator() + QStringLiteral("Veyon");
 }
 
 
 
 QString WindowsFilesystemFunctions::globalTempPath() const
 {
-	return windowsConfigPath( FOLDERID_Windows ) + QDir::separator() + QStringLiteral("Temp");
+	return windowsConfigPath(FOLDERID_Windows) + QDir::separator() + QStringLiteral("Temp");
 }
 
 
 
-QString WindowsFilesystemFunctions::fileOwnerGroup( const QString& filePath )
+QString WindowsFilesystemFunctions::fileOwnerGroup(const QString& filePath)
 {
 	PSID ownerSID = nullptr;
-	PSECURITY_DESCRIPTOR securityDescriptor = nullptr;
+	SmartSecurityDescriptor securityDescriptor;
 
-	const auto secInfoResult = GetNamedSecurityInfo( WindowsCoreFunctions::toConstWCharArray( filePath ),
-													 SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION,
-													 &ownerSID, nullptr, nullptr, nullptr, &securityDescriptor );
-	if( secInfoResult != ERROR_SUCCESS )
+	const auto secInfoResult = GetNamedSecurityInfo(WindowsCoreFunctions::toConstWCharArray(filePath),
+													SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION,
+													&ownerSID, nullptr, nullptr, nullptr, securityDescriptor.put());
+	if (secInfoResult != ERROR_SUCCESS)
 	{
 		vCritical() << "GetSecurityInfo() failed:" << secInfoResult;
 		return {};
@@ -92,39 +73,31 @@ QString WindowsFilesystemFunctions::fileOwnerGroup( const QString& filePath )
 	DWORD domainSize = 0;
 	SID_NAME_USE sidNameUse = SidTypeUnknown;
 
-	LookupAccountSid( nullptr, ownerSID, nullptr, &nameSize, nullptr, &domainSize, &sidNameUse );
+	LookupAccountSid(nullptr, ownerSID, nullptr, &nameSize, nullptr, &domainSize, &sidNameUse);
 
-	if( nameSize == 0 || domainSize == 0)
+	if (nameSize == 0 || domainSize == 0)
 	{
 		vCritical() << "Failed to retrieve buffer sizes:" << GetLastError();
-		LocalFree(securityDescriptor);
 		return {};
 	}
 
-	auto name = new wchar_t[nameSize];
-	auto domain = new wchar_t[domainSize];
+	SmartWCharPtr name{new wchar_t[nameSize]};
+	SmartWCharPtr domain{new wchar_t[domainSize]};
 
-	if( LookupAccountSid( nullptr, ownerSID, name, &nameSize, domain, &domainSize, &sidNameUse ) == false )
+	if (LookupAccountSid(nullptr, ownerSID, name.get(), &nameSize, domain.get(), &domainSize, &sidNameUse) == false)
 	{
 		vCritical() << "LookupAccountSid() (2) failed:" << GetLastError();
-		delete[] name;
-		delete[] domain;
-		LocalFree(securityDescriptor);
 		return {};
 	}
 
-	const auto owner = QStringLiteral("%1\\%2").arg( QString::fromWCharArray( domain ), QString::fromWCharArray( name ) );
-
-	delete[] name;
-	delete[] domain;
-	LocalFree(securityDescriptor);
+	const auto owner = QStringLiteral("%1\\%2").arg(QString::fromWCharArray(domain.get()), QString::fromWCharArray(name.get()));
 
 	return owner;
 }
 
 
 
-bool WindowsFilesystemFunctions::setFileOwnerGroup( const QString& filePath, const QString& ownerGroup )
+bool WindowsFilesystemFunctions::setFileOwnerGroup(const QString& filePath, const QString& ownerGroup)
 {
 	WindowsCoreFunctions::SecurityIdentifierBuffer ownerGroupSIDBuffer{};
 	const auto ownerGroupSID = reinterpret_cast<PSID>(ownerGroupSIDBuffer.data());
@@ -134,9 +107,9 @@ bool WindowsFilesystemFunctions::setFileOwnerGroup( const QString& filePath, con
 	DWORD domainLen = domain.size();
 	SID_NAME_USE sidNameUse;
 
-	if( LookupAccountName( nullptr, WindowsCoreFunctions::toConstWCharArray( ownerGroup ),
-						   ownerGroupSID, &ownerGroupSIDLen,
-						   domain.data(), &domainLen, &sidNameUse ) == false )
+	if (LookupAccountName(nullptr, WindowsCoreFunctions::toConstWCharArray(ownerGroup),
+						  ownerGroupSID, &ownerGroupSIDLen,
+						  domain.data(), &domainLen, &sidNameUse) == false)
 	{
 		const auto sidString = VeyonCore::userGroupsBackendManager().configuredBackend()->userGroupSecurityIdentifier(ownerGroup);
 		if (sidString.isEmpty() ||
@@ -147,49 +120,48 @@ bool WindowsFilesystemFunctions::setFileOwnerGroup( const QString& filePath, con
 		}
 	}
 
-	WindowsCoreFunctions::enablePrivilege( SE_TAKE_OWNERSHIP_NAME, true );
-	WindowsCoreFunctions::enablePrivilege( SE_RESTORE_NAME, true );
+	WindowsCoreFunctions::enablePrivilege(SE_TAKE_OWNERSHIP_NAME, true);
+	WindowsCoreFunctions::enablePrivilege(SE_RESTORE_NAME, true);
 
-	const auto filePathWide = WindowsCoreFunctions::toWCharArray( filePath );
+	const auto filePathWide = WindowsCoreFunctions::toWCharArray(filePath);
 
-	const auto result = SetNamedSecurityInfo( filePathWide.data(), SE_FILE_OBJECT,
-											  OWNER_SECURITY_INFORMATION, ownerGroupSID, nullptr, nullptr, nullptr );
+	const auto result = SetNamedSecurityInfo(filePathWide.get(), SE_FILE_OBJECT,
+											 OWNER_SECURITY_INFORMATION, ownerGroupSID, nullptr, nullptr, nullptr);
 
-	if( result != ERROR_SUCCESS )
+	if (result != ERROR_SUCCESS)
 	{
 		vCritical() << "SetNamedSecurityInfo() failed:" << result;
 	}
 
-	WindowsCoreFunctions::enablePrivilege( SE_TAKE_OWNERSHIP_NAME, false );
-	WindowsCoreFunctions::enablePrivilege( SE_RESTORE_NAME, false );
+	WindowsCoreFunctions::enablePrivilege(SE_TAKE_OWNERSHIP_NAME, false);
+	WindowsCoreFunctions::enablePrivilege(SE_RESTORE_NAME, false);
 
 	return result == ERROR_SUCCESS;
 }
 
 
 
-bool WindowsFilesystemFunctions::setFileOwnerGroupPermissions( const QString& filePath, QFile::Permissions permissions )
+bool WindowsFilesystemFunctions::setFileOwnerGroupPermissions(const QString& filePath, QFile::Permissions permissions)
 {
 	PSID ownerSID = nullptr;
-	PSECURITY_DESCRIPTOR securityDescriptor = nullptr;
+	SmartSecurityDescriptor securityDescriptor;
 
-	const auto filePathWide = WindowsCoreFunctions::toWCharArray( filePath );
+	const auto filePathWide = WindowsCoreFunctions::toWCharArray(filePath);
 
-	const auto secInfoResult = GetNamedSecurityInfo( filePathWide.data(), SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION,
-													 &ownerSID, nullptr, nullptr, nullptr, &securityDescriptor );
+	const auto secInfoResult = GetNamedSecurityInfo(filePathWide.get(), SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION,
+													&ownerSID, nullptr, nullptr, nullptr, securityDescriptor.put());
 
-	if( secInfoResult != ERROR_SUCCESS )
+	if (secInfoResult != ERROR_SUCCESS)
 	{
 		vCritical() << "GetSecurityInfo() failed:" << secInfoResult;
 		return false;
 	}
 
-	PSID adminSID = nullptr;
+	SmartSID adminSID;
 	SID_IDENTIFIER_AUTHORITY SIDAuthNT = SECURITY_NT_AUTHORITY;
-	if( AllocateAndInitializeSid( &SIDAuthNT, 2, SECURITY_BUILTIN_DOMAIN_RID, DOMAIN_ALIAS_RID_ADMINS,
-								  0, 0, 0, 0, 0, 0, &adminSID ) == false )
+	if (AllocateAndInitializeSid(&SIDAuthNT, 2, SECURITY_BUILTIN_DOMAIN_RID, DOMAIN_ALIAS_RID_ADMINS,
+								 0, 0, 0, 0, 0, 0, adminSID.put()) == false)
 	{
-		LocalFree(securityDescriptor);
 		return false;
 	}
 
@@ -198,15 +170,15 @@ bool WindowsFilesystemFunctions::setFileOwnerGroupPermissions( const QString& fi
 
 	// set read access for owner
 	ea[0].grfAccessPermissions = 0;
-	if( permissions & QFile::ReadGroup )
+	if (permissions & QFile::ReadGroup)
 	{
 		ea[0].grfAccessPermissions |= GENERIC_READ;
 	}
-	if( permissions & QFile::WriteGroup )
+	if (permissions & QFile::WriteGroup)
 	{
 		ea[0].grfAccessPermissions |= GENERIC_WRITE;
 	}
-	if( permissions & QFile::ExeGroup )
+	if (permissions & QFile::ExeGroup)
 	{
 		ea[0].grfAccessPermissions |= GENERIC_EXECUTE;
 	}
@@ -222,52 +194,118 @@ bool WindowsFilesystemFunctions::setFileOwnerGroupPermissions( const QString& fi
 	ea[1].grfInheritance = NO_INHERITANCE;
 	ea[1].Trustee.TrusteeForm = TRUSTEE_IS_SID;
 	ea[1].Trustee.TrusteeType = TRUSTEE_IS_GROUP;
-	ea[1].Trustee.ptstrName = LPTSTR(adminSID);
+	ea[1].Trustee.ptstrName = LPTSTR(adminSID.get());
 
-	PACL acl = nullptr;
-	if( SetEntriesInAcl( ExplicitAccessCount, ea.data(), nullptr, &acl ) != ERROR_SUCCESS )
+	SmartACL acl;
+	if (SetEntriesInAcl(ExplicitAccessCount, ea.data(), nullptr, acl.put()) != ERROR_SUCCESS)
 	{
 		vCritical() << "SetEntriesInAcl() failed";
-		FreeSid( adminSID );
-		LocalFree(securityDescriptor);
 		return false;
 	}
 
-	const auto result = SetNamedSecurityInfo( filePathWide.data(), SE_FILE_OBJECT,
-											  DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION,
-											  nullptr, nullptr, acl, nullptr );
+	const auto result = SetNamedSecurityInfo(filePathWide.get(), SE_FILE_OBJECT,
+											 DACL_SECURITY_INFORMATION | PROTECTED_DACL_SECURITY_INFORMATION,
+											 nullptr, nullptr, acl.get(), nullptr);
 
-	if( result != ERROR_SUCCESS )
+	if (result != ERROR_SUCCESS)
 	{
 		vCritical() << "SetNamedSecurityInfo() failed:" << result;
 	}
-
-	FreeSid( adminSID );
-	LocalFree( acl );
-	LocalFree(securityDescriptor);
 
 	return result == ERROR_SUCCESS;
 }
 
 
 
-bool WindowsFilesystemFunctions::openFileSafely( QFile* file, QIODevice::OpenMode openMode, QFileDevice::Permissions permissions )
+bool WindowsFilesystemFunctions::openFileSafely(QFile* file, QIODevice::OpenMode openMode, QFileDevice::Permissions permissions)
 {
-	if( file == nullptr )
+	if (file == nullptr)
 	{
 		return false;
 	}
 
-	if( file->open( openMode ) &&
-		file->symLinkTarget().isEmpty() &&
-		file->setPermissions( permissions ) )
+	DWORD desiredAccess = 0;
+	if (openMode & QFile::ReadOnly)
 	{
-		return true;
+		desiredAccess |= GENERIC_READ;
+	}
+	if (openMode & QFile::WriteOnly)
+	{
+		desiredAccess |= GENERIC_WRITE;
 	}
 
-	file->close();
+	DWORD creationDisposition = OPEN_EXISTING;
+	if (openMode & QFile::WriteOnly)
+	{
+		if (openMode & QFile::NewOnly)
+		{
+			creationDisposition = CREATE_NEW;
+		}
+		else if ((openMode & QFile::ExistingOnly) == false)
+		{
+			creationDisposition = OPEN_ALWAYS;
+		}
+	}
 
-	return false;
+	// QFile::open(fd) creates a file engine without file name, so the name is kept for later use
+	const auto fileName = file->fileName();
+	const auto path = WindowsCoreFunctions::toWCharArray(fileName);
+	const auto handle = CreateFileW(path.get(), desiredAccess, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
+									creationDisposition, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+	if (handle == INVALID_HANDLE_VALUE)
+	{
+		return false;
+	}
+
+	BY_HANDLE_FILE_INFORMATION fileInformation{};
+	if (GetFileInformationByHandle(handle, &fileInformation) == false ||
+		(fileInformation.dwFileAttributes & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DIRECTORY)) != 0)
+	{
+		CloseHandle(handle);
+		return false;
+	}
+
+	if (openMode & QFile::Truncate)
+	{
+		LARGE_INTEGER offset{};
+		if (SetFilePointerEx(handle, offset, nullptr, FILE_BEGIN) == false || SetEndOfFile(handle) == false)
+		{
+			CloseHandle(handle);
+			return false;
+		}
+	}
+	else if (openMode & QFile::Append)
+	{
+		LARGE_INTEGER offset{};
+		if (SetFilePointerEx(handle, offset, nullptr, FILE_END) == false)
+		{
+			CloseHandle(handle);
+			return false;
+		}
+	}
+
+	// apply permissions by name while the handle is open (setPermissions() on a QFile opened
+	// from a descriptor fails with "Empty filename passed to function")
+	if (QFile::setPermissions(fileName, permissions) == false)
+	{
+		CloseHandle(handle);
+		return false;
+	}
+
+	const auto descriptor = _open_osfhandle(reinterpret_cast<intptr_t>(handle), _O_BINARY);
+	if (descriptor == -1)
+	{
+		CloseHandle(handle);
+		return false;
+	}
+
+	if (file->open(descriptor, openMode & ~QFile::Truncate, QFileDevice::AutoCloseHandle) == false)
+	{
+		_close(descriptor);
+		return false;
+	}
+
+	return true;
 }
 
 
@@ -302,24 +340,23 @@ PlatformCoreFunctions::ProcessId WindowsFilesystemFunctions::findFileLockingProc
 			continue;
 		}
 
-		const auto processHandle = OpenProcess(PROCESS_DUP_HANDLE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, sh.OwnerPid);
-		if (!processHandle)
+		const SmartHandle processHandle{OpenProcess(PROCESS_DUP_HANDLE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, sh.OwnerPid)};
+		if (processHandle.isInvalid())
 		{
 			continue;
 		}
 
-		HANDLE duplicatedHandle = nullptr;
-		if (!DuplicateHandle(processHandle, (HANDLE)(ULONG_PTR)sh.HandleValue,
-							 GetCurrentProcess(), &duplicatedHandle, 0, FALSE, DUPLICATE_SAME_ACCESS))
+		SmartHandle duplicatedHandle;
+		if (!DuplicateHandle(processHandle.get(), (HANDLE)(ULONG_PTR)sh.HandleValue,
+							 GetCurrentProcess(), duplicatedHandle.put(), 0, FALSE, DUPLICATE_SAME_ACCESS))
 		{
-			CloseHandle(processHandle);
 			continue;
 		}
 
-		if (GetFileType(duplicatedHandle) == FILE_TYPE_DISK)
+		if (GetFileType(duplicatedHandle.get()) == FILE_TYPE_DISK)
 		{
-			WCHAR currentFilePath[MAX_PATH * 4] = { 0 };
-			const auto result = GetFinalPathNameByHandleW(duplicatedHandle, currentFilePath, MAX_PATH * 4, FILE_NAME_NORMALIZED);
+			WCHAR currentFilePath[MAX_PATH * 4] = {0};
+			const auto result = GetFinalPathNameByHandleW(duplicatedHandle.get(), currentFilePath, MAX_PATH * 4, FILE_NAME_NORMALIZED);
 			if (result > 0)
 			{
 				auto currentFilePathLower = QString::fromWCharArray(currentFilePath).toLower();
@@ -330,15 +367,10 @@ PlatformCoreFunctions::ProcessId WindowsFilesystemFunctions::findFileLockingProc
 
 				if (filePathLower == currentFilePathLower)
 				{
-					CloseHandle(duplicatedHandle);
-					CloseHandle(processHandle);
 					return sh.OwnerPid;
 				}
 			}
 		}
-
-		CloseHandle(duplicatedHandle);
-		CloseHandle(processHandle);
 	}
 
 	return PlatformCoreFunctions::InvalidProcessId;

@@ -1,26 +1,5 @@
-/*
- * VariantStream.cpp - read/write QVariant objects to/from QIODevice
- *
- * Copyright (c) 2017-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QIODevice>
 #include <QUuid>
@@ -28,10 +7,10 @@
 
 #include "VariantStream.h"
 
-VariantStream::VariantStream( QIODevice* ioDevice ) :
-	m_dataStream( ioDevice )
+VariantStream::VariantStream(QIODevice* ioDevice) :
+	m_dataStream(ioDevice)
 {
-	m_dataStream.setVersion( QDataStream::Qt_5_5 );
+	m_dataStream.setVersion(QDataStream::Qt_5_5);
 }
 
 
@@ -43,6 +22,9 @@ QVariant VariantStream::read() // Flawfinder: ignore
 	m_dataStream.startTransaction();
 	const auto isValid = checkVariant(0);
 	m_dataStream.rollbackTransaction();
+	// rollbackTransaction() leaves the status at ReadPastEnd and QDataStream
+	// refuses to read unless the status is Ok (observed with Qt 6.12.1)
+	m_dataStream.resetStatus();
 
 	if (isValid == false)
 	{
@@ -51,7 +33,7 @@ QVariant VariantStream::read() // Flawfinder: ignore
 
 	m_dataStream >> v;
 
-	if( v.isValid() == false || v.isNull() )
+	if (v.isValid() == false || v.isNull())
 	{
 		vWarning() << "none or invalid data read";
 	}
@@ -61,7 +43,7 @@ QVariant VariantStream::read() // Flawfinder: ignore
 
 
 
-void VariantStream::write( const QVariant& v )
+void VariantStream::write(const QVariant& v)
 {
 	m_dataStream << v;
 }
@@ -209,7 +191,7 @@ bool VariantStream::checkVariant(int depth)
 	quint8 isNull = false;
 	m_dataStream >> isNull;
 
-	switch(typeId)
+	switch (typeId)
 	{
 	case QMetaType::Bool: return checkBool();
 	case QMetaType::QByteArray: return checkByteArray();
@@ -244,7 +226,7 @@ bool VariantStream::checkVariantList(int depth)
 
 	for (quint32 i = 0; i < n; ++i)
 	{
-		if (checkVariant(depth+1) == false)
+		if (checkVariant(depth + 1) == false)
 		{
 			return false;
 		}
@@ -269,7 +251,7 @@ bool VariantStream::checkVariantMap(int depth)
 	for (quint32 i = 0; i < n; ++i)
 	{
 		if (checkString() == false ||
-			checkVariant(depth+1) == false)
+			checkVariant(depth + 1) == false)
 		{
 			return false;
 		}

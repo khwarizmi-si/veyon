@@ -1,49 +1,28 @@
-/*
- * NetworkObjectFilterProxyModel.cpp - implementation of NetworkObjectFilterProxyModel
- *
- * Copyright (c) 2017-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "NetworkObjectModel.h"
 #include "NetworkObjectFilterProxyModel.h"
+#include "NetworkObjectModel.h"
 
 #if defined(QT_TESTLIB_LIB)
 #include <QAbstractItemModelTester>
 #endif
 
 
-NetworkObjectFilterProxyModel::NetworkObjectFilterProxyModel( QObject* parent ) :
-	QSortFilterProxyModel( parent ),
+NetworkObjectFilterProxyModel::NetworkObjectFilterProxyModel(QObject* parent) :
+	QSortFilterProxyModel(parent),
 	m_groupList(),
 	m_computerExcludeList(),
-	m_excludeEmptyGroups( false )
+	m_excludeEmptyGroups(false)
 {
 #if defined(QT_TESTLIB_LIB)
-	new QAbstractItemModelTester( this, QAbstractItemModelTester::FailureReportingMode::Warning, this );
+	new QAbstractItemModelTester(this, QAbstractItemModelTester::FailureReportingMode::Warning, this);
 #endif
 }
 
 
 
-void NetworkObjectFilterProxyModel::setGroupFilter( const QStringList& groupList )
+void NetworkObjectFilterProxyModel::setGroupFilter(const QStringList& groupList)
 {
 	beginResetModel();
 	m_groupList = groupList;
@@ -52,7 +31,7 @@ void NetworkObjectFilterProxyModel::setGroupFilter( const QStringList& groupList
 
 
 
-void NetworkObjectFilterProxyModel::setComputerExcludeFilter( const QStringList& computerExcludeList )
+void NetworkObjectFilterProxyModel::setComputerExcludeFilter(const QStringList& computerExcludeList)
 {
 	beginResetModel();
 	m_computerExcludeList = computerExcludeList;
@@ -78,7 +57,7 @@ void NetworkObjectFilterProxyModel::setComputersExcluded(bool enabled)
 
 
 
-bool NetworkObjectFilterProxyModel::filterAcceptsRow( int sourceRow, const QModelIndex& sourceParent ) const
+bool NetworkObjectFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const
 {
 	const auto index = sourceModel()->index(sourceRow, 0, sourceParent);
 	if (filterAcceptsRowRecursive(index))
@@ -109,20 +88,20 @@ bool NetworkObjectFilterProxyModel::filterAcceptsRowRecursive(const QModelIndex&
 		}
 
 		const auto parentAccepted = m_groupList.isEmpty() ||
-									parentContainerAccepted(index.parent());
+			parentContainerAccepted(index.parent());
 		if (parentAccepted == false)
 		{
 			return false;
 		}
 
-		if( m_computerExcludeList.isEmpty() )
+		if (m_computerExcludeList.isEmpty())
 		{
 			return true;
 		}
 
 		const auto hostAddress = sourceModel()->data(index, NetworkObjectModel::HostAddressRole).toString();
 
-		return m_computerExcludeList.contains( hostAddress, Qt::CaseInsensitive ) == false;
+		return m_computerExcludeList.contains(hostAddress, Qt::CaseInsensitive) == false;
 	}
 	else if (NetworkObject::isContainer(objectType))
 	{
@@ -165,6 +144,6 @@ bool NetworkObjectFilterProxyModel::filterAcceptsRowRecursive(const QModelIndex&
 bool NetworkObjectFilterProxyModel::parentContainerAccepted(const QModelIndex& index) const
 {
 	return index.isValid() &&
-			(m_groupList.contains(sourceModel()->data(index).toString()) ||
-			 parentContainerAccepted(index.parent()));
+		(m_groupList.contains(sourceModel()->data(index).toString()) ||
+		 parentContainerAccepted(index.parent()));
 }

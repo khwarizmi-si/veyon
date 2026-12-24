@@ -1,26 +1,5 @@
-/*
- * AccessControlRuleListModel.cpp - data model for access control rules
- *
- * Copyright (c) 2016-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2016-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QIcon>
 
@@ -29,7 +8,7 @@
 #include "VeyonCore.h"
 
 
-AccessControlRuleListModel::AccessControlRuleListModel(QObject *parent) :
+AccessControlRuleListModel::AccessControlRuleListModel(QObject* parent) :
 	QAbstractListModel(parent)
 {
 	reload();
@@ -45,9 +24,9 @@ void AccessControlRuleListModel::reload()
 
 	const auto accessControlRules = VeyonCore::config().accessControlRules();
 
-	for( const auto& accessControlRule : accessControlRules )
+	for (const auto& accessControlRule : accessControlRules)
 	{
-		m_accessControlRules.append( AccessControlRule( accessControlRule ) );
+		m_accessControlRules.append(AccessControlRule(accessControlRule));
 	}
 
 	endResetModel();
@@ -55,11 +34,11 @@ void AccessControlRuleListModel::reload()
 
 
 
-int AccessControlRuleListModel::rowCount(const QModelIndex &parent) const
+int AccessControlRuleListModel::rowCount(const QModelIndex& parent) const
 {
 	// For list models only the root node (an invalid parent) should return the list's size. For all
 	// other (valid) parents, rowCount() should return 0 so that it does not become a tree model.
-	if( parent.isValid() )
+	if (parent.isValid())
 	{
 		return 0;
 	}
@@ -69,30 +48,30 @@ int AccessControlRuleListModel::rowCount(const QModelIndex &parent) const
 
 
 
-QVariant AccessControlRuleListModel::data(const QModelIndex &index, int role) const
+QVariant AccessControlRuleListModel::data(const QModelIndex& index, int role) const
 {
-	if (!index.isValid() || index.row() > rowCount() )
+	if (!index.isValid() || index.row() >= rowCount())
 	{
 		return {};
 	}
 
 	const AccessControlRule& rule = m_accessControlRules[index.row()];
 
-	if( role == Qt::DecorationRole )
+	if (role == Qt::DecorationRole)
 	{
-		switch( rule.action() )
+		switch (rule.action())
 		{
-		case AccessControlRule::Action::Allow: return QIcon( QStringLiteral(":/configurator/vcs-normal.png") );
-		case AccessControlRule::Action::Deny: return QIcon( QStringLiteral(":/configurator/vcs-conflicting.png") );
-		case AccessControlRule::Action::AskForPermission: return QIcon( QStringLiteral(":/configurator/access-rule-ask.png") );
-		default: return QIcon( QStringLiteral(":/configurator/vcs-removed.png") );
+		case AccessControlRule::Action::Allow: return QIcon(QStringLiteral(":/configurator/vcs-normal.png"));
+		case AccessControlRule::Action::Deny: return QIcon(QStringLiteral(":/configurator/vcs-conflicting.png"));
+		case AccessControlRule::Action::AskForPermission: return QIcon(QStringLiteral(":/configurator/access-rule-ask.png"));
+		default: return QIcon(QStringLiteral(":/configurator/vcs-removed.png"));
 		}
 	}
-	else if( role == Qt::DisplayRole )
+	else if (role == Qt::DisplayRole)
 	{
 		return rule.name();
 	}
-	else if( role == Qt::ToolTipRole )
+	else if (role == Qt::ToolTipRole)
 	{
 		return rule.description();
 	}

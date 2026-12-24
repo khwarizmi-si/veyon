@@ -1,42 +1,22 @@
-/*
- * FileCollectTreeModel.cpp - implementation of FileCollectTreeModel class
- *
- * Copyright (c) 2025-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2025-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #if defined(QT_TESTLIB_LIB)
 #include <QAbstractItemModelTester>
 #endif
 
-#include "FileCollectTreeModel.h"
 #include "FileCollectController.h"
+#include "FileCollectTreeModel.h"
 
 
-FileCollectTreeModel::FileCollectTreeModel( FileCollectController* controller, QObject* parent ) :
+FileCollectTreeModel::FileCollectTreeModel(FileCollectController* controller, QObject* parent) :
 	QAbstractItemModel(parent),
 	m_controller(controller),
 	m_scheduledPixmap(QIcon(QStringLiteral(":/filetransfer/file-scheduled.png"))),
 	m_transferringPixmap(QIcon(QStringLiteral(":/filetransfer/file-transferring.png"))),
 	m_waitingPixmap(QIcon(QStringLiteral(":/filetransfer/file-waiting.png"))),
-	m_finishedPixmap(QIcon(QStringLiteral(":/filetransfer/file-finished.png")))
+	m_finishedPixmap(QIcon(QStringLiteral(":/filetransfer/file-finished.png"))),
+	m_failedPixmap(QIcon(QStringLiteral(":/core/toast-warning.png")))
 {
 	connect(m_controller, &FileCollectController::collectionsAboutToChange,
 			this, &FileCollectTreeModel::beginResetModel);
@@ -240,18 +220,41 @@ QVariant FileCollectTreeModel::collectionData(const FileCollection& collection, 
 			case FileCollection::State::Initializing: return m_scheduledPixmap;
 			case FileCollection::State::ReadyForNextFileTransfer: return m_transferringPixmap;
 			case FileCollection::State::FileTransferRunning: return m_transferringPixmap;
-			case FileCollection::State::Finished: return m_finishedPixmap;
+			case FileCollection::State::Finished:
+				return collection.failedFiles.isEmpty() ? m_finishedPixmap : m_failedPixmap;
+			case FileCollection::State::Cancelled: return m_failedPixmap;
 			default: break;
+			}
+			break;
+
+		case Qt::ToolTipRole:
+			if (collection.isCancelled())
+			{
+				return collection.cancelReason;
+			}
+			if (collection.failedFiles.isEmpty() == false)
+			{
+				return collection.failedFiles.size() == 1 ?
+					tr("1 file could not be collected.") :
+					tr("%1 files could not be collected.").arg(collection.failedFiles.size());
 			}
 			break;
 		}
 		break;
 
 	case Column::FileCount:
-		return role == Qt::DisplayRole && collection.state != FileCollection::State::Initializing ?
-																  collection.files.size()
-																:
-																  QVariant{};
+		// the number of files of a collection that was cancelled before the computer listed them is unknown
+		if (role == Qt::DisplayRole && collection.state != FileCollection::State::Initializing &&
+			(collection.isCancelled() == false || collection.files.isEmpty() == false))
+		{
+			const auto notCollectedFilesCount = collection.notCollectedFilesCount();
+			if (notCollectedFilesCount == 0)
+			{
+				return collection.files.size();
+			}
+			return tr("%1 (%2 not collected)").arg(collection.files.size()).arg(notCollectedFilesCount);
+		}
+		return {};
 
 	case Column::Progress:
 		return role == Qt::DisplayRole ? collection.progress() : QVariant{};
@@ -267,13 +270,23 @@ QVariant FileCollectTreeModel::collectionData(const FileCollection& collection, 
 
 QVariant FileCollectTreeModel::fileData(const FileCollection& collection, const QModelIndex& index, int role) const
 {
+	// show the reason in every column of a file that was not collected, including the progress bar
+	if (role == Qt::ToolTipRole && collection.isNotCollectedFile(index.row()))
+	{
+		return collection.notCollectedReason(index.row());
+	}
+
 	switch (Column(index.column()))
 	{
 	case Column::Name:
 		switch (role)
 		{
 		case Qt::DecorationRole:
-			if (index.row() < collection.processedFilesCount )
+			if (collection.isNotCollectedFile(index.row()))
+			{
+				return m_failedPixmap;
+			}
+			if (index.row() < collection.processedFilesCount)
 			{
 				return m_finishedPixmap;
 			}
@@ -296,7 +309,11 @@ QVariant FileCollectTreeModel::fileData(const FileCollection& collection, const 
 	case Column::Progress:
 		if (role == Qt::DisplayRole)
 		{
-			if (index.row() < collection.processedFilesCount )
+			if (collection.isNotCollectedFile(index.row()))
+			{
+				return 0;
+			}
+			if (index.row() < collection.processedFilesCount)
 			{
 				return 100;
 			}

@@ -1,6 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
-<TS version="2.1" language="zh_TW">
+<?xml version="1.0" ?><!DOCTYPE TS><TS version="2.1" language="zh_TW">
 <context>
     <name>AboutDialog</name>
     <message>
@@ -45,7 +43,7 @@ If you&apos;re interested in translating Veyon into your local or another langua
     </message>
     <message>
         <source>About Veyon %1</source>
-        <translation type="unfinished"></translation>
+        <translation>關於 Veyon %1</translation>
     </message>
 </context>
 <context>
@@ -710,11 +708,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Move selected computer up</source>
-        <translation type="unfinished"></translation>
+        <translation>將選取的機器上移</translation>
     </message>
     <message>
         <source>Move selected computer down</source>
-        <translation type="unfinished"></translation>
+        <translation>將選取的機器下移</translation>
     </message>
     <message>
         <source>Name</source>
@@ -738,11 +736,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Move selected location up</source>
-        <translation type="unfinished"></translation>
+        <translation>將選取的位置上移</translation>
     </message>
     <message>
         <source>Move selected location down</source>
-        <translation type="unfinished"></translation>
+        <translation>將選取的位置下移</translation>
     </message>
     <message>
         <source>The import of CSV files is possible through the command line interface. For more information, see the &lt;a href=&quot;https://docs.veyon.io/en/latest/admin/cli.html#network-object-directory&quot;&gt;online documentation&lt;/a&gt;.</source>
@@ -1121,7 +1119,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Veyon Service %1 at %2:%3</source>
-        <translation type="unfinished"></translation>
+        <translation>位於 %2:%3 的 Veyon Service %1</translation>
     </message>
     <message>
         <source>Active connections:</source>
@@ -1144,7 +1142,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>No default network object directory plugin was found. Please check your installation or configure a different network object directory backend via Veyon Configurator.</source>
-        <translation type="unfinished"></translation>
+        <translation>找不到預設網路物件目錄外掛程式。 請檢查您的安裝或透過 Veyon Configurator設定不同的網路物件目錄後端。</translation>
     </message>
     <message>
         <source>Computer name;Hostname;User</source>
@@ -1164,7 +1162,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>The location of this computer could not be determined. This indicates a problem with the system configuration. No locations and computers will be displayed in the &quot;Locations &amp; computers&quot; panel.</source>
-        <translation>無法確定這個電腦的位置。 這表明系統組態有問題。 在「位置和電腦」面板中不會顯示位置和電腦。</translation>
+        <translation>無法確定這個電腦的位置。 這表示系統組態存在問題。 「位置和電腦」面板中不會顯示任何位置和電腦。</translation>
     </message>
     <message>
         <source>Unknown location</source>
@@ -1281,15 +1279,15 @@ Make sure that the names of the keys belonging to each other are identical on al
     <name>ConfigurationManager</name>
     <message>
         <source>Could not modify the autostart property for the Veyon Service.</source>
-        <translation type="unfinished"></translation>
+        <translation>無法修改 Veyon 服務的自動啟動內容。</translation>
     </message>
     <message>
         <source>Could not configure the firewall configuration for the Veyon Server.</source>
-        <translation type="unfinished"></translation>
+        <translation>無法組態 Veyon 伺服器的防火牆組態。</translation>
     </message>
     <message>
         <source>Could not configure the firewall configuration for the Veyon Worker.</source>
-        <translation type="unfinished"></translation>
+        <translation>無法為 Veyon Worker 組態防火牆組態。</translation>
     </message>
     <message>
         <source>Could not apply platform-specific configuration settings.</source>
@@ -1304,7 +1302,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     <name>DemoClient</name>
     <message>
         <source>Veyon Demo</source>
-        <translation type="unfinished"></translation>
+        <translation>Veyon 展示</translation>
     </message>
 </context>
 <context>
@@ -1730,6 +1728,10 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>向主機 %1 傳送功能控制訊息失敗</translation>
     </message>
     <message>
+        <source>Failed to control feature on host %1</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Feature-related CLI operations</source>
         <translation>功能相關的 CLI 操作</translation>
     </message>
@@ -1739,49 +1741,160 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
+    <name>FileCollectController</name>
+    <message>
+        <source>The collection was cancelled.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The file transfer was interrupted.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The announced file size is invalid.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The file name is not supported on this computer.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The output directory could not be created.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The output path is outside of the collection directory.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The file is larger than announced.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The output file could not be written.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The file was skipped on the computer because it is still open in an application.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The file transfer was not started.</source>
+        <translation type="unfinished"/>
+    </message>
+</context>
+<context>
     <name>FileCollectDialog</name>
     <message>
         <source>File transfer</source>
         <translation>檔案傳輸</translation>
     </message>
     <message>
+        <source>Settings</source>
+        <translation>設定</translation>
+    </message>
+    <message>
+        <source>Subfolder handling</source>
+        <translation>子資料夾處理</translation>
+    </message>
+    <message>
+        <source>*.* or *.docx;*.pdf (leave empty for all files)</source>
+        <translation>*.* 或 *.docx;*.pdf (所有檔案留空)</translation>
+    </message>
+    <message>
+        <source>File pattern</source>
+        <translation>檔案圖案</translation>
+    </message>
+    <message>
+        <source>Local destination directory</source>
+        <translation>本機目標目錄</translation>
+    </message>
+    <message>
+        <source>Relative (Documents/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
+        <translation>相對 (Documents/) 或絕對 (/tmp/ 或 C:\TMP) 或設定目錄為空</translation>
+    </message>
+    <message>
+        <source>Source directory on remote computers</source>
+        <translation>遠端電腦上的來源目錄</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>預設值</translation>
+    </message>
+    <message>
+        <source>Files in source directory only</source>
+        <translation>僅來源目錄中的檔案</translation>
+    </message>
+    <message>
+        <source>Files in source directory and subdirectories</source>
+        <translation>來源目錄和子目錄中的檔案</translation>
+    </message>
+    <message>
         <source>Collected files</source>
-        <translation type="unfinished"></translation>
+        <translation>收集的檔案</translation>
     </message>
     <message>
         <source>Overall progress</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Output directory</source>
-        <translation>輸出目錄</translation>
+        <translation>整體進度</translation>
     </message>
     <message>
         <source>Start</source>
         <translation>開始</translation>
     </message>
     <message>
+        <source>Select destination directory</source>
+        <translation>選取目標目錄</translation>
+    </message>
+    <message>
+        <source>Open output directory</source>
+        <translation>開啟輸出目錄</translation>
+    </message>
+    <message>
         <source>Enter collection name</source>
-        <translation type="unfinished"></translation>
+        <translation>輸入集合名稱</translation>
     </message>
     <message>
         <source>Please enter a name for this file collection:</source>
-        <translation type="unfinished"></translation>
+        <translation>請輸入該檔案集合的名稱:</translation>
     </message>
     <message>
         <source>Output directory creation failed</source>
-        <translation type="unfinished"></translation>
+        <translation>輸出目錄建立失敗</translation>
     </message>
     <message>
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>輸出目錄 &quot;%1&quot; 不存在且無法建立。 請檢查設定的目標目錄的設定和檔案權限。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
     <message>
         <source>Progress</source>
-        <translation type="unfinished"></translation>
+        <translation>進度</translation>
     </message>
     <message>
         <source>Name</source>
@@ -1789,7 +1902,19 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Number of files</source>
-        <translation type="unfinished"></translation>
+        <translation>檔案數量</translation>
+    </message>
+    <message>
+        <source>1 file could not be collected.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>%1 files could not be collected.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>%1 (%2 not collected)</source>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -1800,23 +1925,27 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Settings for distributing files</source>
-        <translation type="unfinished"></translation>
+        <translation>分發檔案的設定</translation>
+    </message>
+    <message>
+        <source>Allow master to choose the destination directory</source>
+        <translation>允許主控端選擇目標目錄</translation>
     </message>
     <message>
         <source>Settings for collecting files</source>
-        <translation type="unfinished"></translation>
+        <translation>收集檔案的設定</translation>
     </message>
     <message>
         <source>No</source>
-        <translation type="unfinished"></translation>
+        <translation>否</translation>
     </message>
     <message>
         <source>Prefix filenames with grouping attribute</source>
-        <translation type="unfinished"></translation>
+        <translation>含分組屬性前綴檔名</translation>
     </message>
     <message>
         <source>Store files in subdirectories based on the grouping attribute</source>
-        <translation type="unfinished"></translation>
+        <translation>根據分組屬性將檔案儲存在子目錄中</translation>
     </message>
     <message>
         <source>None</source>
@@ -1824,87 +1953,87 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>First part of user name</source>
-        <translation type="unfinished"></translation>
+        <translation>使用者名稱的第一部分</translation>
     </message>
     <message>
         <source>Last part of user name</source>
-        <translation type="unfinished"></translation>
+        <translation>使用者名稱的最後一部分</translation>
     </message>
     <message>
         <source>Collect all files from configured source directory</source>
-        <translation type="unfinished"></translation>
+        <translation>從設定的資源目錄收集所有檔案</translation>
     </message>
     <message>
         <source>Prompt user for folder to collect</source>
-        <translation type="unfinished"></translation>
+        <translation>提示使用者收集資料夾</translation>
     </message>
     <message>
         <source>Prompt user for files to collect</source>
-        <translation type="unfinished"></translation>
+        <translation>提示使用者收集檔案</translation>
     </message>
     <message>
         <source>Grouping attribute 3:</source>
-        <translation type="unfinished"></translation>
+        <translation>分組屬性 3:</translation>
     </message>
     <message>
         <source>Destination directory:</source>
-        <translation type="unfinished"></translation>
+        <translation>目的地目錄:</translation>
     </message>
     <message>
         <source>Store collected files in:</source>
-        <translation type="unfinished"></translation>
+        <translation>將收集的檔案儲存在:</translation>
     </message>
     <message>
         <source>Group collected files:</source>
-        <translation type="unfinished"></translation>
+        <translation>分組收集的檔案:</translation>
     </message>
     <message>
         <source>Grouping attribute 1:</source>
-        <translation type="unfinished"></translation>
+        <translation>分組屬性 1:</translation>
     </message>
     <message>
         <source>Grouping attribute 2:</source>
-        <translation type="unfinished"></translation>
+        <translation>分組屬性 2:</translation>
     </message>
     <message>
         <source>Directly in the destination directory</source>
-        <translation type="unfinished"></translation>
+        <translation>直接在目標目錄中</translation>
     </message>
     <message>
         <source>Subdirectory based on date &amp; time</source>
-        <translation type="unfinished"></translation>
+        <translation>基於日期與時間的子目錄</translation>
     </message>
     <message>
         <source>Subdirectory with name entered by the collecting user</source>
-        <translation type="unfinished"></translation>
+        <translation>收集使用者輸入名稱的子目錄</translation>
     </message>
     <message>
         <source>Files to collect:</source>
-        <translation type="unfinished"></translation>
+        <translation>要收集的檔案:</translation>
     </message>
     <message>
         <source>Files to exclude:</source>
-        <translation type="unfinished"></translation>
+        <translation>要排除的檔案:</translation>
     </message>
     <message>
         <source>e.g. *.lnk or *.desktop</source>
-        <translation type="unfinished"></translation>
+        <translation>例如 *.lnk 或 *.desktop</translation>
     </message>
     <message>
         <source>Collect files recursively</source>
-        <translation type="unfinished"></translation>
+        <translation>遞迴收集檔案</translation>
     </message>
     <message>
         <source>Destination directory (remote):</source>
-        <translation type="unfinished"></translation>
+        <translation>目標目錄 (遠端):</translation>
     </message>
     <message>
         <source>Default source directory:</source>
-        <translation type="unfinished"></translation>
+        <translation>預設來源目錄:</translation>
     </message>
     <message>
         <source>Source directory (remote):</source>
-        <translation type="unfinished"></translation>
+        <translation>來源目錄 (遠端):</translation>
     </message>
     <message>
         <source>User login name</source>
@@ -1916,7 +2045,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Device name</source>
-        <translation type="unfinished"></translation>
+        <translation>裝置名稱</translation>
     </message>
     <message>
         <source>Remember last source directory</source>
@@ -1930,8 +2059,8 @@ Make sure that the names of the keys belonging to each other are identical on al
 <context>
     <name>FileTransferController</name>
     <message>
-        <source>Could not open file %1 for reading! Please check your permissions!</source>
-        <translation type="unfinished"></translation>
+        <source>Could not open file %1 for reading. Please check your permissions. The file will be skipped, remaining files will still be transferred.</source>
+        <translation>無法開啟檔案 %1 來讀取! 請檢查您的權限! 檔案將略過，剩餘檔案仍會傳輸。</translation>
     </message>
 </context>
 <context>
@@ -1943,6 +2072,14 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>Options</source>
         <translation>選項</translation>
+    </message>
+    <message>
+        <source>Destination directory on remote computers:</source>
+        <translation>遠端電腦上的目標目錄:</translation>
+    </message>
+    <message>
+        <source>Relative (Desktop/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
+        <translation>相對 (Desktop/) 或絕對 (/tmp/ 或 C:\TMP) 或組態的目錄為空</translation>
     </message>
     <message>
         <source>Overwrite existing files</source>
@@ -1968,24 +2105,28 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>Start</source>
         <translation>開始</translation>
     </message>
+    <message>
+        <source>File transfer error</source>
+        <translation>檔案傳輸錯誤</translation>
+    </message>
 </context>
 <context>
     <name>FileTransferPlugin</name>
     <message>
         <source>Distribute</source>
-        <translation type="unfinished"></translation>
+        <translation>分發</translation>
     </message>
     <message>
         <source>Click this button to distribute files from your computer to all computers.</source>
-        <translation type="unfinished"></translation>
+        <translation>按一下此按鈕將檔案從您的電腦分發到所有電腦。</translation>
     </message>
     <message>
         <source>Collect</source>
-        <translation type="unfinished"></translation>
+        <translation>收集</translation>
     </message>
     <message>
         <source>Click this button to collect files from all computers to your computer.</source>
-        <translation type="unfinished"></translation>
+        <translation>按一下此按鈕將所有電腦上的檔案收集到您的電腦上。</translation>
     </message>
     <message>
         <source>Select one or more files to transfer</source>
@@ -1997,35 +2138,47 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Received file %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>已收到檔案 %1。</translation>
     </message>
     <message>
         <source>The file %1 is to be collected, but is still open in an application.</source>
-        <translation type="unfinished"></translation>
+        <translation>將收集檔案 %1，但該檔案仍在應用程式中開啟。</translation>
     </message>
     <message>
         <source>The file %1 is to be collected, but is still open in the application &lt;b&gt;%2&lt;/b&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>將收集檔案 %1，但該檔案仍在應用程式 &lt;b&gt;%2&lt;/b&gt; 中開啟。</translation>
     </message>
     <message>
         <source>Please save your changes and close the program so that the transfer can be completed.</source>
-        <translation type="unfinished"></translation>
+        <translation>請儲存您的變更並關閉程式，以便完成傳輸。</translation>
     </message>
     <message>
         <source>Are you sure you want to skip transferring the file %1?</source>
-        <translation type="unfinished"></translation>
+        <translation>您確定要略過傳輸檔案 %1?</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory is invalid.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory could not be created.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>Could not receive the file because its name is invalid.</source>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Could not receive file %1 as it already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>無法接收檔案 %1，因為它已經存在。</translation>
     </message>
     <message>
         <source>Could not receive file %1 as it could not be opened for writing!</source>
-        <translation type="unfinished"></translation>
+        <translation>無法接收檔案 %1，因為無法開啟該檔案進行寫入!</translation>
     </message>
     <message>
         <source>Transfer files between computers</source>
-        <translation type="unfinished"></translation>
+        <translation>在機器之間傳輸檔案</translation>
     </message>
 </context>
 <context>
@@ -2160,11 +2313,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Veyon service</source>
-        <translation type="unfinished"></translation>
+        <translation>Veyon 服務</translation>
     </message>
     <message>
         <source>The Veyon service needs to be stopped temporarily in order to remove the log files. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>需要暫時停止 Veyon 服務才能刪除日誌檔案。 繼續?</translation>
     </message>
     <message>
         <source>Log files cleared</source>
@@ -2379,8 +2532,8 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>物件屬性</translation>
     </message>
     <message>
-        <source>e.g. name or description</source>
-        <translation>例如: 名稱或描述</translation>
+        <source>e.g. name, ou or description</source>
+        <translation>例如: 名稱, 組織單位或描述</translation>
     </message>
     <message>
         <source>Hostnames stored as fully qualified domain names (FQDN, e.g. myhost.example.org)</source>
@@ -2491,6 +2644,10 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>查詢選項</translation>
     </message>
     <message>
+        <source>Query user groups from user attribute</source>
+        <translation>從使用者屬性查詢使用者群組</translation>
+    </message>
+    <message>
         <source>Query nested user groups (supported by AD only)</source>
         <translation>查詢巢狀使用者群組 (只有 AD 支援)</translation>
     </message>
@@ -2500,7 +2657,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Distinguished name (Samba/AD/FreeIPA)</source>
-        <translation type="unfinished"></translation>
+        <translation>可分辨名稱 (Samba/AD/FreeIPA)</translation>
     </message>
     <message>
         <source>Configured attribute for user login name or computer hostname (OpenLDAP)</source>
@@ -2531,8 +2688,28 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>整合測試</translation>
     </message>
     <message>
+        <source>User groups</source>
+        <translation>使用者群組</translation>
+    </message>
+    <message>
+        <source>List all user groups</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>List all groups of a user</source>
         <translation>列出所有的使用者群組</translation>
+    </message>
+    <message>
+        <source>Locations</source>
+        <translation>位置</translation>
+    </message>
+    <message>
+        <source>List all computers at a specific location</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>Computers</source>
+        <translation>電腦</translation>
     </message>
     <message>
         <source>List all groups of a computer</source>
@@ -2541,10 +2718,6 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>Get computer object by IP address</source>
         <translation>以 IP 位址取得電腦物件</translation>
-    </message>
-    <message>
-        <source>List all entries of a location</source>
-        <translation>列出位置的所有項目</translation>
     </message>
     <message>
         <source>List all locations</source>
@@ -2945,7 +3118,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>LDAP/AD support for Veyon</source>
-        <translation type="unfinished"></translation>
+        <translation>Veyon 的 LDAP/AD 支援</translation>
     </message>
 </context>
 <context>
@@ -2984,11 +3157,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Key press interval for text input</source>
-        <translation type="unfinished"></translation>
+        <translation>文字輸入的按鍵間隔</translation>
     </message>
     <message>
         <source>Key press interval to control input fields</source>
-        <translation type="unfinished"></translation>
+        <translation>控制輸入欄位的按鍵間隔</translation>
     </message>
 </context>
 <context>
@@ -3075,8 +3248,8 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation>將設定存到檔案</translation>
     </message>
     <message>
-        <source>Ctrl+S</source>
-        <translation>Ctrl+S</translation>
+        <source>Ctrl+Shift+S</source>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
@@ -3152,7 +3325,11 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Veyon Configurator %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Veyon Configurator %1</translation>
+    </message>
+    <message>
+        <source>Apply configuration (%1)</source>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Load settings from file</source>
@@ -3161,6 +3338,22 @@ Make sure that the names of the keys belonging to each other are identical on al
     <message>
         <source>JSON files (*.json)</source>
         <translation>JSON 檔 (*.json)</translation>
+    </message>
+    <message>
+        <source>Could not open the file %1 for reading: %2</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The file %1 does not contain valid settings.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>Could not open the file %1 for writing: %2</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>Could not write the settings to the file %1.</source>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
@@ -3188,7 +3381,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>The local configuration backend reported that the configuration is not writable! Please run Veyon Configurator with higher privileges.</source>
-        <translation type="unfinished"></translation>
+        <translation>本機設定後端報設定不可寫入! 請使用更高權限執行 Veyon Configurator。</translation>
     </message>
     <message>
         <source>Authentication impossible</source>
@@ -3196,7 +3389,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>No authentication key files were found or your current ones are outdated. Please create new key files using Veyon Configurator. Alternatively set up logon authentication using Veyon Configurator. Otherwise you won&apos;t be able to access computers using Veyon.</source>
-        <translation type="unfinished"></translation>
+        <translation>找不到身份驗證金鑰檔案或您目前的金鑰檔案已過時。 請使用 Veyon Configurator 建立新的金鑰檔案。 或使用 Veyon Configurator設定登入身份驗證。 否則您將無法使用 Veyon 存取電腦。</translation>
     </message>
     <message>
         <source>Access denied</source>
@@ -3212,7 +3405,7 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>The feature &quot;%1&quot; is still active. Please stop it before closing Veyon.</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;%1&quot; 功能仍處於作用中狀態。 請在關閉 Veyon 之前停止它。</translation>
     </message>
     <message>
         <source>Use custom computer arrangement.
@@ -3250,10 +3443,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>螢幕快照</translation>
     </message>
     <message>
-        <source>User interface</source>
-        <translation>使用者介面</translation>
-    </message>
-    <message>
         <source>Text color</source>
         <translation>文字色彩</translation>
     </message>
@@ -3266,20 +3455,12 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>背景色</translation>
     </message>
     <message>
-        <source>Thumbnail spacing</source>
-        <translation>縮圖間距</translation>
-    </message>
-    <message>
         <source> px</source>
         <translation> px</translation>
     </message>
     <message>
         <source>Auto</source>
         <translation>自動</translation>
-    </message>
-    <message>
-        <source>Computer thumbnail caption</source>
-        <translation>電腦縮圖標題</translation>
     </message>
     <message>
         <source>Computer and user name</source>
@@ -3302,16 +3483,8 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>使用者和電腦名稱</translation>
     </message>
     <message>
-        <source>Thumbnail update interval</source>
-        <translation>縮圖更新間隔</translation>
-    </message>
-    <message>
         <source>Sort order</source>
         <translation>排序</translation>
-    </message>
-    <message>
-        <source>Thumbnail aspect ratio</source>
-        <translation>縮圖外觀比例</translation>
     </message>
     <message>
         <source>Highest</source>
@@ -3334,36 +3507,28 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>最低</translation>
     </message>
     <message>
-        <source>Image quality in monitoring mode</source>
-        <translation>監控模式中圖片品質</translation>
-    </message>
-    <message>
-        <source>Remote access image quality</source>
-        <translation>遠端存取圖片品質</translation>
-    </message>
-    <message>
         <source>Identify users in guest sessions</source>
-        <translation type="unfinished"></translation>
+        <translation>識別訪客工作階段中的使用者</translation>
     </message>
     <message>
         <source>Never</source>
-        <translation type="unfinished"></translation>
+        <translation>永不</translation>
     </message>
     <message>
         <source>If login name matches</source>
-        <translation type="unfinished"></translation>
+        <translation>如果登入名稱符合</translation>
     </message>
     <message>
         <source>If full name matches</source>
-        <translation type="unfinished"></translation>
+        <translation>如果全名符合</translation>
     </message>
     <message>
         <source>Guest</source>
-        <translation type="unfinished"></translation>
+        <translation>訪客</translation>
     </message>
     <message>
         <source>Guest user identity extension</source>
-        <translation type="unfinished"></translation>
+        <translation>訪客使用者身份擴展</translation>
     </message>
     <message>
         <source>None</source>
@@ -3371,11 +3536,11 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Prefix</source>
-        <translation type="unfinished"></translation>
+        <translation>前綴</translation>
     </message>
     <message>
         <source>Suffix</source>
-        <translation type="unfinished"></translation>
+        <translation>後綴</translation>
     </message>
     <message>
         <source>Behaviour</source>
@@ -3471,11 +3636,67 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Always expand all locations</source>
-        <translation>一律展開所有位置</translation>
+        <translation>始終展開所有位置</translation>
     </message>
     <message>
         <source>Configuration templates</source>
         <translation>組態範本</translation>
+    </message>
+    <message>
+        <source>Monitoring view</source>
+        <translation>監視檢視</translation>
+    </message>
+    <message>
+        <source>Visibility mode</source>
+        <translation>可見性模式</translation>
+    </message>
+    <message>
+        <source>Aspect ratio</source>
+        <translation>外觀比例</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>Blurred</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>Hidden</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>Grid spacing</source>
+        <translation>網格間距</translation>
+    </message>
+    <message>
+        <source>Image quality</source>
+        <translation>圖片品質</translation>
+    </message>
+    <message>
+        <source>Display label</source>
+        <translation>顯示標籤</translation>
+    </message>
+    <message>
+        <source>Refresh rate</source>
+        <translation>重新整理速率</translation>
+    </message>
+    <message>
+        <source>Grid sizing mode</source>
+        <translation>網格大小模式</translation>
+    </message>
+    <message>
+        <source>Full-length labels (scales down all thumbnails)</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>Maximized thumbnails (truncated labels)</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>Remote access</source>
+        <translation>遠端存取</translation>
     </message>
     <message>
         <source>Advanced</source>
@@ -3549,20 +3770,24 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation>查詢遠端可用螢幕的內容</translation>
     </message>
     <message>
-        <source>Identify users in guest sessions</source>
-        <translation type="unfinished"></translation>
+        <source>Identify users</source>
+        <translation>識別使用者</translation>
+    </message>
+    <message>
+        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Identification request</source>
-        <translation type="unfinished"></translation>
+        <translation>身份證明請求</translation>
     </message>
     <message>
         <source>Please enter your name:</source>
-        <translation type="unfinished"></translation>
+        <translation>請輸入您的姓名:</translation>
     </message>
     <message>
         <source>First name + last name</source>
-        <translation type="unfinished"></translation>
+        <translation>名字 + 姓氏</translation>
     </message>
     <message>
         <source>Builtin monitoring mode</source>
@@ -3628,6 +3853,28 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <message>
         <source>Logon failed with given username and password. Please try again!</source>
         <translation>以給予的使用者名稱和密碼登入失敗。 請再試一次!</translation>
+    </message>
+</context>
+<context>
+    <name>PipeWireVncConfigurationWidget</name>
+    <message>
+        <source>PipeWire VNC server configuration</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>Remember the screen sharing approval across restarts</source>
+        <translation>在重新啟動後記住螢幕分享核准</translation>
+    </message>
+    <message>
+        <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
+        <translation type="unfinished"/>
+    </message>
+</context>
+<context>
+    <name>PipeWireVncServer</name>
+    <message>
+        <source>Wayland VNC server (PipeWire/XDG Desktop Portal)</source>
+        <translation>Wayland VNC 伺服器 (PipeWire/XDG Desktop Portal)</translation>
     </message>
 </context>
 <context>
@@ -3718,10 +3965,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     <message>
         <source>This command broadcasts a Wake-on-LAN (WOL) packet to the network in order to power on the computer with the given MAC address.</source>
         <translation>這個命令將 Wake-on-LAN (WOL) 封包廣播到網路，以便使用給予的 MAC 位址開啟電腦電源。</translation>
-    </message>
-    <message>
-        <source>Please specify the command to display help for!</source>
-        <translation>請指定顯示說明的命令!</translation>
     </message>
     <message>
         <source>Confirm reboot</source>
@@ -3834,11 +4077,11 @@ Please save your work and close all programs.</source>
     <name>RemoteAccessWidget</name>
     <message>
         <source>%1 - Veyon Remote Access</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 - Veyon 遠端存取</translation>
     </message>
     <message>
         <source>%1 - %2 - Veyon Remote Access</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 - %2 - Veyon 遠端存取</translation>
     </message>
 </context>
 <context>
@@ -4078,6 +4321,14 @@ Please save your work and close all programs.</source>
         <translation>遠端連線時顯示通知</translation>
     </message>
     <message>
+        <source>Maximum simultaneous server connections</source>
+        <translation>最大同時間伺服器連線</translation>
+    </message>
+    <message>
+        <source>Limits simultaneous remote connections to protect the server against resource exhaustion.</source>
+        <translation>限制同時間遠端連線，以保護伺服器避免資源耗盡。</translation>
+    </message>
+    <message>
         <source>Hide tray icon</source>
         <translation>隱藏通知區域圖示</translation>
     </message>
@@ -4114,6 +4365,12 @@ Please save your work and close all programs.</source>
 Typically this is required to support terminal servers.</source>
         <translation>啟用這個選項將使服務為電腦上的每個互動式工作階段啟動伺服器處理程序。
 通常，這是支援終端機伺服器所必需的。</translation>
+    </message>
+    <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
@@ -4177,7 +4434,7 @@ Typically this is required to support terminal servers.</source>
     </message>
     <message>
         <source>All settings were saved successfully. In order to take effect the Veyon service needs to be restarted. Restart it now?</source>
-        <translation type="unfinished"></translation>
+        <translation>所有設定已成功儲存。 若要讓設定生效，需要重新啟動 Veyon 服務。 要立即重新啟動嗎?</translation>
     </message>
     <message>
         <source>Running</source>
@@ -4202,14 +4459,6 @@ Typically this is required to support terminal servers.</source>
     <message>
         <source>Value of a registry key</source>
         <translation>登錄檔機碼的值</translation>
-    </message>
-    <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>(可選) 輸入含擷取的正規表示式，以擷取電腦名稱的一部分並將其用於電腦的顯示名稱。
-
-例如: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
@@ -4337,7 +4586,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Veyon Master – Slideshow</source>
-        <translation type="unfinished"></translation>
+        <translation>Veyon Master – 投影片播放</translation>
     </message>
 </context>
 <context>
@@ -4436,6 +4685,22 @@ Example: [^-]*-(PC[0-9]*)</source>
     <message>
         <source>Use the field below to type your message which will be sent to all selected users.</source>
         <translation>使用下列欄位輸入您要傳送給所有選取使用者的訊息。</translation>
+    </message>
+    <message>
+        <source>Title:</source>
+        <translation>標題:</translation>
+    </message>
+    <message>
+        <source>Optional custom title for the message window</source>
+        <translation>訊息視窗的可選自訂標題</translation>
+    </message>
+    <message>
+        <source>Message from teacher</source>
+        <translation>來自老師的訊息</translation>
+    </message>
+    <message>
+        <source>Message from %1</source>
+        <translation type="unfinished"/>
     </message>
 </context>
 <context>
@@ -4553,10 +4818,6 @@ Example: [^-]*-(PC[0-9]*)</source>
         <translation>[失敗]</translation>
     </message>
     <message>
-        <source>Invalid command!</source>
-        <translation>命令無效!</translation>
-    </message>
-    <message>
         <source>Invalid arguments given</source>
         <translation>給予的引數無效</translation>
     </message>
@@ -4565,16 +4826,24 @@ Example: [^-]*-(PC[0-9]*)</source>
         <translation>給予的引數不夠 - 使用「%1 說明」取得更多資訊</translation>
     </message>
     <message>
+        <source>No command given</source>
+        <translation>沒有給予命令</translation>
+    </message>
+    <message>
+        <source>Invalid command given</source>
+        <translation>給予的命令無效</translation>
+    </message>
+    <message>
         <source>Plugin not licensed</source>
         <translation>外掛程式未授權</translation>
     </message>
     <message>
-        <source>Unknown result!</source>
-        <translation>未知結果!</translation>
-    </message>
-    <message>
         <source>Available commands:</source>
         <translation>可用命令:</translation>
+    </message>
+    <message>
+        <source>Unknown command result</source>
+        <translation>未知命令結果</translation>
     </message>
     <message>
         <source>Available modules:</source>
@@ -4614,7 +4883,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Guest</source>
-        <translation type="unfinished"></translation>
+        <translation>訪客</translation>
     </message>
 </context>
 <context>
@@ -4625,7 +4894,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Could not save your personal settings! Please check the user configuration file path using Veyon Configurator.</source>
-        <translation type="unfinished"></translation>
+        <translation>無法儲存您的個人設定! 請使用 Veyon Configurator 檢查使用者設定檔路徑。</translation>
     </message>
 </context>
 <context>
@@ -4705,8 +4974,16 @@ Example: [^-]*-(PC[0-9]*)</source>
 <context>
     <name>WebApiPlugin</name>
     <message>
+        <source>Show help about command</source>
+        <translation>顯示有關命令的說明</translation>
+    </message>
+    <message>
         <source>Run WebAPI server</source>
         <translation>執行 WebAPI 伺服器</translation>
+    </message>
+    <message>
+        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Failed to start WebAPI server at port %1</source>
@@ -4788,7 +5065,7 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Use custom power scheme with disabled power and sleep buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>使用停用電源和睡眠按鈕的自訂電源方案</translation>
     </message>
     <message>
         <source>Use input device interception driver</source>
@@ -4796,15 +5073,15 @@ Example: [^-]*-(PC[0-9]*)</source>
     </message>
     <message>
         <source>Disable touchpads and touchscreens</source>
-        <translation type="unfinished"></translation>
+        <translation>停用觸控板和觸控螢幕</translation>
     </message>
     <message>
         <source>Disable keyboard devices</source>
-        <translation type="unfinished"></translation>
+        <translation>停用鍵盤裝置</translation>
     </message>
     <message>
         <source>Disable mouse devices</source>
-        <translation type="unfinished"></translation>
+        <translation>停用滑鼠裝置</translation>
     </message>
     <message>
         <source>Handling of interfering windows</source>

@@ -1,26 +1,5 @@
-/*
- * WindowsSessionFunctions.cpp - implementation of WindowsSessionFunctions class
- *
- * Copyright (c) 2020-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2020-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <wtsapi32.h>
 
@@ -41,8 +20,8 @@ WindowsSessionFunctions::WindowsSessionFunctions()
 {
 	if (VeyonCore::component() == VeyonCore::Component::Server)
 	{
-		QObject::connect (VeyonCore::instance(), &VeyonCore::initialized,
-						  VeyonCore::instance(), [this]() { initInterferingWindowHandling(); });
+		QObject::connect(VeyonCore::instance(), &VeyonCore::initialized,
+						 VeyonCore::instance(), [this]() { initInterferingWindowHandling(); });
 	}
 }
 
@@ -52,12 +31,12 @@ WindowsSessionFunctions::SessionId WindowsSessionFunctions::currentSessionId()
 {
 	const auto currentSession = WtsSessionManager::currentSession();
 
-	if( currentSession == WtsSessionManager::activeConsoleSession() )
+	if (currentSession == WtsSessionManager::activeConsoleSession())
 	{
 		return DefaultSessionId;
 	}
 
-	return PlatformSessionManager::resolveSessionId( QString::number(currentSession) );
+	return PlatformSessionManager::resolveSessionId(QString::number(currentSession));
 }
 
 
@@ -65,7 +44,8 @@ WindowsSessionFunctions::SessionId WindowsSessionFunctions::currentSessionId()
 WindowsSessionFunctions::SessionUptime WindowsSessionFunctions::currentSessionUptime() const
 {
 	return WtsSessionManager::querySessionInformation(WtsSessionManager::currentSession(),
-													  WtsSessionManager::SessionInfo::SessionUptime).toInt();
+													  WtsSessionManager::SessionInfo::SessionUptime)
+		.toInt();
 }
 
 
@@ -95,7 +75,7 @@ QString WindowsSessionFunctions::currentSessionHostName() const
 
 QString WindowsSessionFunctions::currentSessionType() const
 {
-	if(WtsSessionManager::currentSession() == WtsSessionManager::activeConsoleSession() )
+	if (WtsSessionManager::currentSession() == WtsSessionManager::activeConsoleSession())
 	{
 		return QStringLiteral("console");
 	}
@@ -107,8 +87,9 @@ QString WindowsSessionFunctions::currentSessionType() const
 
 bool WindowsSessionFunctions::currentSessionHasUser() const
 {
-	return WtsSessionManager::querySessionInformation( WtsSessionManager::currentSession(),
-													   WtsSessionManager::SessionInfo::UserName ).isEmpty() == false;
+	return WtsSessionManager::querySessionInformation(WtsSessionManager::currentSession(),
+													  WtsSessionManager::SessionInfo::UserName)
+			   .isEmpty() == false;
 }
 
 
@@ -137,9 +118,9 @@ QVariant WindowsSessionFunctions::querySettingsValueInCurrentSession(const QStri
 {
 	if (key.startsWith(QLatin1String("HKEY")))
 	{
-		HANDLE userToken = nullptr;
 		const auto sessionId = WtsSessionManager::currentSession();
-		if (WTSQueryUserToken(sessionId, &userToken) == false)
+		SmartToken userToken;
+		if (WTSQueryUserToken(sessionId, userToken.put()) == false)
 		{
 			vCritical() << "could not query user token for session" << sessionId;
 			return {};
@@ -152,18 +133,16 @@ QVariant WindowsSessionFunctions::querySettingsValueInCurrentSession(const QStri
 			keyParts.prepend(QStringLiteral("HKEY_USERS"));
 		}
 
-		if (ImpersonateLoggedOnUser(userToken) == false) // Flawfinder: ignore
+		if (ImpersonateLoggedOnUser(userToken.get()) == false) // Flawfinder: ignore
 		{
 			vCritical() << "could not impersonate session user";
-			CloseHandle(userToken);
 			return {};
 		}
 
-		const auto value = QSettings(keyParts.mid(0, keyParts.length()-1).join(QLatin1Char('\\')), QSettings::NativeFormat)
-						   .value(keyParts.constLast());
+		const auto value = QSettings(keyParts.mid(0, keyParts.length() - 1).join(QLatin1Char('\\')), QSettings::NativeFormat)
+							   .value(keyParts.constLast());
 
 		RevertToSelf();
-		CloseHandle(userToken);
 
 		return value;
 	}
@@ -180,7 +159,7 @@ void WindowsSessionFunctions::initInterferingWindowHandling()
 
 	if (m_interferingWindowsHandling != InterferingWindowHandling::None)
 	{
-		QObject::connect (&m_desktopWindowsInspectionTimer, &QTimer::timeout, &m_desktopWindowsInspectionTimer, [this]() {
+		QObject::connect(&m_desktopWindowsInspectionTimer, &QTimer::timeout, &m_desktopWindowsInspectionTimer, [this]() {
 			inspectDesktopWindows();
 		});
 		m_desktopWindowsInspectionTimer.start(DesktopWindowsInspectionInterval);
@@ -192,7 +171,7 @@ void WindowsSessionFunctions::initInterferingWindowHandling()
 void WindowsSessionFunctions::inspectDesktopWindows()
 {
 	EnumWindows([](HWND window, LPARAM instance) -> WINBOOL CALLBACK {
-		const auto _this = reinterpret_cast<WindowsSessionFunctions *>(instance);
+		const auto _this = reinterpret_cast<WindowsSessionFunctions*>(instance);
 		return _this->inspectDesktopWindow(window);
 	}, LPARAM(this));
 }
@@ -202,7 +181,8 @@ void WindowsSessionFunctions::inspectDesktopWindows()
 WINBOOL WindowsSessionFunctions::inspectDesktopWindow(HWND window)
 {
 	const auto windowStyle = GetWindowLong(window, GWL_EXSTYLE);
-	if (windowStyle & (WS_EX_TOPMOST | WS_EX_TRANSPARENT | WS_EX_LAYERED)) {
+	if (windowStyle & (WS_EX_TOPMOST | WS_EX_TRANSPARENT | WS_EX_LAYERED))
+	{
 		COLORREF crKey;
 		BYTE alpha;
 		DWORD flags;
@@ -227,11 +207,10 @@ WINBOOL WindowsSessionFunctions::inspectDesktopWindow(HWND window)
 				DWORD processId = 0;
 				if (GetWindowThreadProcessId(window, &processId))
 				{
-					const auto processHandle = OpenProcess(PROCESS_TERMINATE, 0, processId);
+					SmartHandle processHandle{OpenProcess(PROCESS_TERMINATE, 0, processId)};
 					if (processHandle)
 					{
-						TerminateProcess(processHandle, 0);
-						CloseHandle(processHandle);
+						TerminateProcess(processHandle.get(), 0);
 					}
 					else
 					{

@@ -1,6 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
-<TS version="2.1" language="nl">
+<?xml version="1.0" ?><!DOCTYPE TS><TS version="2.1" language="nl">
 <context>
     <name>AboutDialog</name>
     <message>
@@ -45,7 +43,7 @@ Als je geïnteresseerd bent in het vertalen van Veyon in je eigen taal of een an
     </message>
     <message>
         <source>About Veyon %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Over Veyon %1</translation>
     </message>
 </context>
 <context>
@@ -710,11 +708,11 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
     <message>
         <source>Move selected computer up</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecteerde computer omhoog verplaatsen</translation>
     </message>
     <message>
         <source>Move selected computer down</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecteerde computer omlaag verplaatsen</translation>
     </message>
     <message>
         <source>Name</source>
@@ -738,11 +736,11 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
     <message>
         <source>Move selected location up</source>
-        <translation type="unfinished"></translation>
+        <translation>De geselecteerde locatie omhoog verplaatsen</translation>
     </message>
     <message>
         <source>Move selected location down</source>
-        <translation type="unfinished"></translation>
+        <translation>De geselecteerde locatie naar beneden verplaatsen</translation>
     </message>
     <message>
         <source>The import of CSV files is possible through the command line interface. For more information, see the &lt;a href=&quot;https://docs.veyon.io/en/latest/admin/cli.html#network-object-directory&quot;&gt;online documentation&lt;/a&gt;.</source>
@@ -1121,7 +1119,7 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
     <message>
         <source>Veyon Service %1 at %2:%3</source>
-        <translation type="unfinished"></translation>
+        <translation>Veyon Service 1% bij 2%:3%</translation>
     </message>
     <message>
         <source>Active connections:</source>
@@ -1144,7 +1142,7 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     </message>
     <message>
         <source>No default network object directory plugin was found. Please check your installation or configure a different network object directory backend via Veyon Configurator.</source>
-        <translation type="unfinished"></translation>
+        <translation>Er is geen standaardplug-in voor de netwerkobjectmap gevonden. Controleer uw installatie of configureer een andere backend voor de netwerkobjectmap via Veyon Configurator.</translation>
     </message>
     <message>
         <source>Computer name;Hostname;User</source>
@@ -1281,15 +1279,15 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     <name>ConfigurationManager</name>
     <message>
         <source>Could not modify the autostart property for the Veyon Service.</source>
-        <translation type="unfinished"></translation>
+        <translation>De eigenschap ‘autostart’ voor de Veyon-service kon niet worden gewijzigd.</translation>
     </message>
     <message>
         <source>Could not configure the firewall configuration for the Veyon Server.</source>
-        <translation type="unfinished"></translation>
+        <translation>De firewallinstellingen voor de Veyon-server konden niet worden geconfigureerd.</translation>
     </message>
     <message>
         <source>Could not configure the firewall configuration for the Veyon Worker.</source>
-        <translation type="unfinished"></translation>
+        <translation>De firewallinstellingen voor de Veyon Worker konden niet worden geconfigureerd.</translation>
     </message>
     <message>
         <source>Could not apply platform-specific configuration settings.</source>
@@ -1304,7 +1302,7 @@ Zorg ervoor dat de namen van de sleutels die bij elkaar horen identiek zijn op a
     <name>DemoClient</name>
     <message>
         <source>Veyon Demo</source>
-        <translation type="unfinished"></translation>
+        <translation>Veyon Demo</translation>
     </message>
 </context>
 <context>
@@ -1732,6 +1730,10 @@ Translated with DeepL</translation>
         <translation>Fout bij het verzenden van functie-controle bericht naar host %1</translation>
     </message>
     <message>
+        <source>Failed to control feature on host %1</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Feature-related CLI operations</source>
         <translation>Functie-gerelateerde CLI-bewerkingen</translation>
     </message>
@@ -1741,10 +1743,105 @@ Translated with DeepL</translation>
     </message>
 </context>
 <context>
+    <name>FileCollectController</name>
+    <message>
+        <source>The collection was cancelled.</source>
+        <translation>Het verzamelen is geannuleerd.</translation>
+    </message>
+    <message>
+        <source>The file transfer was interrupted.</source>
+        <translation>De bestandsoverdracht is onderbroken.</translation>
+    </message>
+    <message>
+        <source>The announced file size is invalid.</source>
+        <translation>De aangekondigde bestandsgrootte is ongeldig.</translation>
+    </message>
+    <message>
+        <source>The file name is not supported on this computer.</source>
+        <translation>De bestandsnaam wordt op deze computer niet ondersteund.</translation>
+    </message>
+    <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The output directory could not be created.</source>
+        <translation>De uitvoermap kon niet worden aangemaakt.</translation>
+    </message>
+    <message>
+        <source>The output path is outside of the collection directory.</source>
+        <translation>Het uitvoerpad ligt buiten de verzamelmap.</translation>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
+        <translation>Het uitvoerbestand kon niet worden geopend om te schrijven. Het kan een koppeling zijn of van een andere gebruiker zijn.</translation>
+    </message>
+    <message>
+        <source>The file is larger than announced.</source>
+        <translation>Het bestand is groter dan aangekondigd.</translation>
+    </message>
+    <message>
+        <source>The output file could not be written.</source>
+        <translation>Het uitvoerbestand kon niet worden geschreven.</translation>
+    </message>
+    <message>
+        <source>The file was skipped on the computer because it is still open in an application.</source>
+        <translation>Het bestand is op de computer overgeslagen omdat het nog geopend is in een toepassing.</translation>
+    </message>
+    <message>
+        <source>The file transfer was not started.</source>
+        <translation>De bestandsoverdracht is niet gestart.</translation>
+    </message>
+</context>
+<context>
     <name>FileCollectDialog</name>
     <message>
         <source>File transfer</source>
         <translation>Bestandsoverdracht</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Instellingen</translation>
+    </message>
+    <message>
+        <source>Subfolder handling</source>
+        <translation>Submapverwerking</translation>
+    </message>
+    <message>
+        <source>*.* or *.docx;*.pdf (leave empty for all files)</source>
+        <translation>*.* of *.docx;*.pdf (laat leeg voor alle bestanden)</translation>
+    </message>
+    <message>
+        <source>File pattern</source>
+        <translation>Bestandspatroon</translation>
+    </message>
+    <message>
+        <source>Local destination directory</source>
+        <translation>Lokale bestemmingsmap</translation>
+    </message>
+    <message>
+        <source>Relative (Documents/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
+        <translation>Relatief (Documents/) of absoluut (/tmp/ of C:\TMP) of leeg voor de geconfigureerde map</translation>
+    </message>
+    <message>
+        <source>Source directory on remote computers</source>
+        <translation>Bronmap op externe computers</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Standaard</translation>
+    </message>
+    <message>
+        <source>Files in source directory only</source>
+        <translation>Bestanden alleen in de bronmap</translation>
+    </message>
+    <message>
+        <source>Files in source directory and subdirectories</source>
+        <translation>Bestanden in bronmap en submappen</translation>
     </message>
     <message>
         <source>Collected files</source>
@@ -1755,12 +1852,16 @@ Translated with DeepL</translation>
         <translation>Algemene voortgang</translation>
     </message>
     <message>
-        <source>Output directory</source>
-        <translation>Uitvoermap</translation>
-    </message>
-    <message>
         <source>Start</source>
         <translation>Start</translation>
+    </message>
+    <message>
+        <source>Select destination directory</source>
+        <translation>Selecteer de doelmap</translation>
+    </message>
+    <message>
+        <source>Open output directory</source>
+        <translation>Uitvoermap openen</translation>
     </message>
     <message>
         <source>Enter collection name</source>
@@ -1778,6 +1879,18 @@ Translated with DeepL</translation>
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
         <translation>De uitvoermap “%1” bestaat niet en kan niet worden aangemaakt. Controleer de configuratie en de bestandsrechten voor de geconfigureerde bestemmingsmap.</translation>
     </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
+        <translation>&lt;b&gt;Waarschuwing:&lt;/b&gt; Het verzamelen is geannuleerd. Bestanden die niet zijn verzameld, zijn gemarkeerd in de lijst hierboven.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;Waarschuwing:&lt;/b&gt; 1 bestand kon niet worden verzameld. Het is gemarkeerd in de lijst hierboven, de reden wordt als tooltip weergegeven.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;Waarschuwing:&lt;/b&gt; %1 bestanden konden niet worden verzameld. Ze zijn gemarkeerd in de lijst hierboven, de reden wordt als tooltip weergegeven.</translation>
+    </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
@@ -1791,7 +1904,19 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>Number of files</source>
-        <translation type="unfinished"></translation>
+        <translation>Aantal bestanden</translation>
+    </message>
+    <message>
+        <source>1 file could not be collected.</source>
+        <translation>1 bestand kon niet worden verzameld.</translation>
+    </message>
+    <message>
+        <source>%1 files could not be collected.</source>
+        <translation>%1 bestanden konden niet worden verzameld.</translation>
+    </message>
+    <message>
+        <source>%1 (%2 not collected)</source>
+        <translation>%1 (%2 niet verzameld)</translation>
     </message>
 </context>
 <context>
@@ -1803,6 +1928,10 @@ Translated with DeepL</translation>
     <message>
         <source>Settings for distributing files</source>
         <translation>Instellingen voor distributie van bestanden</translation>
+    </message>
+    <message>
+        <source>Allow master to choose the destination directory</source>
+        <translation>Veyon Master toestaan de doelmap te kiezen</translation>
     </message>
     <message>
         <source>Settings for collecting files</source>
@@ -1826,11 +1955,11 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>First part of user name</source>
-        <translation type="unfinished"></translation>
+        <translation>Eerste deel van de gebruikersnaam</translation>
     </message>
     <message>
         <source>Last part of user name</source>
-        <translation type="unfinished"></translation>
+        <translation>Laatste deel van de gebruikersnaam</translation>
     </message>
     <message>
         <source>Collect all files from configured source directory</source>
@@ -1846,31 +1975,31 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>Grouping attribute 3:</source>
-        <translation type="unfinished"></translation>
+        <translation>Groeperingskenmerk 3:</translation>
     </message>
     <message>
         <source>Destination directory:</source>
-        <translation type="unfinished"></translation>
+        <translation>Bestemmingsmap:</translation>
     </message>
     <message>
         <source>Store collected files in:</source>
-        <translation type="unfinished"></translation>
+        <translation>Sla de verzamelde bestanden op in:</translation>
     </message>
     <message>
         <source>Group collected files:</source>
-        <translation type="unfinished"></translation>
+        <translation>Groep verzamelde bestanden:</translation>
     </message>
     <message>
         <source>Grouping attribute 1:</source>
-        <translation type="unfinished"></translation>
+        <translation>Groeperingskenmerk 1:</translation>
     </message>
     <message>
         <source>Grouping attribute 2:</source>
-        <translation type="unfinished"></translation>
+        <translation>Groeperingskenmerk 2:</translation>
     </message>
     <message>
         <source>Directly in the destination directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechtstreeks in de doelmap</translation>
     </message>
     <message>
         <source>Subdirectory based on date &amp; time</source>
@@ -1882,15 +2011,15 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>Files to collect:</source>
-        <translation type="unfinished"></translation>
+        <translation>Te verzamelen bestanden</translation>
     </message>
     <message>
         <source>Files to exclude:</source>
-        <translation type="unfinished"></translation>
+        <translation>Uit te sluiten bestanden:</translation>
     </message>
     <message>
         <source>e.g. *.lnk or *.desktop</source>
-        <translation type="unfinished"></translation>
+        <translation>bijv. *.lnk of *.desktop</translation>
     </message>
     <message>
         <source>Collect files recursively</source>
@@ -1898,15 +2027,15 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>Destination directory (remote):</source>
-        <translation type="unfinished"></translation>
+        <translation>Bestemmingsmap (op afstand):</translation>
     </message>
     <message>
         <source>Default source directory:</source>
-        <translation type="unfinished"></translation>
+        <translation>Standaard bronmap:</translation>
     </message>
     <message>
         <source>Source directory (remote):</source>
-        <translation type="unfinished"></translation>
+        <translation>Bronmap (op afstand):</translation>
     </message>
     <message>
         <source>User login name</source>
@@ -1932,8 +2061,8 @@ Translated with DeepL</translation>
 <context>
     <name>FileTransferController</name>
     <message>
-        <source>Could not open file %1 for reading! Please check your permissions!</source>
-        <translation type="unfinished"></translation>
+        <source>Could not open file %1 for reading. Please check your permissions. The file will be skipped, remaining files will still be transferred.</source>
+        <translation>Kon bestand %1 niet openen om te lezen. Controleer uw rechten. Het bestand wordt overgeslagen, de overige bestanden worden nog steeds overgedragen.</translation>
     </message>
 </context>
 <context>
@@ -1945,6 +2074,14 @@ Translated with DeepL</translation>
     <message>
         <source>Options</source>
         <translation>Opties</translation>
+    </message>
+    <message>
+        <source>Destination directory on remote computers:</source>
+        <translation>Bestemmingsmap op externe computers:</translation>
+    </message>
+    <message>
+        <source>Relative (Desktop/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
+        <translation>Relatief (Desktop/) of absoluut (/tmp/ of C:\TMP) of leeg voor de geconfigureerde map</translation>
     </message>
     <message>
         <source>Overwrite existing files</source>
@@ -1969,6 +2106,10 @@ Translated with DeepL</translation>
     <message>
         <source>Start</source>
         <translation>Start</translation>
+    </message>
+    <message>
+        <source>File transfer error</source>
+        <translation>Fout bij bestandsoverdracht</translation>
     </message>
 </context>
 <context>
@@ -1999,31 +2140,43 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>Received file %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ontvangen bestand %1.</translation>
     </message>
     <message>
         <source>The file %1 is to be collected, but is still open in an application.</source>
-        <translation type="unfinished"></translation>
+        <translation>Het bestand %1 moet worden opgehaald, maar is nog steeds geopend in een toepassing.</translation>
     </message>
     <message>
         <source>The file %1 is to be collected, but is still open in the application &lt;b&gt;%2&lt;/b&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Het bestand %1 moet worden opgehaald, maar is nog steeds geopend in een toepassing &lt;b&gt;%2&lt;/b&gt;.</translation>
     </message>
     <message>
         <source>Please save your changes and close the program so that the transfer can be completed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sla uw wijzigingen op en sluit het programma, zodat de overdracht kan worden voltooid.</translation>
     </message>
     <message>
         <source>Are you sure you want to skip transferring the file %1?</source>
-        <translation type="unfinished"></translation>
+        <translation>Weet je zeker dat je het overzetten van het bestand %1 wilt overslaan?</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory is invalid.</source>
+        <translation>Kon het bestand niet ontvangen omdat de doelmap ongeldig is.</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory could not be created.</source>
+        <translation>Kon het bestand niet ontvangen omdat de doelmap niet kon worden aangemaakt.</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because its name is invalid.</source>
+        <translation>Kon het bestand niet ontvangen omdat de naam ongeldig is.</translation>
     </message>
     <message>
         <source>Could not receive file %1 as it already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kon bestand %1 niet ontvangen omdat het al bestaat.</translation>
     </message>
     <message>
         <source>Could not receive file %1 as it could not be opened for writing!</source>
-        <translation type="unfinished"></translation>
+        <translation>Kon bestand %1 niet ontvangen omdat het niet geopend kon worden om te schrijven!</translation>
     </message>
     <message>
         <source>Transfer files between computers</source>
@@ -2162,11 +2315,11 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>Veyon service</source>
-        <translation type="unfinished"></translation>
+        <translation>Veyon service</translation>
     </message>
     <message>
         <source>The Veyon service needs to be stopped temporarily in order to remove the log files. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>De Veyon-service moet tijdelijk worden gestopt om de logbestanden te verwijderen. Wilt u doorgaan?</translation>
     </message>
     <message>
         <source>Log files cleared</source>
@@ -2381,8 +2534,8 @@ Translated with DeepL</translation>
         <translation>Object attributen</translation>
     </message>
     <message>
-        <source>e.g. name or description</source>
-        <translation>bv. naam of beschrijving</translation>
+        <source>e.g. name, ou or description</source>
+        <translation>bv. name, ou of description</translation>
     </message>
     <message>
         <source>Hostnames stored as fully qualified domain names (FQDN, e.g. myhost.example.org)</source>
@@ -2493,6 +2646,10 @@ Translated with DeepL</translation>
         <translation>Zoekopties</translation>
     </message>
     <message>
+        <source>Query user groups from user attribute</source>
+        <translation>Gebruikersgroepen opvragen uit gebruikersattribuut</translation>
+    </message>
+    <message>
         <source>Query nested user groups (supported by AD only)</source>
         <translation>Geneste gebruikersgroepen opvragen (alleen ondersteund door AD)</translation>
     </message>
@@ -2533,8 +2690,28 @@ Translated with DeepL</translation>
         <translation>Intregatietests</translation>
     </message>
     <message>
+        <source>User groups</source>
+        <translation>Gebruikersgroepen</translation>
+    </message>
+    <message>
+        <source>List all user groups</source>
+        <translation>Alle gebruikersgroepen weergeven</translation>
+    </message>
+    <message>
         <source>List all groups of a user</source>
         <translation>Lijst alle groepen van een gebruiker op</translation>
+    </message>
+    <message>
+        <source>Locations</source>
+        <translation>Locaties</translation>
+    </message>
+    <message>
+        <source>List all computers at a specific location</source>
+        <translation>Alle computers op een specifieke locatie weergeven</translation>
+    </message>
+    <message>
+        <source>Computers</source>
+        <translation>Computers</translation>
     </message>
     <message>
         <source>List all groups of a computer</source>
@@ -2543,10 +2720,6 @@ Translated with DeepL</translation>
     <message>
         <source>Get computer object by IP address</source>
         <translation>Verkrijg computer object door IP-adres</translation>
-    </message>
-    <message>
-        <source>List all entries of a location</source>
-        <translation>Alle vermeldingen van een locatie weergeven</translation>
     </message>
     <message>
         <source>List all locations</source>
@@ -2986,11 +3159,11 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>Key press interval for text input</source>
-        <translation type="unfinished"></translation>
+        <translation>Toetsaanslaginterval voor tekstinvoer</translation>
     </message>
     <message>
         <source>Key press interval to control input fields</source>
-        <translation type="unfinished"></translation>
+        <translation>Toetsaanslaginterval om invoervelden te beheren</translation>
     </message>
 </context>
 <context>
@@ -3058,7 +3231,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>&amp;View</source>
-        <translation>&amp;View</translation>
+        <translation>&amp;Bekijken</translation>
     </message>
     <message>
         <source>&amp;Quit</source>
@@ -3077,8 +3250,8 @@ Translated with DeepL</translation>
         <translation>Instellingen opslaan naar bestand</translation>
     </message>
     <message>
-        <source>Ctrl+S</source>
-        <translation>Ctrl+S</translation>
+        <source>Ctrl+Shift+S</source>
+        <translation>Ctrl+Shift+S</translation>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
@@ -3154,7 +3327,11 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>Veyon Configurator %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Veyon Configurator %1</translation>
+    </message>
+    <message>
+        <source>Apply configuration (%1)</source>
+        <translation>Configuratie toepassen (%1)</translation>
     </message>
     <message>
         <source>Load settings from file</source>
@@ -3163,6 +3340,22 @@ Translated with DeepL</translation>
     <message>
         <source>JSON files (*.json)</source>
         <translation>JSON bestanden (*.json)</translation>
+    </message>
+    <message>
+        <source>Could not open the file %1 for reading: %2</source>
+        <translation>Kon het bestand %1 niet openen om te lezen: %2</translation>
+    </message>
+    <message>
+        <source>The file %1 does not contain valid settings.</source>
+        <translation>Het bestand %1 bevat geen geldige instellingen.</translation>
+    </message>
+    <message>
+        <source>Could not open the file %1 for writing: %2</source>
+        <translation>Kon het bestand %1 niet openen om te schrijven: %2</translation>
+    </message>
+    <message>
+        <source>Could not write the settings to the file %1.</source>
+        <translation>Kon de instellingen niet naar het bestand %1 schrijven.</translation>
     </message>
     <message>
         <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
@@ -3190,7 +3383,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>The local configuration backend reported that the configuration is not writable! Please run Veyon Configurator with higher privileges.</source>
-        <translation type="unfinished"></translation>
+        <translation>De lokale configuratie-backend heeft gemeld dat de configuratie niet beschrijfbaar is! Voer Veyon Configurator uit met hogere rechten.</translation>
     </message>
     <message>
         <source>Authentication impossible</source>
@@ -3198,7 +3391,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>No authentication key files were found or your current ones are outdated. Please create new key files using Veyon Configurator. Alternatively set up logon authentication using Veyon Configurator. Otherwise you won&apos;t be able to access computers using Veyon.</source>
-        <translation type="unfinished"></translation>
+        <translation>Er zijn geen authenticatiesleutelbestanden gevonden of uw huidige bestanden zijn verouderd. Maak alstublieft nieuwe sleutelbestanden aan met behulp van Veyon Configurator. U kunt ook de aanmeldingsauthenticatie instellen via Veyon Configurator. Anders kunt u geen toegang krijgen tot computers via Veyon.</translation>
     </message>
     <message>
         <source>Access denied</source>
@@ -3214,7 +3407,7 @@ Translated with DeepL</translation>
     </message>
     <message>
         <source>The feature &quot;%1&quot; is still active. Please stop it before closing Veyon.</source>
-        <translation type="unfinished"></translation>
+        <translation>De functie &quot;%1&quot; is nog steeds actief. Sluit deze af voordat u Veyon afsluit.</translation>
     </message>
     <message>
         <source>Use custom computer arrangement.
@@ -3252,10 +3445,6 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
         <translation>Schermafbeeldingen</translation>
     </message>
     <message>
-        <source>User interface</source>
-        <translation>Gebruikersomgeving</translation>
-    </message>
-    <message>
         <source>Text color</source>
         <translation>Tekstkleur</translation>
     </message>
@@ -3268,20 +3457,12 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
         <translation>Achtergrond kleur</translation>
     </message>
     <message>
-        <source>Thumbnail spacing</source>
-        <translation>Tussenruimte voor miniaturen</translation>
-    </message>
-    <message>
         <source> px</source>
         <translation> px</translation>
     </message>
     <message>
         <source>Auto</source>
         <translation>Auto</translation>
-    </message>
-    <message>
-        <source>Computer thumbnail caption</source>
-        <translation>Bijschrift van de computerminiatuur</translation>
     </message>
     <message>
         <source>Computer and user name</source>
@@ -3304,16 +3485,8 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
         <translation>Gebruiker en computer naam</translation>
     </message>
     <message>
-        <source>Thumbnail update interval</source>
-        <translation>Miniatuurweergave update interval</translation>
-    </message>
-    <message>
         <source>Sort order</source>
         <translation>Sorteer volgorde</translation>
-    </message>
-    <message>
-        <source>Thumbnail aspect ratio</source>
-        <translation>Beeldverhouding miniaturen</translation>
     </message>
     <message>
         <source>Highest</source>
@@ -3336,36 +3509,28 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
         <translation>Laagste</translation>
     </message>
     <message>
-        <source>Image quality in monitoring mode</source>
-        <translation>Beeldkwaliteit in bewakingsmodus</translation>
-    </message>
-    <message>
-        <source>Remote access image quality</source>
-        <translation>Beeldkwaliteit van externe toegang</translation>
-    </message>
-    <message>
         <source>Identify users in guest sessions</source>
-        <translation type="unfinished"></translation>
+        <translation>Gebruikers in gastsessies identificeren</translation>
     </message>
     <message>
         <source>Never</source>
-        <translation type="unfinished"></translation>
+        <translation>Nooit</translation>
     </message>
     <message>
         <source>If login name matches</source>
-        <translation type="unfinished"></translation>
+        <translation>Als de gebruikersnaam overeenkomt</translation>
     </message>
     <message>
         <source>If full name matches</source>
-        <translation type="unfinished"></translation>
+        <translation>Als de volledige naam overeenkomt</translation>
     </message>
     <message>
         <source>Guest</source>
-        <translation type="unfinished"></translation>
+        <translation>Gast</translation>
     </message>
     <message>
         <source>Guest user identity extension</source>
-        <translation type="unfinished"></translation>
+        <translation>Uitbreiding voor de identiteit van gastgebruikers</translation>
     </message>
     <message>
         <source>None</source>
@@ -3373,11 +3538,11 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
     </message>
     <message>
         <source>Prefix</source>
-        <translation type="unfinished"></translation>
+        <translation>Voorvoegsel</translation>
     </message>
     <message>
         <source>Suffix</source>
-        <translation type="unfinished"></translation>
+        <translation>Achtervoegsel</translation>
     </message>
     <message>
         <source>Behaviour</source>
@@ -3480,6 +3645,62 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
         <translation>Configuratiesjablonen</translation>
     </message>
     <message>
+        <source>Monitoring view</source>
+        <translation>Toezichtweergave</translation>
+    </message>
+    <message>
+        <source>Visibility mode</source>
+        <translation>Zichtbaarheidsmodus</translation>
+    </message>
+    <message>
+        <source>Aspect ratio</source>
+        <translation>Beeldverhouding</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normaal</translation>
+    </message>
+    <message>
+        <source>Blurred</source>
+        <translation>Vervaagd</translation>
+    </message>
+    <message>
+        <source>Hidden</source>
+        <translation>Verborgen</translation>
+    </message>
+    <message>
+        <source>Grid spacing</source>
+        <translation>Roosterafstand</translation>
+    </message>
+    <message>
+        <source>Image quality</source>
+        <translation>Beeldkwaliteit</translation>
+    </message>
+    <message>
+        <source>Display label</source>
+        <translation>Weergavelabel</translation>
+    </message>
+    <message>
+        <source>Refresh rate</source>
+        <translation>Verversingsfrequentie</translation>
+    </message>
+    <message>
+        <source>Grid sizing mode</source>
+        <translation>Roostergroottemodus</translation>
+    </message>
+    <message>
+        <source>Full-length labels (scales down all thumbnails)</source>
+        <translation>Volledige labels (verkleint alle thumbnails)</translation>
+    </message>
+    <message>
+        <source>Maximized thumbnails (truncated labels)</source>
+        <translation>Gemaximaliseerde thumbnails (afgekapte labels)</translation>
+    </message>
+    <message>
+        <source>Remote access</source>
+        <translation>Toegang op afstand</translation>
+    </message>
+    <message>
         <source>Advanced</source>
         <translation>Geavanceerd</translation>
     </message>
@@ -3551,20 +3772,24 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
         <translation>Eigenschappen opvragen van schermen die op afstand beschikbaar zijn</translation>
     </message>
     <message>
-        <source>Identify users in guest sessions</source>
-        <translation type="unfinished"></translation>
+        <source>Identify users</source>
+        <translation>Gebruikers identificeren</translation>
+    </message>
+    <message>
+        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
+        <translation>Klik op deze knop om de gebruikers in gastsessies op de geselecteerde computers te vragen hun naam opnieuw in te voeren.</translation>
     </message>
     <message>
         <source>Identification request</source>
-        <translation type="unfinished"></translation>
+        <translation>Verzoek om identificatie</translation>
     </message>
     <message>
         <source>Please enter your name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Vul uw naam in:</translation>
     </message>
     <message>
         <source>First name + last name</source>
-        <translation type="unfinished"></translation>
+        <translation>Voornaam + achternaam</translation>
     </message>
     <message>
         <source>Builtin monitoring mode</source>
@@ -3630,6 +3855,28 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
     <message>
         <source>Logon failed with given username and password. Please try again!</source>
         <translation>Inloggen mislukt met de opgegeven gebruikersnaam en wachtwoord. Probeer het opnieuw!</translation>
+    </message>
+</context>
+<context>
+    <name>PipeWireVncConfigurationWidget</name>
+    <message>
+        <source>PipeWire VNC server configuration</source>
+        <translation>PipeWire VNC server configuratie</translation>
+    </message>
+    <message>
+        <source>Remember the screen sharing approval across restarts</source>
+        <translation>Goedkeuring voor scherm delen onthouden na herstarten</translation>
+    </message>
+    <message>
+        <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
+        <translation>Het goedkeuringstoken wordt opgeslagen in de statusmap van de gebruiker. Elk programma dat als dezelfde gebruiker draait, kan het lezen en het scherm delen zonder te vragen.</translation>
+    </message>
+</context>
+<context>
+    <name>PipeWireVncServer</name>
+    <message>
+        <source>Wayland VNC server (PipeWire/XDG Desktop Portal)</source>
+        <translation>Wayland VNC-server (PipeWire/XDG Desktop Portaal)</translation>
     </message>
 </context>
 <context>
@@ -3720,10 +3967,6 @@ Houd ingedrukt om een arrangement vanuit een bestand te laden of het huidige arr
     <message>
         <source>This command broadcasts a Wake-on-LAN (WOL) packet to the network in order to power on the computer with the given MAC address.</source>
         <translation>Dit commando zendt een Wake-on-LAN (WOL) pakket uit naar het netwerk om de computer met het opgegeven MAC-adres in te schakelen.</translation>
-    </message>
-    <message>
-        <source>Please specify the command to display help for!</source>
-        <translation>Geef het commando op waarvoor hulp moet worden weergegeven!</translation>
     </message>
     <message>
         <source>Confirm reboot</source>
@@ -3836,11 +4079,11 @@ Sla je werk op en sluit alle programma&apos;s af.</translation>
     <name>RemoteAccessWidget</name>
     <message>
         <source>%1 - Veyon Remote Access</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 - Veyon Externe Toegang</translation>
     </message>
     <message>
         <source>%1 - %2 - Veyon Remote Access</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 - %2 - Veyon Externe Toegang</translation>
     </message>
 </context>
 <context>
@@ -4080,6 +4323,14 @@ Sla je werk op en sluit alle programma&apos;s af.</translation>
         <translation>Toon melding bij externe verbinding</translation>
     </message>
     <message>
+        <source>Maximum simultaneous server connections</source>
+        <translation>Maximaal aantal gelijktijdige serververbindingen</translation>
+    </message>
+    <message>
+        <source>Limits simultaneous remote connections to protect the server against resource exhaustion.</source>
+        <translation>Beperkt het aantal gelijktijdige externe verbindingen om de server te beschermen tegen uitputting van systeembronnen.</translation>
+    </message>
+    <message>
         <source>Hide tray icon</source>
         <translation>Pictogram in het systeemvak verbergen</translation>
     </message>
@@ -4116,6 +4367,12 @@ Sla je werk op en sluit alle programma&apos;s af.</translation>
 Typically this is required to support terminal servers.</source>
         <translation>Het inschakelen van deze optie zorgt ervoor dat de service een serverproces start voor elke interactieve sessie op een computer.
 Dit is meestal nodig om terminalservers te ondersteunen.</translation>
+    </message>
+    <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
@@ -4179,7 +4436,7 @@ Dit is meestal nodig om terminalservers te ondersteunen.</translation>
     </message>
     <message>
         <source>All settings were saved successfully. In order to take effect the Veyon service needs to be restarted. Restart it now?</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle instellingen zijn succesvol opgeslagen. Om de wijzigingen door te voeren, moet de Veyon-service opnieuw worden gestart. Wilt u deze nu opnieuw starten?</translation>
     </message>
     <message>
         <source>Running</source>
@@ -4204,14 +4461,6 @@ Dit is meestal nodig om terminalservers te ondersteunen.</translation>
     <message>
         <source>Value of a registry key</source>
         <translation>Waarde van een registersleutel</translation>
-    </message>
-    <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>Voer optioneel een reguliere expressie met een capture in om een deel van de computernaam te extraheren en te gebruiken als weergavenaam voor de computer.
-
-Voorbeeld: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
@@ -4339,7 +4588,7 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Veyon Master – Slideshow</source>
-        <translation type="unfinished"></translation>
+        <translation>Veyon Master – Diavoorstelling</translation>
     </message>
 </context>
 <context>
@@ -4438,6 +4687,22 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
     <message>
         <source>Use the field below to type your message which will be sent to all selected users.</source>
         <translation>Gebruik de onderstaande veld om uw bericht dat voor alle geselecteerde gebruikers wordt verzonden te typen.</translation>
+    </message>
+    <message>
+        <source>Title:</source>
+        <translation>Titel:</translation>
+    </message>
+    <message>
+        <source>Optional custom title for the message window</source>
+        <translation>Optionele aangepaste titel voor het berichtvenster</translation>
+    </message>
+    <message>
+        <source>Message from teacher</source>
+        <translation>Bericht van de leraar</translation>
+    </message>
+    <message>
+        <source>Message from %1</source>
+        <translation>Bericht van %1</translation>
     </message>
 </context>
 <context>
@@ -4555,10 +4820,6 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
         <translation>[FAIL]</translation>
     </message>
     <message>
-        <source>Invalid command!</source>
-        <translation>Ongeldig commando!</translation>
-    </message>
-    <message>
         <source>Invalid arguments given</source>
         <translation>Ongeldige argumenten gegeven</translation>
     </message>
@@ -4567,16 +4828,24 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
         <translation>Niet genoeg argumenten opgegeven - gebruik &quot;%1 help&quot; voor meer informatie</translation>
     </message>
     <message>
+        <source>No command given</source>
+        <translation>Geen commando opgegeven</translation>
+    </message>
+    <message>
+        <source>Invalid command given</source>
+        <translation>Ongeldig commando opgegeven</translation>
+    </message>
+    <message>
         <source>Plugin not licensed</source>
         <translation>Plugin niet gelicentieerd</translation>
     </message>
     <message>
-        <source>Unknown result!</source>
-        <translation>Onbekend resultaat!</translation>
-    </message>
-    <message>
         <source>Available commands:</source>
         <translation>Beschikbare commando&apos;s:</translation>
+    </message>
+    <message>
+        <source>Unknown command result</source>
+        <translation>Onbekend commandoresultaat</translation>
     </message>
     <message>
         <source>Available modules:</source>
@@ -4616,7 +4885,7 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Guest</source>
-        <translation type="unfinished"></translation>
+        <translation>Gast</translation>
     </message>
 </context>
 <context>
@@ -4627,7 +4896,7 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Could not save your personal settings! Please check the user configuration file path using Veyon Configurator.</source>
-        <translation type="unfinished"></translation>
+        <translation>Je persoonlijke instellingen konden niet worden opgeslagen! Controleer het pad naar het gebruikersconfiguratiebestand via Veyon Configurator.</translation>
     </message>
 </context>
 <context>
@@ -4707,8 +4976,16 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
 <context>
     <name>WebApiPlugin</name>
     <message>
+        <source>Show help about command</source>
+        <translation>Toon hulp over commando</translation>
+    </message>
+    <message>
         <source>Run WebAPI server</source>
         <translation>WebAPI-server uitvoeren</translation>
+    </message>
+    <message>
+        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
+        <translation>Voert de WebAPI-server op de voorgrond uit met de geconfigureerde instellingen totdat het programma wordt beëindigd.</translation>
     </message>
     <message>
         <source>Failed to start WebAPI server at port %1</source>
@@ -4790,7 +5067,7 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Use custom power scheme with disabled power and sleep buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Gebruik een aangepast energiebeheerschema waarbij de aan/uit- en slaapknoppen zijn uitgeschakeld</translation>
     </message>
     <message>
         <source>Use input device interception driver</source>
@@ -4798,15 +5075,15 @@ Voorbeeld: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Disable touchpads and touchscreens</source>
-        <translation type="unfinished"></translation>
+        <translation>Touchpads en touchscreens uitschakelen</translation>
     </message>
     <message>
         <source>Disable keyboard devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Toetsenbordapparaten uitschakelen</translation>
     </message>
     <message>
         <source>Disable mouse devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Muisapparaten uitschakelen</translation>
     </message>
     <message>
         <source>Handling of interfering windows</source>

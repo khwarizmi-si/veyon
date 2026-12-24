@@ -1,29 +1,8 @@
-/*
- * NetworkObjectOverlayDataModel.cpp - overlay model for NetworkObjectModel to provide extra data
- *
- * Copyright (c) 2017-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "NetworkObjectOverlayDataModel.h"
 #include "NetworkObjectModel.h"
+#include "NetworkObjectOverlayDataModel.h"
 
 #if defined(QT_TESTLIB_LIB)
 #include <QAbstractItemModelTester>
@@ -31,14 +10,14 @@
 #endif
 
 
-NetworkObjectOverlayDataModel::NetworkObjectOverlayDataModel(const QStringList& overlayDataHeaders, QObject *parent) :
-	KExtraColumnsProxyModel( parent ),
-	m_overlayDataRole( Qt::DisplayRole )
+NetworkObjectOverlayDataModel::NetworkObjectOverlayDataModel(const QStringList& overlayDataHeaders, QObject* parent) :
+	KExtraColumnsProxyModel(parent),
+	m_overlayDataRole(Qt::DisplayRole)
 {
 #if defined(QT_TESTLIB_LIB)
 	// base class relies on source model being set when tested by QAbstractItemModelTester
-	setSourceModel( new QStandardItemModel( this ) );
-	new QAbstractItemModelTester( this, QAbstractItemModelTester::FailureReportingMode::Warning, this );
+	setSourceModel(new QStandardItemModel(this));
+	new QAbstractItemModelTester(this, QAbstractItemModelTester::FailureReportingMode::Warning, this);
 #endif
 	for (const auto& header : overlayDataHeaders)
 	{
@@ -99,7 +78,7 @@ bool NetworkObjectOverlayDataModel::setData(const QModelIndex& index, const QVar
 
 
 
-QVariant NetworkObjectOverlayDataModel::extraColumnData(const QModelIndex &parent, int row, int extraColumn, int role) const
+QVariant NetworkObjectOverlayDataModel::extraColumnData(const QModelIndex& parent, int row, int extraColumn, int role) const
 {
 	if (role != m_overlayDataRole)
 	{
@@ -108,7 +87,7 @@ QVariant NetworkObjectOverlayDataModel::extraColumnData(const QModelIndex &paren
 
 	const auto networkObjectUid = lookupNetworkObjectId(parent, row);
 
-	if( networkObjectUid.isNull() == false && m_extraColumnsData.contains( networkObjectUid ) )
+	if (networkObjectUid.isNull() == false && m_extraColumnsData.contains(networkObjectUid))
 	{
 		return m_extraColumnsData[networkObjectUid].value(extraColumn);
 	}
@@ -118,7 +97,7 @@ QVariant NetworkObjectOverlayDataModel::extraColumnData(const QModelIndex &paren
 
 
 
-bool NetworkObjectOverlayDataModel::setExtraColumnData( const QModelIndex &parent, int row, int extraColumn, const QVariant &data, int role)
+bool NetworkObjectOverlayDataModel::setExtraColumnData(const QModelIndex& parent, int row, int extraColumn, const QVariant& data, int role)
 {
 	if (role != m_overlayDataRole)
 	{
@@ -131,14 +110,17 @@ bool NetworkObjectOverlayDataModel::setExtraColumnData( const QModelIndex &paren
 	if (extraColumn >= rowData.count() ||
 		rowData[extraColumn] != data)
 	{
+		if (extraColumn >= rowData.count())
+		{
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-		rowData.resize(extraColumn+1);
+			rowData.resize(extraColumn + 1);
 #else
-		std::fill_n(std::back_inserter(rowData), extraColumn + 1 - rowData.size(), QVariant{});
+			std::fill_n(std::back_inserter(rowData), extraColumn + 1 - rowData.size(), QVariant{});
 #endif
+		}
 		rowData[extraColumn] = data;
 		m_extraColumnsData[networkObjectUid] = rowData;
-		extraColumnDataChanged( parent, row, extraColumn, { m_overlayDataRole } );
+		extraColumnDataChanged(parent, row, extraColumn, {m_overlayDataRole});
 	}
 
 	return true;

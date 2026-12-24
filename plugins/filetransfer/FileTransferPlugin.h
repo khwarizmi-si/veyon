@@ -1,26 +1,5 @@
-/*
- * FileTransferPlugin.h - declaration of FileTransferPlugin class
- *
- * Copyright (c) 2018-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2018-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
@@ -28,10 +7,9 @@
 
 #include "ConfigurationPagePluginInterface.h"
 #include "FeatureProviderInterface.h"
-#include "FileTransferConfiguration.h"
 #include "FileCollection.h"
+#include "FileTransferConfiguration.h"
 
-class FileCollectController;
 class FileCollectWorker;
 class FileTransferController;
 
@@ -40,11 +18,10 @@ class FileTransferPlugin : public QObject, FeatureProviderInterface, PluginInter
 	Q_OBJECT
 	Q_PLUGIN_METADATA(IID "io.veyon.Veyon.Plugins.FileTransfer")
 	Q_INTERFACES(PluginInterface
-					  FeatureProviderInterface
-						  ConfigurationPagePluginInterface)
+					 FeatureProviderInterface
+						 ConfigurationPagePluginInterface)
 public:
-	enum class FeatureCommand
-	{
+	enum class FeatureCommand {
 		StartFileTransfer,
 		ContinueFileTransfer,
 		CancelFileTransfer,
@@ -58,8 +35,7 @@ public:
 	};
 	Q_ENUM(FeatureCommand)
 
-	enum class Argument
-	{
+	enum class Argument {
 		TransferId,
 		FileName,
 		DataChunk,
@@ -68,15 +44,19 @@ public:
 		Files,
 		CollectionId,
 		FileSize,
+		SourceDirectory,
+		FilePattern,
+		CollectRecursively,
+		DestinationDirectory,
 	};
 	Q_ENUM(Argument)
 
-	explicit FileTransferPlugin( QObject* parent = nullptr );
+	explicit FileTransferPlugin(QObject* parent = nullptr);
 	~FileTransferPlugin() override;
 
 	Plugin::Uid uid() const override
 	{
-		return Plugin::Uid{ QStringLiteral("d4bb9c42-9eef-4ecb-8dd5-dfd84b355481") };
+		return Plugin::Uid{QStringLiteral("d4bb9c42-9eef-4ecb-8dd5-dfd84b355481")};
 	}
 
 	QVersionNumber version() const override
@@ -91,7 +71,7 @@ public:
 
 	QString description() const override
 	{
-		return tr( "Transfer files between computers" );
+		return tr("Transfer files between computers");
 	}
 
 	QString vendor() const override
@@ -109,39 +89,47 @@ public:
 		return m_features;
 	}
 
+	QStringList sensitiveArguments(Feature::Uid featureUid) const override;
+
 	const FileTransferConfiguration& configuration() const
 	{
 		return m_configuration;
 	}
 
-	bool controlFeature( Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-						const ComputerControlInterfaceList& computerControlInterfaces ) override;
+	bool controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
+						const ComputerControlInterfaceList& computerControlInterfaces) override;
 
-	bool startFeature( VeyonMasterInterface& master, const Feature& feature,
-					   const ComputerControlInterfaceList& computerControlInterfaces ) override;
+	bool startFeature(VeyonMasterInterface& master, const Feature& feature,
+					  const ComputerControlInterfaceList& computerControlInterfaces) override;
 
 	bool handleFeatureMessage(ComputerControlInterface::Pointer computerControlInterface,
 							  const FeatureMessage& message) override;
 
-	bool handleFeatureMessage( VeyonServerInterface& server,
-							   const MessageContext& messageContext,
-							   const FeatureMessage& message ) override;
+	bool handleFeatureMessage(VeyonServerInterface& server,
+							  const MessageContext& messageContext,
+							  const FeatureMessage& message) override;
 
 	bool handleFeatureMessageFromWorker(VeyonServerInterface& server, const FeatureMessage& message) override;
 
-	bool handleFeatureMessage( VeyonWorkerInterface& worker, const FeatureMessage& message ) override;
+	bool handleFeatureMessage(VeyonWorkerInterface& worker, const FeatureMessage& message) override;
 
-	void sendStartMessage( QUuid transferId, const QString& fileName,
-						   bool overwriteExistingFile, const ComputerControlInterfaceList& interfaces );
-	void sendDataMessage( QUuid transferId, const QByteArray& data, const ComputerControlInterfaceList& interfaces );
-	void sendCancelMessage( QUuid transferId, const ComputerControlInterfaceList& interfaces );
-	void sendFinishMessage( QUuid transferId, const QString& fileName,
-							bool openFileInApplication, const ComputerControlInterfaceList& interfaces );
-	void sendOpenTransferFolderMessage( const ComputerControlInterfaceList& interfaces );
+	void sendStartMessage(QUuid transferId, const QString& fileName,
+						  bool overwriteExistingFile, const ComputerControlInterfaceList& interfaces,
+						  const QString& destinationDirectory = {});
+	void sendDataMessage(QUuid transferId, const QByteArray& data, const ComputerControlInterfaceList& interfaces);
+	void sendCancelMessage(QUuid transferId, const ComputerControlInterfaceList& interfaces);
+	void sendFinishMessage(QUuid transferId, const QString& fileName,
+						   bool openFileInApplication, const ComputerControlInterfaceList& interfaces);
+	void sendOpenTransferFolderMessage(const ComputerControlInterfaceList& interfaces);
 	void sendStopWorkerMessage(const ComputerControlInterfaceList& interfaces);
 
 	void sendInitFileCollectionMessage(const FileCollection& collection,
 									   ComputerControlInterface::Pointer computerControlInterface);
+	void sendInitFileCollectionMessage(const FileCollection& collection,
+									   ComputerControlInterface::Pointer computerControlInterface,
+									   const QString& sourceDirectory,
+									   const QString& filePattern,
+									   FileCollectController::SubfolderHandling subfolderHandling);
 	void sendFinishFileCollectionMessage(const FileCollection& collection,
 										 ComputerControlInterface::Pointer computerControlInterface);
 
@@ -190,5 +178,4 @@ private:
 
 	QMap<FileCollection::Id, FileCollectWorker*> m_fileCollectWorkers;
 	QMap<FileCollection::Id, MessageContext> m_fileCollectionContexts;
-
 };

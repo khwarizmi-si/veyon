@@ -12,6 +12,7 @@ dll_gcc="$7"
 dll_ddengine="$8"
 mingw_prefix="$9"
 strip_tool="${10}"
+with_bundled_libvnc="${11}"
 
 cd "$binary_dir"
 
@@ -157,8 +158,11 @@ copy_required "${install_files}" "${dll_dir}"/libsasl2*.dll
 copy_required "${install_files}" "${dll_dir}"/libldap*.dll "${dll_dir}"/liblber*.dll
 copy_required "${install_files}" "${dll_dir}/interception.dll"
 copy_required "${install_files}" "${dll_dir}"/liblzo2*.dll
-copy_required "${install_files}" "${dll_dir}/libvncclient.dll"
-copy_required "${install_files}" "${dll_dir}/libvncserver.dll"
+# the bundled LibVNCServer/LibVNCClient are linked statically into Veyon
+if [ "${with_bundled_libvnc}" != "1" ]; then
+	copy_required "${install_files}" "${dll_dir}/libvncclient.dll"
+	copy_required "${install_files}" "${dll_dir}/libvncserver.dll"
+fi
 copy_found_required "${install_files}" zlib1.dll
 copy_found_required "${install_files}" libwinpthread-1.dll
 copy_found_required "${install_files}" libstdc++-6.dll

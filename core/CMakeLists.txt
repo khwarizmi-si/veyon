@@ -17,6 +17,11 @@ set(core_RESOURCES
 
 add_library(veyon-core SHARED ${veyoncore_SOURCES} ${core_RESOURCES} ${libvncclient_SOURCES})
 
+if(VEYON_BUILD_WINDOWS)
+	# includes <windows.h>, whose macros must not leak into other sources
+	set_source_files_properties(src/PluginManager.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION TRUE)
+endif()
+
 target_compile_definitions(veyon-core PRIVATE XK_KOREAN)
 
 set_default_target_properties(veyon-core)
@@ -42,14 +47,31 @@ if(WITH_QT6)
 	target_link_libraries(veyon-core PUBLIC Qt6::Core5Compat)
 endif()
 
+# dlopen()/dlsym() for the build version check of plugins (separate libdl before glibc 2.34)
+target_link_libraries(veyon-core PRIVATE ${CMAKE_DL_LIBS})
+
 if(WITH_TESTS)
 	target_link_libraries(veyon-core PUBLIC Qt${QT_MAJOR_VERSION}::Test)
 endif()
 
 target_link_libraries(veyon-core PUBLIC OpenSSL::SSL)
 
+# for veyon-core and everything using it (separate libpthread before glibc 2.34); it no longer comes
+# along with a public LibVNCClient
+set(CMAKE_THREAD_PREFER_PTHREAD TRUE)
+find_package(Threads REQUIRED)
+target_link_libraries(veyon-core PUBLIC Threads::Threads)
+
 if(WITH_BUNDLED_LIBVNC)
-	target_link_libraries(veyon-core PUBLIC vncclient)
+	# static bundled client: linked in, its symbols are not exported
+	target_link_libraries(veyon-core PRIVATE vncclient)
+	# before the include directories of Qt, QCA and OpenSSL, which may come along with other RFB headers
+	target_include_directories(veyon-core BEFORE PRIVATE $<TARGET_PROPERTY:vncclient,INTERFACE_INCLUDE_DIRECTORIES>)
+	# users of public headers with RFB protocol definitions (rfb/rfbproto.h, wire formats only)
+	target_include_directories(veyon-core BEFORE INTERFACE $<TARGET_PROPERTY:vncclient,INTERFACE_INCLUDE_DIRECTORIES>)
+	if(NOT APPLE)
+		target_link_options(veyon-core PRIVATE "-Wl,--exclude-libs,$<TARGET_FILE_NAME:vncclient>")
+	endif()
 else()
 	target_link_libraries(veyon-core PUBLIC LibVNC::LibVNCClient)
 endif()

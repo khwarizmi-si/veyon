@@ -1,26 +1,5 @@
-/*
- * DemoClient.cpp - client widget for demo mode
- *
- * Copyright (c) 2006-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2006-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QApplication>
 #include <QIcon>
@@ -31,13 +10,13 @@
 #include "VncViewWidget.h"
 
 
-DemoClient::DemoClient( const QString& host, int port, bool fullscreen, QRect viewport, QObject* parent ) :
-	QObject( parent ),
-	m_computerControlInterface( ComputerControlInterface::Pointer::create( Computer( {}, host, host ), port, this ) )
+DemoClient::DemoClient(const QString& host, int port, bool fullscreen, QRect viewport, QObject* parent) :
+	QObject(parent),
+	m_computerControlInterface(ComputerControlInterface::Pointer::create(Computer({}, host, host), port, this))
 {
-	if( fullscreen )
+	if (fullscreen)
 	{
-		m_toplevel = new LockWidget( LockWidget::NoBackground );
+		m_toplevel = new LockWidget(LockWidget::NoBackground);
 	}
 	else
 	{
@@ -47,14 +26,14 @@ DemoClient::DemoClient( const QString& host, int port, bool fullscreen, QRect vi
 	}
 
 	m_toplevel->setWindowTitle(tr("Veyon Demo"));
-	m_toplevel->setWindowIcon( QPixmap( QStringLiteral(":/core/icon64.png") ) );
-	m_toplevel->setAttribute( Qt::WA_DeleteOnClose, false );
+	m_toplevel->setWindowIcon(QPixmap(QStringLiteral(":/core/icon64.png")));
+	m_toplevel->setAttribute(Qt::WA_DeleteOnClose, false);
 	m_toplevel->installEventFilter(this);
 
-	m_vncView = new VncViewWidget( m_computerControlInterface, viewport, m_toplevel );
+	m_vncView = new VncViewWidget(m_computerControlInterface, viewport, m_toplevel);
 
-	connect( m_toplevel, &QObject::destroyed, this, &DemoClient::viewDestroyed );
-	connect( m_vncView, &VncViewWidget::sizeHintChanged, this, &DemoClient::resizeToplevelWidget );
+	connect(m_toplevel, &QObject::destroyed, this, &DemoClient::viewDestroyed);
+	connect(m_vncView, &VncViewWidget::sizeHintChanged, this, &DemoClient::resizeToplevelWidget);
 
 	if (fullscreen == false)
 	{
@@ -63,7 +42,7 @@ DemoClient::DemoClient( const QString& host, int port, bool fullscreen, QRect vi
 
 	resizeToplevelWidget();
 
-	VeyonCore::platform().coreFunctions().raiseWindow( m_toplevel, fullscreen );
+	VeyonCore::platform().coreFunctions().raiseWindow(m_toplevel, fullscreen);
 
 	VeyonCore::platform().coreFunctions().disableScreenSaver();
 }
@@ -92,10 +71,10 @@ bool DemoClient::eventFilter(QObject* watched, QEvent* event)
 
 
 
-void DemoClient::viewDestroyed( QObject* obj )
+void DemoClient::viewDestroyed(QObject* obj)
 {
 	// prevent double deletion of toplevel widget
-	if( m_toplevel == obj )
+	if (m_toplevel == obj)
 	{
 		m_toplevel = nullptr;
 	}
@@ -107,7 +86,7 @@ void DemoClient::viewDestroyed( QObject* obj )
 
 void DemoClient::resizeToplevelWidget()
 {
-	if( m_toplevel->windowState() & Qt::WindowFullScreen )
+	if (m_toplevel->windowState() & Qt::WindowFullScreen)
 	{
 		m_vncView->setFixedSize(m_toplevel->size());
 	}
