@@ -68,6 +68,15 @@ DemoServer::DemoServer(int vncServerPort, const Password& vncServerPassword, con
 
 DemoServer::~DemoServer()
 {
+	// connection threads access our data and must not be running any longer when being deleted
+	const auto connections = findChildren<DemoServerConnection*>();
+	for (auto connection : connections)
+	{
+		connection->quit();
+		connection->wait();
+		delete connection;
+	}
+
 	delete m_vncClientProtocol;
 	delete m_vncServerSocket;
 }
@@ -77,6 +86,9 @@ DemoServer::~DemoServer()
 void DemoServer::terminate()
 {
 	m_vncServerSocket->disconnect(this);
+
+	// do not accept new clients while shutting down
+	close();
 
 	const auto connections = findChildren<DemoServerConnection*>();
 	if (connections.isEmpty())

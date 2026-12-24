@@ -27,6 +27,10 @@ DemoServerConnection::DemoServerConnection(DemoServer* demoServer,
 	m_epochId(demoServer->epochId()),
 	m_framebufferUpdateInterval(m_demoServer->configuration().framebufferUpdateInterval())
 {
+	// don't call deleteLater() in run(): the object could then be deleted while the thread is still about to
+	// finish, which makes Qt abort the whole demo server as soon as a client disconnects at the wrong moment
+	connect(this, &QThread::finished, this, &QObject::deleteLater);
+
 	start();
 }
 
@@ -43,7 +47,6 @@ void DemoServerConnection::run()
 		vCritical() << "failed to set socket descriptor";
 		delete m_socket;
 		m_socket = nullptr;
-		deleteLater();
 		return;
 	}
 
@@ -61,8 +64,6 @@ void DemoServerConnection::run()
 	delete m_socket;
 
 	m_socket = nullptr;
-
-	deleteLater();
 }
 
 
