@@ -625,11 +625,6 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 	switch (message.command<FeatureCommand>())
 	{
 	case FeatureCommand::StartFileTransfer:
-		m_currentFile.close();
-		m_currentFile.setFileName({});
-		m_currentFileName.clear();
-		m_currentTransferId = QUuid();
-
 		{
 			QString destDir;
 			if (message.hasArgument(Argument::DestinationDirectory))
@@ -665,40 +660,51 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 				return true;
 			}
 
-			m_currentFileName = Filesystem::safeJoin(destDir, message.argument(Argument::FileName).toString());
-			if (m_currentFileName.isEmpty())
+			const auto fileName = Filesystem::safeJoin(destDir, message.argument(Argument::FileName).toString());
+			if (fileName.isEmpty())
 			{
 				QMessageBox::critical(nullptr, tr("File transfer"),
 									  tr("Could not receive the file because its name is invalid."));
 				return true;
 			}
-		}
-		m_currentFile.setFileName(m_currentFileName);
-		if (m_currentFile.exists() && message.argument(Argument::OverwriteExistingFile).toBool() == false)
-		{
-			QMessageBox::critical(nullptr, tr("File transfer"),
-								  tr("Could not receive file %1 as it already exists.").arg(m_currentFile.fileName()));
-			return true;
-		}
 
-		if (VeyonCore::platform().filesystemFunctions().openFileSafely(
-				&m_currentFile,
-				QFile::WriteOnly | QFile::Truncate,
-				QFile::ReadOwner | QFile::WriteOwner | QFile::ReadGroup | QFile::WriteGroup | QFile::ReadOther))
-		{
-			m_currentTransferId = message.argument(Argument::TransferId).toUuid();
-		}
-		else
-		{
-			QMessageBox::critical(nullptr, tr("File transfer"),
-								  tr("Could not receive file %1 as it could not be opened for writing!").arg(m_currentFileName));
+			// never let two transfers write to the same file: the most recent one wins
+			for (auto it = m_incomingFiles.begin(); it != m_incomingFiles.end();)
+			{
+				it = it->fileName == fileName ? m_incomingFiles.erase(it) : std::next(it);
+			}
+
+			const auto file = QSharedPointer<QFile>::create(fileName);
+			if (file->exists() && message.argument(Argument::OverwriteExistingFile).toBool() == false)
+			{
+				QMessageBox::critical(nullptr, tr("File transfer"),
+									  tr("Could not receive file %1 as it already exists.").arg(fileName));
+				return true;
+			}
+
+			if (VeyonCore::platform().filesystemFunctions().openFileSafely(
+					file.data(),
+					QFile::WriteOnly | QFile::Truncate,
+					QFile::ReadOwner | QFile::WriteOwner | QFile::ReadGroup | QFile::WriteGroup | QFile::ReadOther))
+			{
+				QElapsedTimer lastActivity;
+				lastActivity.start();
+				m_incomingFiles[message.argument(Argument::TransferId).toUuid()] = {file, fileName, lastActivity};
+			}
+			else
+			{
+				QMessageBox::critical(nullptr, tr("File transfer"),
+									  tr("Could not receive file %1 as it could not be opened for writing!").arg(fileName));
+			}
 		}
 		return true;
 
 	case FeatureCommand::ContinueFileTransfer:
-		if (m_currentFile.isOpen() && message.argument(Argument::TransferId).toUuid() == m_currentTransferId)
+		if (const auto it = m_incomingFiles.find(message.argument(Argument::TransferId).toUuid());
+			it != m_incomingFiles.end())
 		{
-			m_currentFile.write(message.argument(Argument::DataChunk).toByteArray());
+			it->file->write(message.argument(Argument::DataChunk).toByteArray());
+			it->lastActivity.start();
 		}
 		else
 		{
@@ -707,14 +713,14 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 		return true;
 
 	case FeatureCommand::CancelFileTransfer:
-		if (m_currentFile.isOpen() && message.argument(Argument::TransferId).toUuid() == m_currentTransferId)
+		if (const auto it = m_incomingFiles.find(message.argument(Argument::TransferId).toUuid());
+			it != m_incomingFiles.end())
 		{
 			// QFile::remove() does not work after opening via openFileSafely() (no file name)
-			m_currentFile.close();
-			m_currentFile.setFileName({});
-			QFile::remove(m_currentFileName);
-			m_currentFileName.clear();
-			m_currentTransferId = QUuid();
+			it->file->close();
+			QFile::remove(it->fileName);
+			m_incomingFiles.erase(it);
+			m_lastIncomingFileEnd.start();
 		}
 		else
 		{
@@ -723,20 +729,22 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 		return true;
 
 	case FeatureCommand::FinishFileTransfer:
-		if (m_currentFile.isOpen() == false ||
-			message.argument(Argument::TransferId).toUuid() != m_currentTransferId)
+		if (const auto it = m_incomingFiles.find(message.argument(Argument::TransferId).toUuid());
+			it != m_incomingFiles.end())
+		{
+			it->file->close();
+			const auto fileName = it->fileName;
+			m_incomingFiles.erase(it);
+			m_lastIncomingFileEnd.start();
+			if (message.argument(Argument::OpenFileInApplication).toBool())
+			{
+				QDesktopServices::openUrl(QUrl::fromLocalFile(fileName));
+			}
+		}
+		else
 		{
 			vWarning() << "received finish message for unknown transfer ID";
-			return true;
 		}
-
-		m_currentFile.close();
-		if (message.argument(Argument::OpenFileInApplication).toBool())
-		{
-			QDesktopServices::openUrl(QUrl::fromLocalFile(m_currentFileName));
-		}
-		m_currentFile.setFileName({});
-		m_currentTransferId = QUuid();
 		return true;
 
 	case FeatureCommand::OpenTransferFolder:
@@ -744,7 +752,7 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 		return true;
 
 	case FeatureCommand::StopWorker:
-		QCoreApplication::quit();
+		quitWorkerWhenIdle();
 		return true;
 
 	default:
@@ -752,6 +760,29 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 	}
 
 	return false;
+}
+
+
+
+void FileTransferPlugin::quitWorkerWhenIdle()
+{
+	// a master which lost its connection never finishes or cancels its transfer
+	for (auto it = m_incomingFiles.begin(); it != m_incomingFiles.end();)
+	{
+		it = it->lastActivity.hasExpired(IncomingFileTimeout) ? m_incomingFiles.erase(it) : std::next(it);
+	}
+
+	// stay a moment longer, as another master could just be about to send its next file: messages
+	// sent to a worker which is quitting are lost
+	if (m_incomingFiles.isEmpty() &&
+		(m_lastIncomingFileEnd.isValid() == false || m_lastIncomingFileEnd.hasExpired(IncomingFilesIdleTime)))
+	{
+		QCoreApplication::quit();
+		return;
+	}
+
+	// the worker is shared by all masters: don't cut off files others are still sending
+	QTimer::singleShot(IncomingFilesPollInterval, this, &FileTransferPlugin::quitWorkerWhenIdle);
 }
 
 

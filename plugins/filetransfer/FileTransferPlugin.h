@@ -3,7 +3,11 @@
 
 #pragma once
 
+#include <QElapsedTimer>
 #include <QFile>
+#include <QMap>
+#include <QSharedPointer>
+#include <QUuid>
 
 #include "ConfigurationPagePluginInterface.h"
 #include "FeatureProviderInterface.h"
@@ -170,9 +174,22 @@ private:
 
 	FileTransferController* m_fileTransferController{nullptr};
 
-	QFile m_currentFile{};
-	QString m_currentFileName{};
-	QUuid m_currentTransferId{};
+	// files being received by the worker: several masters can send files at the same time
+	struct IncomingFile
+	{
+		QSharedPointer<QFile> file;
+		QString fileName;
+		QElapsedTimer lastActivity;
+	};
+
+	static constexpr auto IncomingFileTimeout = 60 * 1000;
+	static constexpr auto IncomingFilesPollInterval = 1000;
+	static constexpr auto IncomingFilesIdleTime = 2000;
+
+	void quitWorkerWhenIdle();
+
+	QMap<QUuid, IncomingFile> m_incomingFiles;
+	QElapsedTimer m_lastIncomingFileEnd;
 
 	FileCollectController* m_fileCollectController = nullptr;
 
