@@ -61,6 +61,33 @@ QString ffmpegProgram()
 #endif
 	return QFileInfo::exists( bundledFfmpeg ) ? bundledFfmpeg : QStringLiteral("ffmpeg");
 }
+
+// The LGPL ffmpeg build shipped with this add-on has no libx264, so use the first
+// encoder the installed ffmpeg actually supports. All of them can be stored in MP4.
+QStringList encoderArguments()
+{
+	static const auto arguments = []() -> QStringList {
+		QProcess ffmpeg;
+		ffmpeg.start( ffmpegProgram(), { QStringLiteral("-hide_banner"), QStringLiteral("-encoders") } );
+		const auto encoders = ffmpeg.waitForFinished( 5000 ) ? ffmpeg.readAllStandardOutput() : QByteArray{};
+
+		if( encoders.contains( " libx264 " ) )
+		{
+			return { QStringLiteral("-c:v"), QStringLiteral("libx264"), QStringLiteral("-preset"), QStringLiteral("ultrafast") };
+		}
+		if( encoders.contains( " libopenh264 " ) )
+		{
+			return { QStringLiteral("-c:v"), QStringLiteral("libopenh264"), QStringLiteral("-b:v"), QStringLiteral("1500k") };
+		}
+		if( encoders.contains( " h264_mf " ) )
+		{
+			return { QStringLiteral("-c:v"), QStringLiteral("h264_mf"), QStringLiteral("-b:v"), QStringLiteral("1500k") };
+		}
+		return { QStringLiteral("-c:v"), QStringLiteral("mpeg4"), QStringLiteral("-q:v"), QStringLiteral("5") };
+	}();
+
+	return arguments;
+}
 }
 
 
@@ -150,6 +177,14 @@ void ScreenRecorderSession::captureFrame()
 		}
 	}
 
+	if( m_encoder->state() == QProcess::NotRunning )
+	{
+		qWarning() << "ScreenRecorderSession: ffmpeg quit unexpectedly with exit code" << m_encoder->exitCode()
+				   << "- recording stopped:" << m_outputFilePath;
+		m_timer->stop();
+		return;
+	}
+
 	// ffmpeg expects a continuous stream of fixed-size raw RGB frames
 	const auto frame = image.scaled( m_frameSize, Qt::IgnoreAspectRatio, Qt::SmoothTransformation )
 						   .convertToFormat( QImage::Format_RGB888 );
@@ -178,7 +213,7 @@ void ScreenRecorderSession::startEncoder( QSize frameSize )
 	const auto encoder = new QProcess( this );
 	encoder->setProcessChannelMode( QProcess::ForwardedErrorChannel );
 	encoder->start( ffmpegProgram(),
-					{
+					QStringList{
 						QStringLiteral("-y"),
 						QStringLiteral("-f"), QStringLiteral("rawvideo"),
 						QStringLiteral("-pixel_format"), QStringLiteral("rgb24"),
@@ -186,8 +221,9 @@ void ScreenRecorderSession::startEncoder( QSize frameSize )
 						QStringLiteral("-framerate"), QString::number( kFrameRate ),
 						QStringLiteral("-i"), QStringLiteral("-"),
 						QStringLiteral("-an"),
-						QStringLiteral("-c:v"), QStringLiteral("libx264"),
-						QStringLiteral("-preset"), QStringLiteral("ultrafast"),
+					}
+					+ encoderArguments()
+					+ QStringList{
 						QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p"),
 						m_outputFilePath,
 					} );
