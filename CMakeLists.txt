@@ -97,7 +97,10 @@ endif()
 # set up basic platform variables
 if(WIN32)
 	set(VEYON_BUILD_WINDOWS 1)
-	if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64|amd64")
+	# CMAKE_SYSTEM_PROCESSOR is empty in MSYS2 shells which don't pass on PROCESSOR_ARCHITECTURE: without the
+	# fallback a 64-bit build would be configured and packaged as win32
+	if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64|amd64" OR
+		(NOT CMAKE_SYSTEM_PROCESSOR AND CMAKE_SIZEOF_VOID_P EQUAL 8))
 		set(VEYON_BUILD_WIN64 1)
 		set(VEYON_WINDOWS_ARCH "win64")
 		set(VEYON_NSIS_PROGRAMFILES "$PROGRAMFILES64")
