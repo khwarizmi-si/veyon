@@ -44,7 +44,7 @@ EntraIdConfigurationPage::EntraIdConfigurationPage( EntraIdConfiguration& config
 	m_configuration( configuration )
 {
 	setWindowTitle( tr( "Microsoft Entra ID" ) );
-	setWindowIcon( QIcon( QStringLiteral(":/core/network-server.png") ) );
+	setWindowIcon( QIcon( QStringLiteral(":/core/identify-user.png") ) );
 
 	auto rootLayout = new QVBoxLayout( this );
 

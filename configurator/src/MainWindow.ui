@@ -302,7 +302,7 @@
    </hints>
   </connection>
   <connection>
-   <sender>actionAboutVeyon</sender>
+   <sender>actionAboutAlKhwarizmi</sender>
    <signal>triggered()</signal>
    <receiver>MainWindow</receiver>
    <slot>aboutAlKhwarizmi()</slot>
