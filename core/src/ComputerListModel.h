@@ -1,26 +1,5 @@
-/*
- * ComputerListModel.h - data model base class for computer objects
- *
- * Copyright (c) 2017-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
@@ -46,6 +25,7 @@ public:
 		UserAndComputerName,
 		UserName,
 		ComputerName,
+		ComputerAndUserName,
 	};
 	Q_ENUM(DisplayRoleContent)
 
@@ -54,6 +34,19 @@ public:
 		SessionMetaDataHash,
 	};
 	Q_ENUM(UidRoleContent)
+
+	enum class GridSizingMode {
+		FullLengthLabels,
+		MaximizedThumbnails,
+	};
+	Q_ENUM(GridSizingMode)
+
+	enum class VisibilityMode {
+		Normal,
+		Blurred,
+		Hidden,
+	};
+	Q_ENUM(VisibilityMode)
 
 	enum class SortOrder {
 		ComputerAndUserName,
@@ -72,9 +65,9 @@ public:
 	};
 	Q_ENUM(AspectRatio)
 
-	explicit ComputerListModel( QObject* parent = nullptr );
+	explicit ComputerListModel(QObject* parent = nullptr);
 
-	Qt::ItemFlags flags( const QModelIndex& index ) const override;
+	Qt::ItemFlags flags(const QModelIndex& index) const override;
 
 	Qt::DropActions supportedDragActions() const override;
 	Qt::DropActions supportedDropActions() const override;
@@ -87,6 +80,16 @@ public:
 	UidRoleContent uidRoleContent() const
 	{
 		return m_uidRoleContent;
+	}
+
+	GridSizingMode gridSizingMode() const
+	{
+		return m_gridSizingMode;
+	}
+
+	VisibilityMode visibilityMode() const
+	{
+		return m_visibilityMode;
 	}
 
 	SortOrder sortOrder() const
@@ -102,7 +105,8 @@ public:
 private:
 	DisplayRoleContent m_displayRoleContent;
 	UidRoleContent m_uidRoleContent;
+	GridSizingMode m_gridSizingMode;
+	VisibilityMode m_visibilityMode;
 	SortOrder m_sortOrder;
 	AspectRatio m_aspectRatio;
-
 };

@@ -51,7 +51,7 @@ Function .onInit
 	UserInfo::GetAccountType
 	pop $0
 	${If} $0 != "admin"
-		MessageBox MB_ICONSTOP "Please run this installer with administrative rights."
+		MessageBox MB_ICONSTOP "Please run this installer with administrative rights." /SD IDOK
 		SetErrorLevel 740 ; ERROR_ELEVATION_REQUIRED
 		Quit
 	${EndIf}
@@ -59,16 +59,16 @@ Function .onInit
 	# the base installer stores the full path to veyon-master.exe here
 	ReadRegStr $0 HKLM "${KH_APP_PATH}" ""
 	${If} $0 == ""
-		MessageBox MB_ICONSTOP "Khwarizmi is not installed.$\n$\nPlease install the Khwarizmi base application before installing this add-on."
+		MessageBox MB_ICONSTOP "Khwarizmi is not installed.$\n$\nPlease install the Khwarizmi base application before installing this add-on." /SD IDOK
 		Quit
 	${EndIf}
 	${GetParent} "$0" $KH_DIR ; strip \veyon-master.exe -> installation directory
 	${IfNot} ${FileExists} "$KH_DIR\${KH_MAIN_EXE}"
-		MessageBox MB_ICONSTOP "Could not locate the Khwarizmi installation directory."
+		MessageBox MB_ICONSTOP "Could not locate the Khwarizmi installation directory." /SD IDOK
 		Quit
 	${EndIf}
 
-	MessageBox MB_OKCANCEL "This will install the ${ADDON_NAME} add-on into:$\n$KH_DIR$\n$\nPlease close Khwarizmi Master before continuing." IDOK +2
+	MessageBox MB_OKCANCEL "This will install the ${ADDON_NAME} add-on into:$\n$KH_DIR$\n$\nPlease close Khwarizmi Master before continuing." /SD IDOK IDOK +2
 	Quit
 FunctionEnd
 

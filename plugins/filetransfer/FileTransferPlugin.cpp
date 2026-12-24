@@ -1,35 +1,20 @@
-/*
- * FileTransferPlugin.cpp - implementation of FileTransferPlugin class
- *
- * Copyright (c) 2018-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2018-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
-#include <QCoreApplication>
+#include <algorithm>
+
+#include <QApplication>
 #include <QDesktopServices>
+#include <QEventLoop>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QMessageBox>
+#include <QPointer>
+#include <QTimer>
 
 #include "BuiltinFeatures.h"
-#include "Filesystem.h"
+#include "CommandLineIO.h"
+#include "FeatureWorkerManager.h"
 #include "FileCollectDialog.h"
 #include "FileCollectWorker.h"
 #include "FileTransferConfigurationPage.h"
@@ -37,7 +22,7 @@
 #include "FileTransferDialog.h"
 #include "FileTransferPlugin.h"
 #include "FileTransferUserConfiguration.h"
-#include "FeatureWorkerManager.h"
+#include "Filesystem.h"
 #include "PlatformCoreFunctions.h"
 #include "PlatformFilesystemFunctions.h"
 #include "SystemTrayIcon.h"
@@ -46,20 +31,151 @@
 #include "VeyonWorkerInterface.h"
 
 
-FileTransferPlugin::FileTransferPlugin( QObject* parent ) :
-	QObject( parent ),
+// Resolve a path relative to the active user's home directory.
+// Absolute paths (starting with /) are returned as-is.
+// Relative paths are prefixed with the user's home directory.
+// Empty paths are returned as-is.
+static QString resolvePathToHome(const QString& path)
+{
+	if (path.isEmpty())
+		return path;
+	if (QDir::isAbsolutePath(path))
+		return path;
+	return QDir::toNativeSeparators(QDir::homePath() + QLatin1Char('/') + path);
+}
+
+
+
+// veyon-cli runs no event loop after starting a feature, so the replies of the computers wouldn't be
+// processed and the program would exit right away; wait for the user information required for
+// collecting files
+static void waitForUserInformationInCli(const ComputerControlInterfaceList& computerControlInterfaces)
+{
+	if (VeyonCore::component() != VeyonCore::Component::CLI)
+	{
+		return;
+	}
+
+	static constexpr auto UserInformationTimeout = 10000;
+
+	const auto userInformationPending = [&computerControlInterfaces]() {
+		return std::any_of(computerControlInterfaces.cbegin(), computerControlInterfaces.cend(),
+						   [](const ComputerControlInterface::Pointer& computerControlInterface) {
+			return computerControlInterface->state() == ComputerControlInterface::State::Connected &&
+				   computerControlInterface->userLoginName().isEmpty();
+		});
+	};
+
+	if (userInformationPending() == false)
+	{
+		return;
+	}
+
+	QEventLoop eventLoop;
+	const auto quitIfComplete = [&]() {
+		if (userInformationPending() == false)
+		{
+			eventLoop.quit();
+		}
+	};
+	for (const auto& computerControlInterface : computerControlInterfaces)
+	{
+		QObject::connect(computerControlInterface.data(), &ComputerControlInterface::userChanged, &eventLoop, quitIfComplete);
+		QObject::connect(computerControlInterface.data(), &ComputerControlInterface::stateChanged, &eventLoop, quitIfComplete);
+	}
+	QTimer::singleShot(UserInformationTimeout, &eventLoop, &QEventLoop::quit);
+
+	eventLoop.exec();
+}
+
+
+
+// in veyon-cli keep processing events until a file transfer or collection has finished, the
+// connection to a computer has been lost or nothing has happened for a while; returns false if aborted
+template<class Controller, typename... ActivitySignals>
+static bool waitUntilFinishedInCli(Controller* controller, const ComputerControlInterfaceList& computerControlInterfaces,
+								   ActivitySignals... activitySignals)
+{
+	if (VeyonCore::component() != VeyonCore::Component::CLI || controller == nullptr || controller->isRunning() == false)
+	{
+		return true;
+	}
+
+	// generous since a user may have to close an application still having a file to collect open
+	static constexpr auto InactivityTimeout = 60 * 1000;
+
+	QPointer<Controller> guard(controller);
+	QEventLoop eventLoop;
+	bool aborted = false;
+
+	const auto abort = [&](const QString& reason) {
+		if (aborted)
+		{
+			return;
+		}
+		CommandLineIO::error(reason);
+		aborted = true;
+		if (guard && guard->isRunning())
+		{
+			guard->stop();
+		}
+		eventLoop.quit();
+	};
+
+	QObject::connect(controller, &Controller::finished, &eventLoop, &QEventLoop::quit);
+
+	QTimer inactivityTimer;
+	inactivityTimer.setSingleShot(true);
+	QObject::connect(&inactivityTimer, &QTimer::timeout, &eventLoop, [&]() { abort(QStringLiteral("No progress - giving up")); });
+	(QObject::connect(controller, activitySignals, &inactivityTimer, [&]() { inactivityTimer.start(InactivityTimeout); }), ...);
+
+	for (const auto& computerControlInterface : computerControlInterfaces)
+	{
+		QObject::connect(computerControlInterface.data(), &ComputerControlInterface::stateChanged, &eventLoop,
+						 [&, computerControlInterface]() {
+			if (computerControlInterface->state() != ComputerControlInterface::State::Connected)
+			{
+				abort(QStringLiteral("Connection to %1 lost").arg(computerControlInterface->computer().hostAddress().toString()));
+			}
+		});
+	}
+
+	inactivityTimer.start(InactivityTimeout);
+	eventLoop.exec();
+
+	return aborted == false;
+}
+
+
+
+static bool hasControlCharacters(const QString& value)
+{
+	for (const auto character : value)
+	{
+		if (character.unicode() < 0x20 || character.unicode() == 0x7f)
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+
+FileTransferPlugin::FileTransferPlugin(QObject* parent) :
+	QObject(parent),
 	m_distributeFilesFeature(QStringLiteral("DistributeFiles"),
 							 Feature::Flag::Action | Feature::Flag::AllComponents,
 							 Feature::Uid("4a70bd5a-fab2-4a4b-a92a-a1e81d2b75ed"),
 							 Feature::Uid(),
 							 tr("Distribute"), {},
 							 tr("Click this button to distribute files from your computer to all computers."),
-							 QStringLiteral(":/filetransfer/distribute-files.png") ),
+							 QStringLiteral(":/filetransfer/distribute-files.png")),
 	m_collectFilesFeature(QStringLiteral("FileCollect"),
 						  Feature::Flag::Action | Feature::Flag::AllComponents,
 						  Feature::Uid("5a14c971-e93c-457f-97a0-0b8f1058a58e"),
 						  Feature::Uid(),
-						  tr("Collect" ), {},
+						  tr("Collect"), {},
 						  tr("Click this button to collect files from all computers to your computer."),
 						  QStringLiteral(":/filetransfer/collect-files.png")),
 	m_configuration(&VeyonCore::config())
@@ -75,9 +191,32 @@ FileTransferPlugin::~FileTransferPlugin()
 
 
 
-bool FileTransferPlugin::controlFeature( Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
-										 const ComputerControlInterfaceList& computerControlInterfaces )
+QStringList FileTransferPlugin::sensitiveArguments(Feature::Uid featureUid) const
 {
+	// file contents may be confidential (e.g. exams)
+	if (hasFeature(featureUid))
+	{
+		return sensitiveArgumentKeys({Argument::DataChunk});
+	}
+
+	return {};
+}
+
+
+
+bool FileTransferPlugin::controlFeature(Feature::Uid featureUid, Operation operation, const QVariantMap& arguments,
+										const ComputerControlInterfaceList& computerControlInterfaces)
+{
+	// distributing and collecting files reads and writes local files of the calling process; never in
+	// veyon-service (WebAPI), which runs as root/SYSTEM and would read or write files there for any
+	// network client (security review S3)
+	if ((featureUid == m_distributeFilesFeature.uid() || featureUid == m_collectFilesFeature.uid()) &&
+		VeyonCore::component() != VeyonCore::Component::Master && VeyonCore::component() != VeyonCore::Component::CLI)
+	{
+		vWarning() << "file transfer features are not available in component" << VeyonCore::component();
+		return false;
+	}
+
 	if (featureUid == m_distributeFilesFeature.uid())
 	{
 		return controlDistributeFilesFeature(operation, arguments, computerControlInterfaces);
@@ -93,32 +232,32 @@ bool FileTransferPlugin::controlFeature( Feature::Uid featureUid, Operation oper
 
 
 
-bool FileTransferPlugin::startFeature( VeyonMasterInterface& master, const Feature& feature,
-									   const ComputerControlInterfaceList& computerControlInterfaces )
+bool FileTransferPlugin::startFeature(VeyonMasterInterface& master, const Feature& feature,
+									  const ComputerControlInterfaceList& computerControlInterfaces)
 {
-	if( feature == m_distributeFilesFeature )
+	if (feature == m_distributeFilesFeature)
 	{
-		FileTransferUserConfiguration config( master.userConfigurationObject() );
+		FileTransferUserConfiguration config(master.userConfigurationObject());
 
 		m_lastFileTransferSourceDirectory = config.lastFileTransferSourceDirectory();
-		if( m_configuration.rememberLastFileTransferSourceDirectory() == false ||
-			QDir( m_lastFileTransferSourceDirectory ).exists() == false )
+		if (m_configuration.rememberLastFileTransferSourceDirectory() == false ||
+			QDir(m_lastFileTransferSourceDirectory).exists() == false)
 		{
-			m_lastFileTransferSourceDirectory = VeyonCore::filesystem().expandPath( m_configuration.fileTransferDefaultSourceDirectory() );
+			m_lastFileTransferSourceDirectory = VeyonCore::filesystem().expandPath(m_configuration.fileTransferDefaultSourceDirectory());
 		}
-		const auto files = QFileDialog::getOpenFileNames( master.mainWindow(),
-														  tr( "Select one or more files to transfer" ),
-														  m_lastFileTransferSourceDirectory );
+		const auto files = QFileDialog::getOpenFileNames(master.mainWindow(),
+														 tr("Select one or more files to transfer"),
+														 m_lastFileTransferSourceDirectory);
 
-		if( files.isEmpty() == false )
+		if (files.isEmpty() == false)
 		{
-			config.setLastFileTransferSourceDirectory( QFileInfo( files.first() ).absolutePath() );
+			config.setLastFileTransferSourceDirectory(QFileInfo(files.first()).absolutePath());
 
-			if( controlFeature( feature.uid(), Operation::Initialize,
-			{ { argToString(Argument::Files), files } }, computerControlInterfaces ) )
+			if (controlFeature(feature.uid(), Operation::Initialize,
+							   {{argToString(Argument::Files), files}}, computerControlInterfaces))
 			{
-				auto dialog = new FileTransferDialog( m_fileTransferController, master.mainWindow() );
-				connect( dialog, &QDialog::finished, dialog, &QDialog::deleteLater );
+				auto dialog = new FileTransferDialog(m_fileTransferController, master.mainWindow());
+				connect(dialog, &QDialog::finished, dialog, &QDialog::deleteLater);
 				dialog->open();
 			}
 		}
@@ -147,6 +286,12 @@ bool FileTransferPlugin::handleFeatureMessage(ComputerControlInterface::Pointer 
 {
 	if (message.featureUid() == m_collectFilesFeature.uid())
 	{
+		// replies of a computer without a collection having been started here
+		if (m_fileCollectController == nullptr)
+		{
+			return true;
+		}
+
 		const auto collectionId = message.argument(Argument::CollectionId).toUuid();
 		const auto transferId = message.argument(Argument::TransferId).toUuid();
 
@@ -195,9 +340,9 @@ bool FileTransferPlugin::handleFeatureMessage(ComputerControlInterface::Pointer 
 
 
 
-bool FileTransferPlugin::handleFeatureMessage( VeyonServerInterface& server,
-											   const MessageContext& messageContext,
-											   const FeatureMessage& message )
+bool FileTransferPlugin::handleFeatureMessage(VeyonServerInterface& server,
+											  const MessageContext& messageContext,
+											  const FeatureMessage& message)
 {
 	Q_UNUSED(messageContext)
 
@@ -206,13 +351,12 @@ bool FileTransferPlugin::handleFeatureMessage( VeyonServerInterface& server,
 		if (message.command<FeatureCommand>() == FeatureCommand::FinishFileTransfer)
 		{
 			VeyonCore::builtinFeatures().systemTrayIcon().showMessage(tr("File transfer"),
-																	  tr("Received file %1.").
-																	  arg(message.argument(Argument::FileName).toString()),
+																	  tr("Received file %1.").arg(message.argument(Argument::FileName).toString()),
 																	  server.featureWorkerManager());
 		}
 
 		// forward message to worker
-		server.featureWorkerManager().sendMessageToUnmanagedSessionWorker( message );
+		server.featureWorkerManager().sendMessageToUnmanagedSessionWorker(message);
 
 		return true;
 	}
@@ -221,25 +365,32 @@ bool FileTransferPlugin::handleFeatureMessage( VeyonServerInterface& server,
 	{
 		const auto collectionId = message.argument(Argument::CollectionId).toUuid();
 
-		if (m_fileCollectionContexts.contains(collectionId) == false)
+		if (message.command<FeatureCommand>() == FeatureCommand::FinishFileCollection)
 		{
-			// don't start session/worker for closing non-existent chat worker
-			if (message.command<FeatureCommand>() == FeatureCommand::FinishFileCollection &&
-				server.featureWorkerManager().isWorkerRunning(message.featureUid()) == false)
+			const auto knownCollection = m_fileCollectionContexts.remove(collectionId) > 0;
+
+			// stop the worker here rather than letting it quit on its own so that a subsequent
+			// collection reliably starts a new worker
+			if (m_fileCollectionContexts.isEmpty())
 			{
+				server.featureWorkerManager().discardPendingSessionWorkerMessages(message.featureUid());
+				server.featureWorkerManager().stopWorker(message.featureUid());
 				return true;
 			}
 
+			// don't start a worker just for finishing an unknown collection
+			if (knownCollection == false)
+			{
+				return true;
+			}
+		}
+		else if (m_fileCollectionContexts.contains(collectionId) == false)
+		{
 			m_fileCollectionContexts[collectionId] = messageContext;
 		}
 
 		// forward message to worker
 		server.featureWorkerManager().sendMessageToUnmanagedSessionWorker(message);
-
-		if (message.command<FeatureCommand>() == FeatureCommand::FinishFileCollection)
-		{
-			m_fileCollectionContexts.remove(collectionId);
-		}
 
 		return true;
 	}
@@ -265,7 +416,7 @@ bool FileTransferPlugin::handleFeatureMessageFromWorker(VeyonServerInterface& se
 
 
 
-bool FileTransferPlugin::handleFeatureMessage( VeyonWorkerInterface& worker, const FeatureMessage& message )
+bool FileTransferPlugin::handleFeatureMessage(VeyonWorkerInterface& worker, const FeatureMessage& message)
 {
 	if (m_distributeFilesFeature.uid() == message.featureUid())
 	{
@@ -282,50 +433,51 @@ bool FileTransferPlugin::handleFeatureMessage( VeyonWorkerInterface& worker, con
 
 
 
-void FileTransferPlugin::sendStartMessage( QUuid transferId, const QString& fileName,
-										   bool overwriteExistingFile, const ComputerControlInterfaceList& interfaces )
+void FileTransferPlugin::sendStartMessage(QUuid transferId, const QString& fileName,
+										  bool overwriteExistingFile, const ComputerControlInterfaceList& interfaces,
+										  const QString& destinationDirectory)
 {
-	sendFeatureMessage(FeatureMessage(m_distributeFilesFeature.uid(), FeatureCommand::StartFileTransfer).
-					   addArgument(Argument::TransferId, transferId).
-					   addArgument(Argument::FileName, fileName).
-					   addArgument(Argument::OverwriteExistingFile, overwriteExistingFile),
+	FeatureMessage msg(m_distributeFilesFeature.uid(), FeatureCommand::StartFileTransfer);
+	msg.addArgument(Argument::TransferId, transferId);
+	msg.addArgument(Argument::FileName, fileName);
+	msg.addArgument(Argument::OverwriteExistingFile, overwriteExistingFile);
+
+	if (destinationDirectory.isEmpty() == false)
+	{
+		msg.addArgument(Argument::DestinationDirectory, destinationDirectory);
+	}
+
+	sendFeatureMessage(msg, interfaces);
+}
+
+
+
+void FileTransferPlugin::sendDataMessage(QUuid transferId, const QByteArray& data,
+										 const ComputerControlInterfaceList& interfaces)
+{
+	sendFeatureMessage(FeatureMessage(m_distributeFilesFeature.uid(), FeatureCommand::ContinueFileTransfer).addArgument(Argument::TransferId, transferId).addArgument(Argument::DataChunk, data),
 					   interfaces);
 }
 
 
 
-void FileTransferPlugin::sendDataMessage( QUuid transferId, const QByteArray& data,
-										  const ComputerControlInterfaceList& interfaces )
+void FileTransferPlugin::sendCancelMessage(QUuid transferId,
+										   const ComputerControlInterfaceList& interfaces)
 {
-	sendFeatureMessage(FeatureMessage(m_distributeFilesFeature.uid(), FeatureCommand::ContinueFileTransfer).
-					   addArgument(Argument::TransferId, transferId).
-					   addArgument(Argument::DataChunk, data),
-					   interfaces);
+	sendFeatureMessage(FeatureMessage(m_distributeFilesFeature.uid(), FeatureCommand::CancelFileTransfer).addArgument(Argument::TransferId, transferId), interfaces);
 }
 
 
 
-void FileTransferPlugin::sendCancelMessage( QUuid transferId,
-											const ComputerControlInterfaceList& interfaces )
+void FileTransferPlugin::sendFinishMessage(QUuid transferId, const QString& fileName,
+										   bool openFileInApplication, const ComputerControlInterfaceList& interfaces)
 {
-	sendFeatureMessage(FeatureMessage( m_distributeFilesFeature.uid(), FeatureCommand::CancelFileTransfer).
-					   addArgument(Argument::TransferId, transferId), interfaces);
+	sendFeatureMessage(FeatureMessage(m_distributeFilesFeature.uid(), FeatureCommand::FinishFileTransfer).addArgument(Argument::TransferId, transferId).addArgument(Argument::FileName, fileName).addArgument(Argument::OpenFileInApplication, openFileInApplication), interfaces);
 }
 
 
 
-void FileTransferPlugin::sendFinishMessage( QUuid transferId, const QString& fileName,
-											bool openFileInApplication, const ComputerControlInterfaceList& interfaces )
-{
-	sendFeatureMessage(FeatureMessage(m_distributeFilesFeature.uid(), FeatureCommand::FinishFileTransfer).
-					   addArgument(Argument::TransferId, transferId).
-					   addArgument(Argument::FileName, fileName).
-					   addArgument(Argument::OpenFileInApplication, openFileInApplication), interfaces);
-}
-
-
-
-void FileTransferPlugin::sendOpenTransferFolderMessage( const ComputerControlInterfaceList& interfaces )
+void FileTransferPlugin::sendOpenTransferFolderMessage(const ComputerControlInterfaceList& interfaces)
 {
 	sendFeatureMessage(FeatureMessage(m_distributeFilesFeature.uid(), FeatureCommand::OpenTransferFolder), interfaces);
 }
@@ -339,49 +491,80 @@ void FileTransferPlugin::sendStopWorkerMessage(const ComputerControlInterfaceLis
 
 
 
-void FileTransferPlugin::sendInitFileCollectionMessage(const FileCollection& collection, ComputerControlInterface::Pointer computerControlInterface)
+void FileTransferPlugin::sendInitFileCollectionMessage(const FileCollection& collection,
+													   ComputerControlInterface::Pointer computerControlInterface)
 {
 	computerControlInterface->sendFeatureMessage(
-				FeatureMessage(m_collectFilesFeature.uid(), FeatureCommand::InitFileCollection)
-				.addArgument(Argument::CollectionId, collection.id));
+		FeatureMessage(m_collectFilesFeature.uid(), FeatureCommand::InitFileCollection)
+			.addArgument(Argument::CollectionId, collection.id));
+}
+
+
+void FileTransferPlugin::sendInitFileCollectionMessage(const FileCollection& collection,
+													   ComputerControlInterface::Pointer computerControlInterface,
+													   const QString& sourceDirectory,
+													   const QString& filePattern,
+													   FileCollectController::SubfolderHandling subfolderHandling)
+{
+	FeatureMessage msg(m_collectFilesFeature.uid(), FeatureCommand::InitFileCollection);
+	msg.addArgument(Argument::CollectionId, collection.id);
+
+	if (sourceDirectory.isEmpty() == false)
+	{
+		msg.addArgument(Argument::SourceDirectory, sourceDirectory);
+	}
+	if (filePattern.isEmpty() == false)
+	{
+		msg.addArgument(Argument::FilePattern, filePattern);
+	}
+	if (subfolderHandling != FileCollectController::SubfolderHandling::Default)
+	{
+		msg.addArgument(Argument::CollectRecursively,
+						subfolderHandling == FileCollectController::SubfolderHandling::Recursive);
+	}
+
+	computerControlInterface->sendFeatureMessage(msg);
 }
 
 
 
-void FileTransferPlugin::sendFinishFileCollectionMessage(const FileCollection& collection, ComputerControlInterface::Pointer computerControlInterface)
+void FileTransferPlugin::sendFinishFileCollectionMessage(const FileCollection& collection,
+														 ComputerControlInterface::Pointer computerControlInterface)
 {
 	computerControlInterface->sendFeatureMessage(
-				FeatureMessage(m_collectFilesFeature.uid(), FeatureCommand::FinishFileCollection)
-				.addArgument(Argument::CollectionId, collection.id));
+		FeatureMessage(m_collectFilesFeature.uid(), FeatureCommand::FinishFileCollection)
+			.addArgument(Argument::CollectionId, collection.id));
 }
 
 
 
-void FileTransferPlugin::sendStartFileTransferMessage(const FileCollection& collection, ComputerControlInterface::Pointer computerControlInterface)
+void FileTransferPlugin::sendStartFileTransferMessage(const FileCollection& collection,
+													  ComputerControlInterface::Pointer computerControlInterface)
 {
 	computerControlInterface->sendFeatureMessage(
-				FeatureMessage(m_collectFilesFeature.uid(), FeatureCommand::StartFileTransfer)
-				.addArgument(Argument::CollectionId, collection.id));
+		FeatureMessage(m_collectFilesFeature.uid(), FeatureCommand::StartFileTransfer)
+			.addArgument(Argument::CollectionId, collection.id));
 }
 
 
 
-void FileTransferPlugin::sendContinueFileTransferMessage(const FileCollection& collection, ComputerControlInterface::Pointer computerControlInterface)
+void FileTransferPlugin::sendContinueFileTransferMessage(const FileCollection& collection,
+														 ComputerControlInterface::Pointer computerControlInterface)
 {
 	computerControlInterface->sendFeatureMessage(
-				FeatureMessage(m_collectFilesFeature.uid(), FeatureCommand::ContinueFileTransfer)
-				.addArgument(Argument::CollectionId, collection.id)
-				.addArgument(Argument::TransferId, collection.currentTransferId));
+		FeatureMessage(m_collectFilesFeature.uid(), FeatureCommand::ContinueFileTransfer)
+			.addArgument(Argument::CollectionId, collection.id)
+			.addArgument(Argument::TransferId, collection.currentTransferId));
 }
 
 
 
 QString FileTransferPlugin::destinationDirectory() const
 {
-	auto dir = VeyonCore::filesystem().expandPath( m_configuration.fileTransferDestinationDirectory() );
-	if( QDir( dir ).exists() == false &&
+	auto dir = VeyonCore::filesystem().expandPath(m_configuration.fileTransferDestinationDirectory());
+	if (QDir(dir).exists() == false &&
 		m_configuration.fileTransferCreateDestinationDirectory() &&
-		VeyonCore::filesystem().ensurePathExists( dir ) == false )
+		VeyonCore::filesystem().ensurePathExists(dir) == false)
 	{
 		return QDir::homePath();
 	}
@@ -401,13 +584,11 @@ FileTransferPlugin::LockedFileAction FileTransferPlugin::queryLockedFileAction(c
 	QMessageBox lockedFileNotification(QMessageBox::Warning,
 									   tr("File transfer"),
 									   (applicationName.isEmpty() ?
-											tr("The file %1 is to be collected, but is still open in an application.").arg(fileName)
-										  :
-											tr("The file %1 is to be collected, but is still open in the application <b>%2</b>.").arg(fileName, applicationName)
-											)
-									   + QLatin1Char(' ') +
-									   tr("Please save your changes and close the program so that the transfer can be completed.")
-									   , QMessageBox::Retry | QMessageBox::Ignore);
+											tr("The file %1 is to be collected, but is still open in an application.").arg(fileName) :
+											tr("The file %1 is to be collected, but is still open in the application <b>%2</b>.").arg(fileName, applicationName)) +
+										   QLatin1Char(' ') +
+										   tr("Please save your changes and close the program so that the transfer can be completed."),
+									   QMessageBox::Retry | QMessageBox::Ignore);
 
 	VeyonCore::platform().coreFunctions().raiseWindow(&lockedFileNotification, true);
 
@@ -418,8 +599,7 @@ FileTransferPlugin::LockedFileAction FileTransferPlugin::queryLockedFileAction(c
 
 	QMessageBox confirmDialog(QMessageBox::Question,
 							  tr("File transfer"),
-							  tr("Are you sure you want to skip transferring the file %1?").
-							  arg(fileName, QString{}), QMessageBox::Yes | QMessageBox::No);
+							  tr("Are you sure you want to skip transferring the file %1?").arg(fileName, QString{}), QMessageBox::Yes | QMessageBox::No);
 
 	VeyonCore::platform().coreFunctions().raiseWindow(&confirmDialog, true);
 
@@ -435,7 +615,7 @@ FileTransferPlugin::LockedFileAction FileTransferPlugin::queryLockedFileAction(c
 
 ConfigurationPage* FileTransferPlugin::createConfigurationPage()
 {
-	return new FileTransferConfigurationPage( m_configuration );
+	return new FileTransferConfigurationPage(m_configuration);
 }
 
 
@@ -445,37 +625,86 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 	switch (message.command<FeatureCommand>())
 	{
 	case FeatureCommand::StartFileTransfer:
-		m_currentFile.close();
+		{
+			QString destDir;
+			if (message.hasArgument(Argument::DestinationDirectory))
+			{
+				const auto customDestinationDirectory = message.argument(Argument::DestinationDirectory).toString();
+				if (m_configuration.allowCustomDestinationDirectory())
+				{
+					if (hasControlCharacters(customDestinationDirectory))
+					{
+						vWarning() << "rejecting custom file transfer destination directory with control characters";
+						QMessageBox::critical(nullptr, tr("File transfer"),
+											  tr("Could not receive the file because the destination directory is invalid."));
+						return true;
+					}
 
-		m_currentFileName = destinationDirectory() + QDir::separator() + message.argument(Argument::FileName).toString();
-		m_currentFile.setFileName(m_currentFileName);
-		if( m_currentFile.exists() && message.argument(Argument::OverwriteExistingFile).toBool() == false )
-		{
-			QMessageBox::critical(nullptr, tr("File transfer"),
-								  tr("Could not receive file %1 as it already exists.").
-								  arg(m_currentFile.fileName()));
-			return true;
-		}
+					destDir = resolvePathToHome(customDestinationDirectory);
+					vInfo() << "using custom file transfer destination directory from master" << destDir;
+				}
+				else
+				{
+					vInfo() << "ignoring custom file transfer destination directory due to configuration";
+				}
+			}
+			if (destDir.isEmpty())
+			{
+				destDir = destinationDirectory();
+			}
+			if (QDir(destDir).exists() == false &&
+				VeyonCore::filesystem().ensurePathExists(destDir) == false)
+			{
+				QMessageBox::critical(nullptr, tr("File transfer"),
+									  tr("Could not receive the file because the destination directory could not be created."));
+				return true;
+			}
 
-		if (VeyonCore::platform().filesystemFunctions().openFileSafely(
-				&m_currentFile,
-				QFile::WriteOnly | QFile::Truncate,
-				QFile::ReadOwner | QFile::WriteOwner | QFile::ReadGroup | QFile::WriteGroup | QFile::ReadOther))
-		{
-			m_currentTransferId = message.argument(Argument::TransferId).toUuid();
-		}
-		else
-		{
-			QMessageBox::critical(nullptr, tr("File transfer"),
-								  tr("Could not receive file %1 as it could not be opened for writing!").
-								  arg(m_currentFile.fileName()));
+			const auto fileName = Filesystem::safeJoin(destDir, message.argument(Argument::FileName).toString());
+			if (fileName.isEmpty())
+			{
+				QMessageBox::critical(nullptr, tr("File transfer"),
+									  tr("Could not receive the file because its name is invalid."));
+				return true;
+			}
+
+			// never let two transfers write to the same file: the most recent one wins
+			for (auto it = m_incomingFiles.begin(); it != m_incomingFiles.end();)
+			{
+				it = it->fileName == fileName ? m_incomingFiles.erase(it) : std::next(it);
+			}
+
+			const auto file = QSharedPointer<QFile>::create(fileName);
+			if (file->exists() && message.argument(Argument::OverwriteExistingFile).toBool() == false)
+			{
+				QMessageBox::critical(nullptr, tr("File transfer"),
+									  tr("Could not receive file %1 as it already exists.").arg(fileName));
+				return true;
+			}
+
+			if (VeyonCore::platform().filesystemFunctions().openFileSafely(
+					file.data(),
+					QFile::WriteOnly | QFile::Truncate,
+					QFile::ReadOwner | QFile::WriteOwner | QFile::ReadGroup | QFile::WriteGroup | QFile::ReadOther))
+			{
+				QElapsedTimer lastActivity;
+				lastActivity.start();
+				m_incomingFiles[message.argument(Argument::TransferId).toUuid()] = {file, fileName, lastActivity};
+			}
+			else
+			{
+				QMessageBox::critical(nullptr, tr("File transfer"),
+									  tr("Could not receive file %1 as it could not be opened for writing!").arg(fileName));
+			}
 		}
 		return true;
 
 	case FeatureCommand::ContinueFileTransfer:
-		if (message.argument(Argument::TransferId).toUuid() == m_currentTransferId)
+		if (const auto it = m_incomingFiles.find(message.argument(Argument::TransferId).toUuid());
+			it != m_incomingFiles.end())
 		{
-			m_currentFile.write(message.argument(Argument::DataChunk).toByteArray());
+			it->file->write(message.argument(Argument::DataChunk).toByteArray());
+			it->lastActivity.start();
 		}
 		else
 		{
@@ -484,9 +713,14 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 		return true;
 
 	case FeatureCommand::CancelFileTransfer:
-		if (message.argument(Argument::TransferId).toUuid() == m_currentTransferId)
+		if (const auto it = m_incomingFiles.find(message.argument(Argument::TransferId).toUuid());
+			it != m_incomingFiles.end())
 		{
-			m_currentFile.remove();
+			// QFile::remove() does not work after opening via openFileSafely() (no file name)
+			it->file->close();
+			QFile::remove(it->fileName);
+			m_incomingFiles.erase(it);
+			m_lastIncomingFileEnd.start();
 		}
 		else
 		{
@@ -495,12 +729,22 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 		return true;
 
 	case FeatureCommand::FinishFileTransfer:
-		m_currentFile.close();
-		if (message.argument(Argument::OpenFileInApplication).toBool())
+		if (const auto it = m_incomingFiles.find(message.argument(Argument::TransferId).toUuid());
+			it != m_incomingFiles.end())
 		{
-			QDesktopServices::openUrl( QUrl::fromLocalFile( m_currentFileName ) );
+			it->file->close();
+			const auto fileName = it->fileName;
+			m_incomingFiles.erase(it);
+			m_lastIncomingFileEnd.start();
+			if (message.argument(Argument::OpenFileInApplication).toBool())
+			{
+				QDesktopServices::openUrl(QUrl::fromLocalFile(fileName));
+			}
 		}
-		m_currentFile.setFileName({});
+		else
+		{
+			vWarning() << "received finish message for unknown transfer ID";
+		}
 		return true;
 
 	case FeatureCommand::OpenTransferFolder:
@@ -508,7 +752,7 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 		return true;
 
 	case FeatureCommand::StopWorker:
-		QCoreApplication::quit();
+		quitWorkerWhenIdle();
 		return true;
 
 	default:
@@ -516,6 +760,29 @@ bool FileTransferPlugin::handleDistributeFilesMessage(const FeatureMessage& mess
 	}
 
 	return false;
+}
+
+
+
+void FileTransferPlugin::quitWorkerWhenIdle()
+{
+	// a master which lost its connection never finishes or cancels its transfer
+	for (auto it = m_incomingFiles.begin(); it != m_incomingFiles.end();)
+	{
+		it = it->lastActivity.hasExpired(IncomingFileTimeout) ? m_incomingFiles.erase(it) : std::next(it);
+	}
+
+	// stay a moment longer, as another master could just be about to send its next file: messages
+	// sent to a worker which is quitting are lost
+	if (m_incomingFiles.isEmpty() &&
+		(m_lastIncomingFileEnd.isValid() == false || m_lastIncomingFileEnd.hasExpired(IncomingFilesIdleTime)))
+	{
+		QCoreApplication::quit();
+		return;
+	}
+
+	// the worker is shared by all masters: don't cut off files others are still sending
+	QTimer::singleShot(IncomingFilesPollInterval, this, &FileTransferPlugin::quitWorkerWhenIdle);
 }
 
 
@@ -539,7 +806,14 @@ bool FileTransferPlugin::handleCollectFilesMessage(VeyonWorkerInterface& worker,
 	case FeatureCommand::InitFileCollection:
 		if (fileCollectWorker == nullptr)
 		{
-			fileCollectWorker = new FileCollectWorker(this);
+			const auto sourceDir = message.argument(Argument::SourceDirectory).toString();
+			const auto filePattern = message.argument(Argument::FilePattern).toString();
+			auto collectRecursively = m_configuration.collectFilesRecursively();
+			if (message.hasArgument(Argument::CollectRecursively))
+			{
+				collectRecursively = message.argument(Argument::CollectRecursively).toBool();
+			}
+			fileCollectWorker = new FileCollectWorker(this, sourceDir, filePattern, collectRecursively);
 			m_fileCollectWorkers[collectionId] = fileCollectWorker;
 		}
 		worker.sendFeatureMessageReply(reply.addArgument(Argument::Files, fileCollectWorker->files()));
@@ -553,10 +827,9 @@ bool FileTransferPlugin::handleCollectFilesMessage(VeyonWorkerInterface& worker,
 			{
 			case FileCollectWorker::TransferState::Started:
 				worker.sendFeatureMessageReply(reply
-											   .addArgument(Argument::TransferId, fileCollectWorker->currentTransferId())
-											   .addArgument(Argument::FileName, fileCollectWorker->currentFileName())
-											   .addArgument(Argument::FileSize, fileCollectWorker->currentFileSize())
-											   );
+												   .addArgument(Argument::TransferId, fileCollectWorker->currentTransferId())
+												   .addArgument(Argument::FileName, fileCollectWorker->currentFileName())
+												   .addArgument(Argument::FileSize, fileCollectWorker->currentFileSize()));
 				break;
 			case FileCollectWorker::TransferState::AllFinished:
 				worker.sendFeatureMessageReply(reply.setCommand(FeatureCommand::FinishFileCollection));
@@ -584,15 +857,14 @@ bool FileTransferPlugin::handleCollectFilesMessage(VeyonWorkerInterface& worker,
 			if (fileCollectWorker->currentFileAtEnd())
 			{
 				worker.sendFeatureMessageReply(reply
-											   .setCommand(FeatureCommand::FinishFileTransfer)
-											   .addArgument(Argument::TransferId, transferId));
+												   .setCommand(FeatureCommand::FinishFileTransfer)
+												   .addArgument(Argument::TransferId, transferId));
 			}
 			else
 			{
 				worker.sendFeatureMessageReply(reply
-											   .addArgument(Argument::TransferId, transferId)
-											   .addArgument(Argument::DataChunk, fileCollectWorker->readNextChunk())
-											   );
+												   .addArgument(Argument::TransferId, transferId)
+												   .addArgument(Argument::DataChunk, fileCollectWorker->readNextChunk()));
 			}
 			return true;
 		}
@@ -650,19 +922,59 @@ bool FileTransferPlugin::controlDistributeFilesFeature(Operation operation, cons
 		if (m_fileTransferController == nullptr)
 		{
 			m_fileTransferController = new FileTransferController(this);
+			if (VeyonCore::component() == VeyonCore::Component::CLI)
+			{
+				connect(m_fileTransferController, &FileTransferController::errorOccurred, this,
+						[](const QString& errorMessage) { CommandLineIO::error(errorMessage); });
+			}
 		}
 
 		m_fileTransferController->setFiles(files);
 		m_fileTransferController->setInterfaces(computerControlInterfaces);
+
+		// Set custom destination directory if provided
+		if (arguments.contains(argToString(Argument::DestinationDirectory)))
+		{
+			m_fileTransferController->setDestinationDirectory(
+				arguments.value(argToString(Argument::DestinationDirectory)).toString());
+		}
 
 		return true;
 	}
 
 	if (operation == Operation::Start)
 	{
+		// files given directly when starting (e.g. via veyon-cli)
+		if (arguments.contains(argToString(Argument::Files)) &&
+			controlDistributeFilesFeature(Operation::Initialize, arguments, computerControlInterfaces) == false)
+		{
+			if (VeyonCore::component() == VeyonCore::Component::CLI)
+			{
+				CommandLineIO::error(QStringLiteral("No files to distribute specified"));
+			}
+			return false;
+		}
+
 		if (m_fileTransferController)
 		{
+			bool errorOccurred = false;
+			const auto errorConnection = connect(m_fileTransferController, &FileTransferController::errorOccurred,
+												 this, [&errorOccurred]() { errorOccurred = true; });
+
 			m_fileTransferController->start();
+			// progressChanged() is emitted periodically, even without progress
+			const auto finished = waitUntilFinishedInCli(m_fileTransferController, computerControlInterfaces,
+														 &FileTransferController::dataChunkSent);
+
+			disconnect(errorConnection);
+
+			return finished && errorOccurred == false;
+		}
+
+		if (VeyonCore::component() == VeyonCore::Component::CLI)
+		{
+			CommandLineIO::error(QStringLiteral("No files to distribute specified"));
+			return false;
 		}
 
 		return true;
@@ -686,8 +998,6 @@ bool FileTransferPlugin::controlDistributeFilesFeature(Operation operation, cons
 bool FileTransferPlugin::controlCollectFilesFeature(Operation operation, const QVariantMap& arguments,
 													const ComputerControlInterfaceList& computerControlInterfaces)
 {
-	Q_UNUSED(arguments)
-
 	if (operation == Operation::Initialize)
 	{
 		if (m_fileCollectController == nullptr)
@@ -702,17 +1012,52 @@ bool FileTransferPlugin::controlCollectFilesFeature(Operation operation, const Q
 
 	if (operation == Operation::Start)
 	{
-		controlCollectFilesFeature(Operation::Initialize, arguments, computerControlInterfaces);
-
-		if (m_fileCollectController->isRunning())
+		if (m_fileCollectController && m_fileCollectController->isRunning())
 		{
 			vCritical() << "collection already in progress";
 			return false;
 		}
 
-		m_fileCollectController->start();
+		waitForUserInformationInCli(computerControlInterfaces);
 
-		return true;
+		controlCollectFilesFeature(Operation::Initialize, arguments, computerControlInterfaces);
+
+		if (m_fileCollectController->collections().isEmpty())
+		{
+			if (VeyonCore::component() == VeyonCore::Component::CLI)
+			{
+				CommandLineIO::error(QStringLiteral("No computer with a logged on user to collect files from"));
+			}
+			vWarning() << "no computer with logged on user to collect files from";
+			return false;
+		}
+
+		m_fileCollectController->start();
+		auto success = waitUntilFinishedInCli(m_fileCollectController, computerControlInterfaces,
+											  &FileCollectController::overallProgressChanged,
+											  &FileCollectController::collectionChanged);
+
+		if (VeyonCore::component() == VeyonCore::Component::CLI && m_fileCollectController)
+		{
+			for (const auto& collection : m_fileCollectController->collections())
+			{
+				if (collection.failedFiles.isEmpty() == false)
+				{
+					success = false;
+				}
+				if (collection.isCancelled())
+				{
+					success = false;
+					CommandLineIO::error(QStringLiteral("Collecting files from %1 cancelled: %2").arg(collection.name, collection.cancelReason));
+				}
+				for (auto it = collection.failedFiles.constBegin(), end = collection.failedFiles.constEnd(); it != end; ++it)
+				{
+					CommandLineIO::error(QStringLiteral("File %1 of %2 not collected: %3").arg(collection.files.value(it.key()), collection.name, it.value()));
+				}
+			}
+		}
+
+		return success;
 	}
 
 	if (operation == Operation::Stop)

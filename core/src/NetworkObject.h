@@ -1,32 +1,11 @@
-/*
- * NetworkObject.h - data class representing a network object
- *
- * Copyright (c) 2017-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
 #include <QJsonObject>
-#include <QUuid>
 #include <QString>
+#include <QUuid>
 
 #include "HashList.h"
 #include "VeyonCore.h"
@@ -39,19 +18,17 @@ public:
 	using Name = QString;
 	using ModelId = quintptr;
 
-	enum class Type
-	{
+	enum class Type {
 		None,
 		Root,
 		Location,
 		Host,
 		Label,
 		DesktopGroup
-	} ;
+	};
 	Q_ENUM(Type)
 
-	enum class Attribute
-	{
+	enum class Attribute {
 		None,
 		Type,
 		Name,
@@ -63,21 +40,21 @@ public:
 	};
 	Q_ENUM(Attribute)
 
-	NetworkObject( const NetworkObject& other );
-	explicit NetworkObject( Type type = Type::None,
-							const Name& name = {},
-							const QString& hostAddress = {},
-							const QString& macAddress = {},
-							const QString& directoryAddress = {},
-							Uid uid = {},
-							Uid parentUid = {} );
-	explicit NetworkObject( const QJsonObject& jsonObject );
+	NetworkObject(const NetworkObject& other);
+	explicit NetworkObject(Type type = Type::None,
+						   const Name& name = {},
+						   const QString& hostAddress = {},
+						   const QString& macAddress = {},
+						   const QString& directoryAddress = {},
+						   Uid uid = {},
+						   Uid parentUid = {});
+	explicit NetworkObject(const QJsonObject& jsonObject);
 	~NetworkObject() = default;
 
-	NetworkObject& operator=( const NetworkObject& other );
+	NetworkObject& operator=(const NetworkObject& other);
 
-	bool operator==( const NetworkObject& other ) const;
-	bool exactMatch( const NetworkObject& other ) const;
+	bool operator==(const NetworkObject& other) const;
+	bool exactMatch(const NetworkObject& other) const;
 
 	bool isValid() const
 	{
@@ -104,7 +81,7 @@ public:
 		return m_parentUid;
 	}
 
-	void setParentUid( Uid parentUid )
+	void setParentUid(Uid parentUid)
 	{
 		m_parentUid = parentUid;
 	}
@@ -118,13 +95,13 @@ public:
 
 	bool isContainer() const
 	{
-		return isContainer( type() );
+		return isContainer(type());
 	}
 
-	static bool isContainer( Type type )
+	static bool isContainer(Type type)
 	{
 		return type == Type::Location ||
-			   type == Type::DesktopGroup;
+			type == Type::DesktopGroup;
 	}
 
 	const Name& name() const
@@ -149,9 +126,9 @@ public:
 
 	QJsonObject toJson() const;
 
-	QVariant attributeValue( Attribute attribute ) const;
+	QVariant attributeValue(Attribute attribute) const;
 
-	bool isAttributeValueEqual( Attribute attribute, const QVariant& value, Qt::CaseSensitivity cs ) const;
+	bool isAttributeValueEqual(Attribute attribute, const QVariant& value, Qt::CaseSensitivity cs) const;
 
 private:
 	Uid calculateUid() const;
@@ -166,7 +143,6 @@ private:
 	bool m_populated;
 
 	static const QUuid networkObjectNamespace;
-
 };
 
 Q_DECLARE_METATYPE(NetworkObject::Type)

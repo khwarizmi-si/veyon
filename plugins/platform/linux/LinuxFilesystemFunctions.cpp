@@ -1,36 +1,15 @@
-/*
- * LinuxFilesystemFunctions.cpp - implementation of LinuxFilesystemFunctions class
- *
- * Copyright (c) 2018-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2018-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QDir>
 
+#include "LinuxFilesystemFunctions.h"
+
 #include <fcntl.h>
 #include <grp.h>
-#include <unistd.h>
 #include <sys/stat.h>
 #include <sys/types.h>
-
-#include "LinuxFilesystemFunctions.h"
+#include <unistd.h>
 
 
 QString LinuxFilesystemFunctions::personalAppDataPath() const
@@ -42,37 +21,36 @@ QString LinuxFilesystemFunctions::personalAppDataPath() const
 
 QString LinuxFilesystemFunctions::globalAppDataPath() const
 {
-	return QStringLiteral( "/etc/veyon" );
+	return QStringLiteral("/etc/veyon");
 }
 
 
 
 QString LinuxFilesystemFunctions::globalTempPath() const
 {
-	return QStringLiteral( "/tmp" );
-
+	return QStringLiteral("/tmp");
 }
 
 
 
-QString LinuxFilesystemFunctions::fileOwnerGroup( const QString& filePath )
+QString LinuxFilesystemFunctions::fileOwnerGroup(const QString& filePath)
 {
-	return QFileInfo( filePath ).group();
+	return QFileInfo(filePath).group();
 }
 
 
 
-bool LinuxFilesystemFunctions::setFileOwnerGroup( const QString& filePath, const QString& ownerGroup )
+bool LinuxFilesystemFunctions::setFileOwnerGroup(const QString& filePath, const QString& ownerGroup)
 {
 	struct stat statBuffer{};
-	if( stat( filePath.toUtf8().constData(), &statBuffer ) != 0 )
+	if (stat(filePath.toUtf8().constData(), &statBuffer) != 0)
 	{
 		vCritical() << "failed to stat file" << filePath;
 		return false;
 	}
 
-	const auto grp = getgrnam( ownerGroup.toUtf8().constData() );
-	if( grp == nullptr )
+	const auto grp = getgrnam(ownerGroup.toUtf8().constData());
+	if (grp == nullptr)
 	{
 		vCritical() << "failed to get gid for" << ownerGroup;
 		return false;
@@ -80,7 +58,7 @@ bool LinuxFilesystemFunctions::setFileOwnerGroup( const QString& filePath, const
 
 	const auto gid = grp->gr_gid;
 
-	if( chown( filePath.toUtf8().constData(), statBuffer.st_uid, gid ) != 0 ) // Flawfinder:ignore
+	if (chown(filePath.toUtf8().constData(), statBuffer.st_uid, gid) != 0) // Flawfinder:ignore
 	{
 		vCritical() << "failed to change owner group of file" << filePath;
 		return false;
@@ -91,15 +69,15 @@ bool LinuxFilesystemFunctions::setFileOwnerGroup( const QString& filePath, const
 
 
 
-bool LinuxFilesystemFunctions::setFileOwnerGroupPermissions( const QString& filePath, QFile::Permissions permissions )
+bool LinuxFilesystemFunctions::setFileOwnerGroupPermissions(const QString& filePath, QFile::Permissions permissions)
 {
-	QFile file( filePath );
+	QFile file(filePath);
 
 	auto currentPermissions = file.permissions();
 
-	for( auto permissionFlag : { QFile::ReadGroup, QFile::WriteGroup, QFile::ExeGroup } )
+	for (auto permissionFlag : {QFile::ReadGroup, QFile::WriteGroup, QFile::ExeGroup})
 	{
-		if( permissions & permissionFlag )
+		if (permissions & permissionFlag)
 		{
 			currentPermissions |= permissionFlag;
 		}
@@ -109,79 +87,89 @@ bool LinuxFilesystemFunctions::setFileOwnerGroupPermissions( const QString& file
 		}
 	}
 
-	return QFile( filePath ).setPermissions( permissions );
+	return QFile(filePath).setPermissions(permissions);
 }
 
 
 
-bool LinuxFilesystemFunctions::openFileSafely( QFile* file, QIODevice::OpenMode openMode, QFile::Permissions permissions )
+bool LinuxFilesystemFunctions::openFileSafely(QFile* file, QIODevice::OpenMode openMode, QFile::Permissions permissions)
 {
-	if( file == nullptr )
+	if (file == nullptr)
 	{
 		return false;
 	}
 
 	int flags = O_NOFOLLOW | O_CLOEXEC;
-	if( openMode & QFile::ReadOnly )
+	if (openMode & QFile::ReadOnly)
 	{
 		flags |= O_RDONLY;
 	}
 
-	if( openMode & QFile::WriteOnly )
+	if (openMode & QFile::WriteOnly)
 	{
 		flags |= O_WRONLY;
 
-		if( permissions )
+		if (permissions)
 		{
 			flags |= O_CREAT;
 		}
+
+		// never an existing file (with O_EXCL not even through a link)
+		if (openMode & QFile::NewOnly)
+		{
+			flags |= O_CREAT | O_EXCL;
+		}
 	}
 
-	if( openMode & QFile::Append )
+	if (openMode & QFile::Append)
 	{
 		flags |= O_APPEND;
 	}
-	else if( openMode & QFile::Truncate )
-	{
-		flags |= O_TRUNC;
-	}
-
 	int fileMode =
-		( permissions.testFlag( QFile::ReadOwner ) || permissions.testFlag( QFile::ReadUser ) ? S_IRUSR : 0 ) |
-		( permissions.testFlag( QFile::WriteOwner ) || permissions.testFlag( QFile::WriteUser ) ? S_IWUSR : 0 ) |
-		( permissions.testFlag( QFile::ExeOwner ) || permissions.testFlag( QFile::ExeUser ) ? S_IXUSR : 0 ) |
-		( permissions.testFlag( QFile::ReadGroup ) ? S_IRGRP : 0 ) |
-		( permissions.testFlag( QFile::WriteGroup ) ? S_IWGRP : 0 ) |
-		( permissions.testFlag( QFile::ExeGroup ) ? S_IXGRP : 0 ) |
-		( permissions.testFlag( QFile::ReadOther ) ? S_IROTH : 0 ) |
-		( permissions.testFlag( QFile::WriteOther ) ? S_IWOTH : 0 ) |
-		( permissions.testFlag( QFile::ExeOther ) ? S_IXOTH : 0 );
+		(permissions.testFlag(QFile::ReadOwner) || permissions.testFlag(QFile::ReadUser) ? S_IRUSR : 0) |
+		(permissions.testFlag(QFile::WriteOwner) || permissions.testFlag(QFile::WriteUser) ? S_IWUSR : 0) |
+		(permissions.testFlag(QFile::ExeOwner) || permissions.testFlag(QFile::ExeUser) ? S_IXUSR : 0) |
+		(permissions.testFlag(QFile::ReadGroup) ? S_IRGRP : 0) |
+		(permissions.testFlag(QFile::WriteGroup) ? S_IWGRP : 0) |
+		(permissions.testFlag(QFile::ExeGroup) ? S_IXGRP : 0) |
+		(permissions.testFlag(QFile::ReadOther) ? S_IROTH : 0) |
+		(permissions.testFlag(QFile::WriteOther) ? S_IWOTH : 0) |
+		(permissions.testFlag(QFile::ExeOther) ? S_IXOTH : 0);
 
-	int fd = open( file->fileName().toUtf8().constData(), flags, fileMode );
-	if( fd == -1 )
+	int fd = open(file->fileName().toUtf8().constData(), flags, fileMode);
+	if (fd == -1)
 	{
 		return false;
 	}
 
 	struct stat s{};
-	if( fstat(fd, &s) != 0 )
+	if (fstat(fd, &s) != 0)
 	{
 		close(fd);
 		return false;
 	}
 
-	if( s.st_uid != getuid() )
+	if (s.st_uid != getuid() || S_ISREG(s.st_mode) == 0)
 	{
 		close(fd);
 		return false;
 	}
 
-	if( fileMode )
+	if (openMode & QFile::Truncate)
 	{
-		(void) fchmod( fd, fileMode );
+		if (ftruncate(fd, 0) != 0)
+		{
+			close(fd);
+			return false;
+		}
 	}
 
-	return file->open( fd, openMode, QFileDevice::AutoCloseHandle );
+	if (fileMode)
+	{
+		(void)fchmod(fd, fileMode);
+	}
+
+	return file->open(fd, openMode, QFileDevice::AutoCloseHandle);
 }
 
 

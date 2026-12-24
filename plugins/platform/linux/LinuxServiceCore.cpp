@@ -1,41 +1,254 @@
-/*
- * LinuxServiceFunctions.cpp - implementation of LinuxServiceFunctions class
- *
- * Copyright (c) 2017-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QDBusReply>
+#include <QDir>
 #include <QEventLoop>
 #include <QFileInfo>
 #include <QTimer>
 
 #include "LinuxPlatformConfiguration.h"
 #include "LinuxServerProcess.h"
+#include "LinuxServiceBusInterface.h"
 #include "LinuxServiceCore.h"
+#include "LinuxSessionEnvironment.h"
 #include "LinuxSessionFunctions.h"
+#include "LinuxUserFunctions.h"
 #include "VeyonConfiguration.h"
 
+#include <sys/stat.h>
+#include <unistd.h>
 
-LinuxServiceCore::LinuxServiceCore( QObject* parent ) :
-	QObject( parent )
+
+static const QStringList safeSessionEnvironmentVariables = {
+	// Session / login identity
+	QStringLiteral("XDG_SESSION_ID"),
+	QStringLiteral("XDG_SESSION_CLASS"),
+	QStringLiteral("XDG_SESSION_TYPE"),
+	QStringLiteral("XDG_SEAT"),
+	QStringLiteral("HOME"),
+	QStringLiteral("USER"),
+	QStringLiteral("LOGNAME"),
+	QStringLiteral("SHELL"),
+
+	// Desktop/session identification
+	QStringLiteral("XDG_CURRENT_DESKTOP"),
+	QStringLiteral("XDG_SESSION_DESKTOP"),
+	QStringLiteral("DESKTOP_SESSION"),
+	QStringLiteral("KDE_SESSION_VERSION"),
+	QStringLiteral("KDE_FULL_SESSION"),
+	QStringLiteral("GNOME_DESKTOP_SESSION_ID"),
+	QStringLiteral("GDMSESSION"),
+
+	// Display server (X11)
+	QStringLiteral("DISPLAY"),
+	QStringLiteral("XAUTHORITY"),
+
+	// Display server (Wayland)
+	QStringLiteral("WAYLAND_DISPLAY"),
+	QStringLiteral("XDG_RUNTIME_DIR"),
+
+	// IPC / bus infrastructure
+	QStringLiteral("DBUS_SESSION_BUS_ADDRESS"),
+	QStringLiteral("DBUS_STARTER_ADDRESS"),
+
+	// XDG base directories
+	QStringLiteral("XDG_DATA_HOME"),
+	QStringLiteral("XDG_CONFIG_HOME"),
+	QStringLiteral("XDG_CACHE_HOME"),
+	QStringLiteral("XDG_STATE_HOME"),
+	QStringLiteral("XDG_DATA_DIRS"),
+	QStringLiteral("XDG_CONFIG_DIRS"),
+
+	// Locale / internationalization
+	QStringLiteral("LANG"),
+	QStringLiteral("LANGUAGE"),
+	QStringLiteral("LC_ALL"),
+	QStringLiteral("LC_CTYPE"),
+	QStringLiteral("LC_NUMERIC"),
+	QStringLiteral("LC_TIME"),
+	QStringLiteral("LC_COLLATE"),
+	QStringLiteral("LC_MONETARY"),
+	QStringLiteral("LC_MESSAGES"),
+	QStringLiteral("LC_PAPER"),
+	QStringLiteral("LC_NAME"),
+	QStringLiteral("LC_ADDRESS"),
+	QStringLiteral("LC_TELEPHONE"),
+	QStringLiteral("LC_MEASUREMENT"),
+	QStringLiteral("LC_IDENTIFICATION"),
+
+	// Toolkit-specific
+	QStringLiteral("QT_QPA_PLATFORM"),
+	QStringLiteral("QT_QPA_PLATFORMTHEME"),
+	QStringLiteral("QT_STYLE_OVERRIDE"),
+	QStringLiteral("QT_SCALE_FACTOR"),
+	QStringLiteral("QT_AUTO_SCREEN_SCALE_FACTOR"),
+	QStringLiteral("GTK_THEME"),
+	QStringLiteral("GDK_BACKEND"),
+	QStringLiteral("GDK_SCALE"),
+	QStringLiteral("GDK_DPI_SCALE"),
+
+	// Audio
+	QStringLiteral("PULSE_SERVER"),
+	QStringLiteral("PULSE_COOKIE"),
+
+	// Misc desktop-integration
+	QStringLiteral("_LXSESSION_PID"),
+	QStringLiteral("XDG_SESSION_COOKIE"),
+	QStringLiteral("SSH_AUTH_SOCK"),
+};
+
+
+static bool isValidLocaleValue(const QString& value)
+{
+	// Reject empty or overly long values (defense against parser bugs / DoS)
+	if (value.isEmpty() || value.length() > 64)
+	{
+		return false;
+	}
+
+	// Valid POSIX locale names look like: en_US.UTF-8, de_DE, C, C.UTF-8, POSIX
+	// Also allow modifiers e.g. en_US.UTF-8@euro and multi-value LANGUAGE lists (en_US:de_DE)
+	static const QRegularExpression validLocalePattern(QStringLiteral(R"(^[A-Za-z0-9_.@:\-]+$)"));
+
+	if (validLocalePattern.match(value).hasMatch() == false)
+	{
+		return false;
+	}
+
+	// Explicitly reject path traversal / injection characters just in case
+	if (value.contains(QLatin1Char('/')) ||
+		value.contains(QLatin1Char('\\')) ||
+		value.contains(QLatin1Char('\n')) ||
+		value.contains(QLatin1Char('\r')) ||
+		value.contains(QLatin1Char('\0')))
+	{
+		return false;
+	}
+
+	return true;
+}
+
+
+static QProcessEnvironment sessionToServerEnvironment(const QProcessEnvironment& sessionEnvironment)
+{
+	QProcessEnvironment serverEnvironment;
+
+	for (const auto& key : sessionEnvironment.keys())
+	{
+		if (safeSessionEnvironmentVariables.contains(key) == false)
+		{
+			continue;
+		}
+
+		const auto value = sessionEnvironment.value(key);
+
+		// additionally validate LC_*/LANG/LANGUAGE values against the expected locale format
+		if ((key == QLatin1String("LANGUAGE") ||
+			 key.startsWith(QLatin1String("LC_")) ||
+			 key == QLatin1String("LANG")) &&
+			isValidLocaleValue(value) == false)
+		{
+			vWarning() << "discarding suspicious locale value for" << key;
+			continue;
+		}
+
+		serverEnvironment.insert(key, value);
+	}
+
+	serverEnvironment.insert(QStringLiteral("PATH"), QStringLiteral("/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"));
+	return serverEnvironment;
+}
+
+
+// Resolves a path, following symlinks, and verifies it is owned by the given uid
+// and not writable by other users (for sockets: located in a directory private
+// to the given uid). Returns false if the path is missing, owned by
+// someone else, or looks unsafe.
+static bool isPathOwnedBySessionUser(const QString& path, uint expectedUid)
+{
+	if (path.isEmpty())
+	{
+		return false;
+	}
+
+	struct stat st{};
+	// use stat() (not lstat()) so we resolve through symlinks and check the
+	// real target - a malicious symlink pointing elsewhere will still be
+	// caught because the resolved target's ownership is what's checked
+	if (::stat(path.toUtf8().constData(), &st) != 0)
+	{
+		if (errno == ENOENT)
+		{
+			vDebug() << "path" << path << "does not exist";
+		}
+		else
+		{
+			vWarning() << "could not stat path" << path << "-" << strerror(errno);
+		}
+		return false;
+	}
+
+	if (st.st_uid != expectedUid)
+	{
+		vWarning() << "path" << path << "is not owned by expected session user (uid"
+				   << expectedUid << ") but by uid" << st.st_uid;
+		return false;
+	}
+
+	if (S_ISSOCK(st.st_mode))
+	{
+		// sockets such as /run/user/<uid>/bus are usually created with mode 0666
+		// since connecting requires write permission - access is restricted by the
+		// containing directory instead, so verify that one is private to the user
+		const auto directory = QFileInfo(path).canonicalPath();
+		struct stat directorySt{};
+		if (directory.isEmpty() || ::stat(directory.toUtf8().constData(), &directorySt) != 0)
+		{
+			vWarning() << "could not stat directory of socket" << path;
+			return false;
+		}
+
+		if (directorySt.st_uid != expectedUid || (directorySt.st_mode & (S_IRWXG | S_IRWXO)))
+		{
+			vWarning() << "directory" << directory << "of socket" << path
+					   << "is not private to session user (uid" << expectedUid << "), rejecting";
+			return false;
+		}
+
+		return true;
+	}
+
+	// reject world- or group-writable files to avoid TOCTOU / hijack via
+	// another local user replacing the target after our check
+	if (st.st_mode & (S_IWGRP | S_IWOTH))
+	{
+		vWarning() << "path" << path << "is group- or world-writable, rejecting";
+		return false;
+	}
+
+	return true;
+}
+
+// Validates a "unix:path=/run/user/<uid>/bus"-style D-Bus address: exactly one unix:path= entry
+// (libdbus starts the program of a unixexec: entry also in a list after a valid entry), and the
+// socket exists and belongs to expectedUid
+static bool isValidDBusSessionBusAddress(const QString& address, uint expectedUid)
+{
+	const auto canonicalAddress = LinuxSessionEnvironment::canonicalDBusSessionBusAddress(address);
+	if (canonicalAddress.isEmpty())
+	{
+		vWarning() << "unsupported or unparsable D-Bus session bus address:" << address;
+		return false;
+	}
+
+	return isPathOwnedBySessionUser(canonicalAddress.mid(QStringLiteral("unix:path=").size()), expectedUid);
+}
+
+
+
+LinuxServiceCore::LinuxServiceCore(QObject* parent) :
+	QObject(parent)
 {
 	connectToLoginManager();
 }
@@ -51,7 +264,31 @@ LinuxServiceCore::~LinuxServiceCore()
 
 void LinuxServiceCore::run()
 {
+	if (m_busInterface == nullptr)
+	{
+		m_busInterface = new LinuxServiceBusInterface(
+			[this](uid_t uid) { return isActiveSessionUser(uid); },
+			this);
+	}
+
+	if (m_busInterface->registerOnSystemBus() == false)
+	{
+		vCritical() << "authentication requests via D-Bus will not be available";
+	}
+
 	startServers();
+
+	// in single session mode a start may have been given up on (e.g. failed D-Bus queries
+	// on a slow system right after login) without any later event retriggering it
+	QTimer serverWatchdog;
+	connect(&serverWatchdog, &QTimer::timeout, this, [this]() {
+		if (m_sessionManager.mode() != PlatformSessionManager::Mode::Multi &&
+			m_serverProcesses.isEmpty() && m_deferredServerSessions.isEmpty())
+		{
+			startServers();
+		}
+	});
+	serverWatchdog.start(ServerWatchdogInterval);
 
 	QEventLoop eventLoop;
 	eventLoop.exec();
@@ -59,7 +296,7 @@ void LinuxServiceCore::run()
 
 
 
-void LinuxServiceCore::startServer( const QString& login1SessionId, const QDBusObjectPath& sessionObjectPath )
+void LinuxServiceCore::startServer(const QString& login1SessionId, const QDBusObjectPath& sessionObjectPath)
 {
 	Q_UNUSED(login1SessionId)
 
@@ -67,12 +304,12 @@ void LinuxServiceCore::startServer( const QString& login1SessionId, const QDBusO
 
 	vDebug() << "new session" << sessionPath;
 
-	startServer( sessionPath );
+	startServer(sessionPath);
 }
 
 
 
-void LinuxServiceCore::stopServer( const QString& login1SessionId, const QDBusObjectPath& sessionObjectPath )
+void LinuxServiceCore::stopServer(const QString& login1SessionId, const QDBusObjectPath& sessionObjectPath)
 {
 	Q_UNUSED(login1SessionId)
 
@@ -80,12 +317,12 @@ void LinuxServiceCore::stopServer( const QString& login1SessionId, const QDBusOb
 
 	vDebug() << "session removed" << sessionPath;
 
-	if( m_serverProcesses.contains( sessionPath ) )
+	if (m_serverProcesses.contains(sessionPath))
 	{
-		stopServer( sessionPath );
+		stopServer(sessionPath);
 
 		// make sure to (re-)start server instances for preempted/suspended sessions such as the login manager session
-		if( m_sessionManager.mode() != PlatformSessionManager::Mode::Multi )
+		if (m_sessionManager.mode() != PlatformSessionManager::Mode::Multi)
 		{
 			startServers();
 		}
@@ -102,16 +339,16 @@ void LinuxServiceCore::connectToLoginManager()
 	const auto path = m_loginManager->path();
 	const auto interface = m_loginManager->interface();
 
-	success &= QDBusConnection::systemBus().connect( service, path, interface, QStringLiteral("SessionNew"),
-													 this, SLOT(startServer(QString,QDBusObjectPath)) );
+	success &= QDBusConnection::systemBus().connect(service, path, interface, QStringLiteral("SessionNew"),
+													this, SLOT(startServer(QString, QDBusObjectPath)));
 
-	success &= QDBusConnection::systemBus().connect( service, path, interface, QStringLiteral("SessionRemoved"),
-													 this, SLOT(stopServer(QString,QDBusObjectPath)) );
+	success &= QDBusConnection::systemBus().connect(service, path, interface, QStringLiteral("SessionRemoved"),
+													this, SLOT(stopServer(QString, QDBusObjectPath)));
 
-	if( success == false )
+	if (success == false)
 	{
 		vWarning() << "could not connect to login manager! retrying in" << LoginManagerReconnectInterval << "msecs";
-		QTimer::singleShot( LoginManagerReconnectInterval, this, &LinuxServiceCore::connectToLoginManager );
+		QTimer::singleShot(LoginManagerReconnectInterval, this, &LinuxServiceCore::connectToLoginManager);
 	}
 	else
 	{
@@ -127,31 +364,29 @@ void LinuxServiceCore::startServers()
 
 	const auto sessions = LinuxSessionFunctions::listSessions();
 
-	for( const auto& s : sessions )
+	for (const auto& s : sessions)
 	{
-		if( m_serverProcesses.contains( s ) == false &&
-			m_deferredServerSessions.contains( s ) == false &&
-			( m_sessionManager.mode() == PlatformSessionManager::Mode::Multi || m_serverProcesses.isEmpty() ) )
+		if (m_serverProcesses.contains(s) == false &&
+			m_deferredServerSessions.contains(s) == false &&
+			(m_sessionManager.mode() == PlatformSessionManager::Mode::Multi || m_serverProcesses.isEmpty()))
 		{
-			startServer( s );
+			startServer(s);
 		}
 	}
 }
 
 
 
-void LinuxServiceCore::startServer( const QString& sessionPath )
+void LinuxServiceCore::startServer(const QString& sessionPath)
 {
-	const auto sessionType = LinuxSessionFunctions::getSessionType( sessionPath );
+	// a pending deferral (if any) is handled now - re-added below whenever the start is deferred
+	// again, so that a session given up on here is not skipped forever by startServers()
+	m_deferredServerSessions.removeAll(sessionPath);
 
-	if( sessionType == LinuxSessionFunctions::Type::Wayland )
-	{
-		vWarning() << "Wayland session detected but trying to start Veyon Server anyway, even though Veyon Server does "
-					  "not supported Wayland sessions. If you encounter problems, please switch to X11-based sessions!";
-	}
+	const auto sessionType = LinuxSessionFunctions::getSessionType(sessionPath);
 
 	// do not start server for non-graphical sessions
-	if( sessionType == LinuxSessionFunctions::Type::TTY )
+	if (sessionType == LinuxSessionFunctions::Type::TTY)
 	{
 		vDebug() << "Not starting Veyon Server in TTY session";
 		return;
@@ -164,113 +399,227 @@ void LinuxServiceCore::startServer( const QString& sessionPath )
 		return;
 	}
 
-	const auto sessionState = LinuxSessionFunctions::getSessionState( sessionPath );
-	if( sessionState == LinuxSessionFunctions::State::Opening )
+	const auto sessionState = LinuxSessionFunctions::getSessionState(sessionPath);
+	if (sessionState == LinuxSessionFunctions::State::Opening)
 	{
 		vDebug() << "Session" << sessionPath << "still is being opening - retrying in" << SessionStateProbingInterval << "msecs";
-		deferServerStart( sessionPath, SessionStateProbingInterval );
+		deferServerStart(sessionPath, SessionStateProbingInterval);
 		return;
 	}
 
 	// only start server for online or active sessions
-	if( sessionState != LinuxSessionFunctions::State::Online &&
-		sessionState != LinuxSessionFunctions::State::Active )
+	if (sessionState != LinuxSessionFunctions::State::Online &&
+		sessionState != LinuxSessionFunctions::State::Active)
 	{
 		vInfo() << "Not starting server for session" << sessionPath << "in state" << sessionState;
 		return;
 	}
 
-	const auto sessionLeader = LinuxSessionFunctions::getSessionLeaderPid( sessionPath );
-	if( sessionLeader < 0 )
+	const auto sessionLeader = LinuxSessionFunctions::getSessionLeaderPid(sessionPath);
+	if (sessionLeader < 0)
 	{
 		vCritical() << "No leader available for session" << sessionPath;
 		return;
 	}
 
-	auto sessionEnvironment = LinuxSessionFunctions::getSessionEnvironment( sessionLeader );
-
-	if( sessionEnvironment.isEmpty() )
+	const auto sessionEnvironment = LinuxSessionFunctions::getSessionEnvironment(sessionLeader);
+	if (sessionEnvironment.isEmpty())
 	{
 		vWarning() << "Environment for session" << sessionPath << "not yet available - retrying in"
 				   << SessionEnvironmentProbingInterval << "msecs";
-		deferServerStart( sessionPath, SessionEnvironmentProbingInterval );
+		deferServerStart(sessionPath, SessionEnvironmentProbingInterval);
 		return;
 	}
 
-	if( m_sessionManager.mode() != PlatformSessionManager::Mode::Multi )
+	if (m_sessionManager.mode() != PlatformSessionManager::Mode::Multi)
 	{
 		// make sure no other server is still running
 		stopAllServers();
 	}
 
-	const auto sessionUptime = LinuxSessionFunctions::getSessionUptimeSeconds( sessionPath );
+	const auto sessionUptime = LinuxSessionFunctions::getSessionUptimeSeconds(sessionPath);
 	const auto minimumSessionUptime = LinuxPlatformConfiguration(&VeyonCore::config()).minimumUserSessionLifetime();
 
-	if( sessionUptime >= 0 &&
-		sessionUptime < minimumSessionUptime )
+	if (sessionUptime >= 0 &&
+		sessionUptime < minimumSessionUptime)
 	{
-		vDebug() << "Session" << sessionPath << "too young - retrying in" << minimumSessionUptime - sessionUptime << "msecs";
-		deferServerStart( sessionPath, int(minimumSessionUptime - sessionUptime) );
+		vDebug() << "Session" << sessionPath << "too young - retrying in" << minimumSessionUptime - sessionUptime << "secs";
+		// MinimumUserSessionLifetime and the session uptime are in seconds
+		deferServerStart(sessionPath, int(minimumSessionUptime - sessionUptime) * 1000);
 		return;
 	}
 
-	sessionEnvironment.insert( LinuxSessionFunctions::sessionPathEnvVarName(), sessionPath );
+	auto serverEnvironment = sessionToServerEnvironment(sessionEnvironment);
+	serverEnvironment.insert(LinuxSessionFunctions::sessionPathEnvVarName(), sessionPath);
 
-	// if pam-systemd is not in use, we have to set the XDG_SESSION_ID environment variable manually
-	if( sessionEnvironment.contains( LinuxSessionFunctions::xdgSessionIdEnvVarName() ) == false )
+	// always from logind: the session's value is set by the user, and a root server terminates the
+	// session of this ID on logoff
+	const auto logindSessionId = LinuxSessionFunctions::getSessionId(sessionPath);
+	if (logindSessionId.isEmpty())
 	{
-		const auto sessionId = LinuxSessionFunctions::getSessionId(sessionPath);
-		if (sessionId.isEmpty() == false)
-		{
-			sessionEnvironment.insert(LinuxSessionFunctions::xdgSessionIdEnvVarName(), sessionId);
-		}
+		serverEnvironment.remove(LinuxSessionFunctions::xdgSessionIdEnvVarName());
+	}
+	else
+	{
+		serverEnvironment.insert(LinuxSessionFunctions::xdgSessionIdEnvVarName(), logindSessionId);
+	}
+
+	// resolve the session user's uid up front so path-valued environment variables
+	// can be checked against it
+	const auto sessionUserPath = LinuxSessionFunctions::getSessionUser(sessionPath);
+	if (sessionUserPath.isEmpty())
+	{
+		vCritical() << "session" << sessionPath << "in state" << sessionState << "has no resolvable user - not starting server";
+		return;
+	}
+
+	const auto sessionUid = LinuxUserFunctions::getUserProperty(sessionUserPath, QStringLiteral("UID")).toUInt();
+
+	// the session environment is merged from all processes of the session, some of which may
+	// not belong to the user (e.g. helpers started by PAM modules with HOME=/), so always use
+	// the user's identity and home directory from the password database
+	if (sessionUid > 0 &&
+		LinuxUserFunctions::setUserEnvironment(serverEnvironment, sessionUid) == false)
+	{
+		vWarning() << "could not set user environment for session" << sessionPath;
 	}
 
 	// workaround for #817 where LinuxSessionFunctions::getSessionEnvironment() does not return all
 	// environment variables when executed via systemd for an established KDE session and xdg-open fails
-	if (sessionEnvironment.value(LinuxSessionFunctions::xdgCurrentDesktopEnvVarName()) == QLatin1String("KDE") &&
-		sessionEnvironment.contains(LinuxSessionFunctions::kdeSessionVersionEnvVarName()) == false)
+	if (sessionType != LinuxSessionFunctions::Type::Wayland &&
+		serverEnvironment.value(LinuxSessionFunctions::xdgCurrentDesktopEnvVarName()) == QLatin1String("KDE") &&
+		serverEnvironment.contains(LinuxSessionFunctions::kdeSessionVersionEnvVarName()) == false)
 	{
-		sessionEnvironment.insert(LinuxSessionFunctions::xdgCurrentDesktopEnvVarName(), QStringLiteral("X-Generic"));
+		serverEnvironment.insert(LinuxSessionFunctions::xdgCurrentDesktopEnvVarName(), QStringLiteral("X-Generic"));
 	}
 
-	const auto sessionId = m_sessionManager.openSession( sessionPath );
+	// Wayland: inject critical environment variables from well-known paths
+	// if they were not captured from the session leader's process tree.
+	// This ensures DBUS_SESSION_BUS_ADDRESS, XDG_RUNTIME_DIR and
+	// WAYLAND_DISPLAY are always available for the portal-based screen
+	// capture even if /proc/<pid>/environ could not provide them.
+	if (sessionType == LinuxSessionFunctions::Type::Wayland)
+	{
+		if (sessionUid > 0)
+		{
+			if (serverEnvironment.contains(QStringLiteral("DBUS_SESSION_BUS_ADDRESS")) == false)
+			{
+				serverEnvironment.insert(QStringLiteral("DBUS_SESSION_BUS_ADDRESS"),
+										 QStringLiteral("unix:path=/run/user/%1/bus").arg(sessionUid));
+				vDebug() << "Wayland: injected DBUS_SESSION_BUS_ADDRESS from known path";
+			}
+
+			if (serverEnvironment.contains(QStringLiteral("XDG_RUNTIME_DIR")) == false)
+			{
+				serverEnvironment.insert(QStringLiteral("XDG_RUNTIME_DIR"),
+										 QStringLiteral("/run/user/%1").arg(sessionUid));
+			}
+
+			if (serverEnvironment.contains(QStringLiteral("WAYLAND_DISPLAY")) == false)
+			{
+				QDir dir(QStringLiteral("/run/user/%1").arg(sessionUid));
+				const auto sockets = dir.entryList({QStringLiteral("wayland-*")}, QDir::System);
+				if (sockets.isEmpty() == false)
+				{
+					serverEnvironment.insert(QStringLiteral("WAYLAND_DISPLAY"), sockets.first());
+				}
+			}
+		}
+
+		// Warn about any remaining missing critical variables
+		static const QStringList criticalVars = {
+			QStringLiteral("DBUS_SESSION_BUS_ADDRESS"),
+			QStringLiteral("WAYLAND_DISPLAY"),
+			QStringLiteral("XDG_RUNTIME_DIR"),
+		};
+		for (const auto& var : criticalVars)
+		{
+			if (serverEnvironment.contains(var) == false)
+			{
+				vWarning() << "Wayland session:" << var
+						   << "not available - Portal/RemoteDesktop screen capture may not work";
+			}
+		}
+	}
+
+	if (sessionUid > 0)
+	{
+		if (serverEnvironment.contains(QStringLiteral("XAUTHORITY")) &&
+			isPathOwnedBySessionUser(serverEnvironment.value(QStringLiteral("XAUTHORITY")), sessionUid) == false)
+		{
+			vDebug() << "discarding untrusted XAUTHORITY for session" << sessionPath;
+			serverEnvironment.remove(QStringLiteral("XAUTHORITY"));
+		}
+
+		if (serverEnvironment.contains(QStringLiteral("PULSE_COOKIE")) &&
+			isPathOwnedBySessionUser(serverEnvironment.value(QStringLiteral("PULSE_COOKIE")), sessionUid) == false)
+		{
+			vDebug() << "discarding untrusted PULSE_COOKIE for session" << sessionPath;
+			serverEnvironment.remove(QStringLiteral("PULSE_COOKIE"));
+		}
+
+		if (serverEnvironment.contains(QStringLiteral("DBUS_SESSION_BUS_ADDRESS")) &&
+			isValidDBusSessionBusAddress(serverEnvironment.value(QStringLiteral("DBUS_SESSION_BUS_ADDRESS")), sessionUid) == false)
+		{
+			vDebug() << "discarding untrusted DBUS_SESSION_BUS_ADDRESS for session" << sessionPath;
+			serverEnvironment.remove(QStringLiteral("DBUS_SESSION_BUS_ADDRESS"));
+		}
+	}
+	else
+	{
+		vWarning() << "could not resolve session user uid for" << sessionPath
+				   << "- discarding path-valued environment variables as a precaution";
+		serverEnvironment.remove(QStringLiteral("XAUTHORITY"));
+		serverEnvironment.remove(QStringLiteral("PULSE_COOKIE"));
+		serverEnvironment.remove(QStringLiteral("DBUS_SESSION_BUS_ADDRESS"));
+	}
+
+	const auto sessionId = m_sessionManager.openSession(sessionPath);
 
 	vInfo() << "Starting server for new session" << sessionPath
 			<< "with ID" << sessionId
-			<< "at seat" << LinuxSessionFunctions::getSessionSeat( sessionPath ).path;
+			<< "at seat" << LinuxSessionFunctions::getSessionSeat(sessionPath).path;
 
-	sessionEnvironment.insert( QLatin1String( ServiceDataManager::serviceDataTokenEnvironmentVariable() ),
-							   QString::fromUtf8( m_dataManager.token().toByteArray() ) );
+	serverEnvironment.insert(QLatin1String(ServiceDataManager::serviceDataTokenEnvironmentVariable()),
+							 QString::fromUtf8(m_dataManager.token().toByteArray()));
 
-	auto serverProcess = new LinuxServerProcess( sessionEnvironment, sessionPath, sessionId, this );
+	const auto serverUserId = sessionUid > 0 ?
+		static_cast<LinuxUserFunctions::UserId>(sessionUid) :
+		LinuxUserFunctions::InvalidUserId;
+
+	auto serverProcess = new LinuxServerProcess(serverEnvironment, sessionPath, sessionId,
+												serverUserId,
+												sessionType, this);
 	serverProcess->start();
 
 	connect(serverProcess, &QProcess::stateChanged, this, [=, this]() { checkSessionState(sessionPath); });
 
 	m_serverProcesses[sessionPath] = serverProcess;
-	m_deferredServerSessions.removeAll( sessionPath );
+	m_deferredServerSessions.removeAll(sessionPath);
 }
 
 
 
-void LinuxServiceCore::deferServerStart( const QString& sessionPath, int delay )
+void LinuxServiceCore::deferServerStart(const QString& sessionPath, int delay)
 {
 	QTimer::singleShot(delay, this, [=, this]() { startServer(sessionPath); });
 
-	if( m_deferredServerSessions.contains( sessionPath ) == false )
+	if (m_deferredServerSessions.contains(sessionPath) == false)
 	{
-		m_deferredServerSessions.append( sessionPath );
+		m_deferredServerSessions.append(sessionPath);
 	}
 }
 
 
 
-void LinuxServiceCore::stopServer( const QString& sessionPath )
+void LinuxServiceCore::stopServer(const QString& sessionPath)
 {
-	m_sessionManager.closeSession( sessionPath );
+	m_sessionManager.closeSession(sessionPath);
 
-	if( m_serverProcesses.contains( sessionPath ) == false )
+	m_sessionsWithUnknownState.remove(sessionPath);
+	m_sessionsWithPendingStateRecheck.remove(sessionPath);
+
+	if (m_serverProcesses.contains(sessionPath) == false)
 	{
 		return;
 	}
@@ -282,29 +631,64 @@ void LinuxServiceCore::stopServer( const QString& sessionPath )
 	serverProcess->stop();
 	serverProcess->deleteLater();
 
-	m_serverProcesses.remove( sessionPath );
+	m_serverProcesses.remove(sessionPath);
 }
 
 
 
 void LinuxServiceCore::stopAllServers()
 {
-	while( m_serverProcesses.isEmpty() == false )
+	while (m_serverProcesses.isEmpty() == false)
 	{
-		stopServer( m_serverProcesses.firstKey() );
+		stopServer(m_serverProcesses.firstKey());
 	}
 }
 
 
 
-void LinuxServiceCore::checkSessionState( const QString& sessionPath )
+void LinuxServiceCore::checkSessionState(const QString& sessionPath)
 {
-	const auto sessionState = LinuxSessionFunctions::getSessionState( sessionPath );
-	if( sessionState == LinuxSessionFunctions::State::Closing ||
-		sessionState == LinuxSessionFunctions::State::Unknown )
+	// a re-check after an unknown state is already scheduled: don't decide on another
+	// stateChanged() in the meantime
+	if (m_sessionsWithPendingStateRecheck.contains(sessionPath))
+	{
+		return;
+	}
+
+	const auto sessionState = LinuxSessionFunctions::getSessionState(sessionPath);
+
+	// an unknown state usually means a failed or timed out D-Bus query (e.g. while the system is
+	// still busy after login) rather than a vanished session - re-check once before giving up
+	if (sessionState == LinuxSessionFunctions::State::Unknown &&
+		m_sessionsWithUnknownState.contains(sessionPath) == false)
+	{
+		m_sessionsWithUnknownState.insert(sessionPath);
+		m_sessionsWithPendingStateRecheck.insert(sessionPath);
+		vDebug() << "State of session" << sessionPath << "unknown - checking again in" << SessionStateProbingInterval << "msecs";
+		QTimer::singleShot(SessionStateProbingInterval, this, [=, this]() {
+			m_sessionsWithPendingStateRecheck.remove(sessionPath);
+			if (m_serverProcesses.contains(sessionPath))
+			{
+				checkSessionState(sessionPath);
+			}
+		});
+		return;
+	}
+
+	m_sessionsWithUnknownState.remove(sessionPath);
+
+	if (sessionState == LinuxSessionFunctions::State::Closing ||
+		sessionState == LinuxSessionFunctions::State::Unknown)
 	{
 		vDebug() << "Stopping server for currently closing session" << sessionPath;
-		stopServer( sessionPath );
+		stopServer(sessionPath);
+
+		// as when a session is removed: (re-)start servers for other sessions, e.g. the one
+		// preempted by the closing session
+		if (m_sessionManager.mode() != PlatformSessionManager::Mode::Multi)
+		{
+			startServers();
+		}
 	}
 	else
 	{
@@ -315,4 +699,19 @@ void LinuxServiceCore::checkSessionState( const QString& sessionPath )
 			QTimer::singleShot(ServerRestartInterval, serverProcess, [serverProcess]() { serverProcess->start(); });
 		}
 	}
+}
+
+
+
+bool LinuxServiceCore::isActiveSessionUser(uid_t uid) const
+{
+	for (const auto& serverProcess : m_serverProcesses)
+	{
+		if (serverProcess->sessionUserId() == uid)
+		{
+			return true;
+		}
+	}
+
+	return false;
 }

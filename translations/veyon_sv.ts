@@ -1,6 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
-<TS version="2.1" language="sv">
+<?xml version="1.0" ?><!DOCTYPE TS><TS version="2.1" language="sv">
 <context>
     <name>AboutDialog</name>
     <message>
@@ -139,7 +137,7 @@ Om du är intresserad av att översätta Veyon till ditt lokala eller ett ett an
     <name>AccessControlProvider</name>
     <message>
         <source>Provider for access control features</source>
-        <translation type="unfinished"></translation>
+        <translation>Tillhandahållare av funktioner för åtkomstkontroll</translation>
     </message>
 </context>
 <context>
@@ -305,7 +303,7 @@ Om du är intresserad av att översätta Veyon till ditt lokala eller ett ett an
     </message>
     <message>
         <source>There is no matching rule with a valid action. The access is therefore denied.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det finns ingen matchande regel med en giltig åtgärd. Åtkomst nekas därför.</translation>
     </message>
 </context>
 <context>
@@ -710,11 +708,11 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     </message>
     <message>
         <source>Move selected computer up</source>
-        <translation type="unfinished"></translation>
+        <translation>Flytta vald dator uppåt</translation>
     </message>
     <message>
         <source>Move selected computer down</source>
-        <translation type="unfinished"></translation>
+        <translation>Flytta vald dator nedåt</translation>
     </message>
     <message>
         <source>Name</source>
@@ -738,11 +736,11 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     </message>
     <message>
         <source>Move selected location up</source>
-        <translation type="unfinished"></translation>
+        <translation>Flytta vald plats uppåt</translation>
     </message>
     <message>
         <source>Move selected location down</source>
-        <translation type="unfinished"></translation>
+        <translation>Flytta vald plats nedåt</translation>
     </message>
     <message>
         <source>The import of CSV files is possible through the command line interface. For more information, see the &lt;a href=&quot;https://docs.veyon.io/en/latest/admin/cli.html#network-object-directory&quot;&gt;online documentation&lt;/a&gt;.</source>
@@ -1121,7 +1119,7 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     </message>
     <message>
         <source>Veyon Service %1 at %2:%3</source>
-        <translation type="unfinished"></translation>
+        <translation>Veyon-tjänst %1 på %2:%3</translation>
     </message>
     <message>
         <source>Active connections:</source>
@@ -1144,7 +1142,7 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     </message>
     <message>
         <source>No default network object directory plugin was found. Please check your installation or configure a different network object directory backend via Veyon Configurator.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen standardinsticksmodul för nätverksobjektkatalog hittades. Kontrollera installationen eller konfigurera en annan backend för nätverksobjektkatalog via Veyon Configurator.</translation>
     </message>
     <message>
         <source>Computer name;Hostname;User</source>
@@ -1281,15 +1279,15 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     <name>ConfigurationManager</name>
     <message>
         <source>Could not modify the autostart property for the Veyon Service.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det gick inte att ändra egenskapen för automatisk start av Veyon-tjänsten.</translation>
     </message>
     <message>
         <source>Could not configure the firewall configuration for the Veyon Server.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det gick inte att konfigurera brandväggsinställningarna för Veyon Server.</translation>
     </message>
     <message>
         <source>Could not configure the firewall configuration for the Veyon Worker.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det gick inte att konfigurera brandväggsinställningarna för Veyon Worker.</translation>
     </message>
     <message>
         <source>Could not apply platform-specific configuration settings.</source>
@@ -1304,7 +1302,7 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     <name>DemoClient</name>
     <message>
         <source>Veyon Demo</source>
-        <translation type="unfinished"></translation>
+        <translation>Veyon-demo</translation>
     </message>
 </context>
 <context>
@@ -1730,6 +1728,10 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
         <translation>Misslyckades med att skicka feature control-meddelande till host %1</translation>
     </message>
     <message>
+        <source>Failed to control feature on host %1</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
         <source>Feature-related CLI operations</source>
         <translation>Funktionsrelaterade CLI-åtgärder</translation>
     </message>
@@ -1739,10 +1741,105 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     </message>
 </context>
 <context>
+    <name>FileCollectController</name>
+    <message>
+        <source>The collection was cancelled.</source>
+        <translation>Insamlingen avbröts.</translation>
+    </message>
+    <message>
+        <source>The file transfer was interrupted.</source>
+        <translation>Filöverföringen avbröts.</translation>
+    </message>
+    <message>
+        <source>The announced file size is invalid.</source>
+        <translation>Den angivna filstorleken är ogiltig.</translation>
+    </message>
+    <message>
+        <source>The file name is not supported on this computer.</source>
+        <translation>Filnamnet stöds inte på den här datorn.</translation>
+    </message>
+    <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The output directory could not be created.</source>
+        <translation>Utdatakatalogen kunde inte skapas.</translation>
+    </message>
+    <message>
+        <source>The output path is outside of the collection directory.</source>
+        <translation>Utdatasökvägen ligger utanför insamlingskatalogen.</translation>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
+        <translation type="unfinished"/>
+    </message>
+    <message>
+        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
+        <translation>Utdatafilen kunde inte öppnas för skrivning. Den kan vara en länk eller tillhöra en annan användare.</translation>
+    </message>
+    <message>
+        <source>The file is larger than announced.</source>
+        <translation>Filen är större än angivet.</translation>
+    </message>
+    <message>
+        <source>The output file could not be written.</source>
+        <translation>Utdatafilen kunde inte skrivas.</translation>
+    </message>
+    <message>
+        <source>The file was skipped on the computer because it is still open in an application.</source>
+        <translation>Filen hoppades över på datorn eftersom den fortfarande är öppen i ett program.</translation>
+    </message>
+    <message>
+        <source>The file transfer was not started.</source>
+        <translation>Filöverföringen startades inte.</translation>
+    </message>
+</context>
+<context>
     <name>FileCollectDialog</name>
     <message>
         <source>File transfer</source>
         <translation>Filöverföring</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Inställningar</translation>
+    </message>
+    <message>
+        <source>Subfolder handling</source>
+        <translation>Hantering av undermappar</translation>
+    </message>
+    <message>
+        <source>*.* or *.docx;*.pdf (leave empty for all files)</source>
+        <translation>*.* eller *.docx;*.pdf (lämna tomt för alla filer)</translation>
+    </message>
+    <message>
+        <source>File pattern</source>
+        <translation>Filmönster</translation>
+    </message>
+    <message>
+        <source>Local destination directory</source>
+        <translation>Lokal målkatalog</translation>
+    </message>
+    <message>
+        <source>Relative (Documents/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
+        <translation>Relativ (Dokument/) eller absolut (/tmp/ eller C:\TMP) eller tom för konfigurerad katalog</translation>
+    </message>
+    <message>
+        <source>Source directory on remote computers</source>
+        <translation>Källkatalog på fjärrdatorer</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Standard</translation>
+    </message>
+    <message>
+        <source>Files in source directory only</source>
+        <translation>Endast filer i källkatalogen</translation>
+    </message>
+    <message>
+        <source>Files in source directory and subdirectories</source>
+        <translation>Filer i källkatalogen och dess undermappar</translation>
     </message>
     <message>
         <source>Collected files</source>
@@ -1753,12 +1850,16 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
         <translation>Övergripande förlopp</translation>
     </message>
     <message>
-        <source>Output directory</source>
-        <translation>Utdata katalog</translation>
-    </message>
-    <message>
         <source>Start</source>
         <translation>Starta</translation>
+    </message>
+    <message>
+        <source>Select destination directory</source>
+        <translation>Välj målkatalog</translation>
+    </message>
+    <message>
+        <source>Open output directory</source>
+        <translation>Öppna utdatakatalog</translation>
     </message>
     <message>
         <source>Enter collection name</source>
@@ -1776,6 +1877,18 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
         <translation>Utdatakatalogen ”%1” finns inte och kunde inte skapas. Kontrollera konfigurationen och filbehörigheterna för den konfigurerade målkatalogen.</translation>
     </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
+        <translation>&lt;b&gt;Varning:&lt;/b&gt; Insamlingen avbröts. Filer som inte samlades in är markerade i listan ovan.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;Varning:&lt;/b&gt; 1 fil kunde inte samlas in. Den är markerad i listan ovan, orsaken visas som verktygstips.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;Varning:&lt;/b&gt; %1 filer kunde inte samlas in. De är markerade i listan ovan, orsaken visas som verktygstips.</translation>
+    </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
@@ -1789,7 +1902,19 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     </message>
     <message>
         <source>Number of files</source>
-        <translation type="unfinished"></translation>
+        <translation>Antal filer</translation>
+    </message>
+    <message>
+        <source>1 file could not be collected.</source>
+        <translation>1 fil kunde inte samlas in.</translation>
+    </message>
+    <message>
+        <source>%1 files could not be collected.</source>
+        <translation>%1 filer kunde inte samlas in.</translation>
+    </message>
+    <message>
+        <source>%1 (%2 not collected)</source>
+        <translation>%1 (%2 inte insamlade)</translation>
     </message>
 </context>
 <context>
@@ -1803,20 +1928,24 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
         <translation>Inställningar för distribuering av filer</translation>
     </message>
     <message>
+        <source>Allow master to choose the destination directory</source>
+        <translation>Tillåt Veyon Master att välja målkatalog</translation>
+    </message>
+    <message>
         <source>Settings for collecting files</source>
         <translation>Inställningar för insamling av filer</translation>
     </message>
     <message>
         <source>No</source>
-        <translation type="unfinished"></translation>
+        <translation>Nej</translation>
     </message>
     <message>
         <source>Prefix filenames with grouping attribute</source>
-        <translation type="unfinished"></translation>
+        <translation>Förse filnamn med grupperingsattributet som prefix</translation>
     </message>
     <message>
         <source>Store files in subdirectories based on the grouping attribute</source>
-        <translation type="unfinished"></translation>
+        <translation>Spara filer i undermappar baserat på grupperingsattributet</translation>
     </message>
     <message>
         <source>None</source>
@@ -1824,11 +1953,11 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     </message>
     <message>
         <source>First part of user name</source>
-        <translation type="unfinished"></translation>
+        <translation>Första delen av användarnamnet</translation>
     </message>
     <message>
         <source>Last part of user name</source>
-        <translation type="unfinished"></translation>
+        <translation>Sista delen av användarnamnet</translation>
     </message>
     <message>
         <source>Collect all files from configured source directory</source>
@@ -1836,59 +1965,59 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     </message>
     <message>
         <source>Prompt user for folder to collect</source>
-        <translation type="unfinished"></translation>
+        <translation>Be användaren välja mapp att samla in</translation>
     </message>
     <message>
         <source>Prompt user for files to collect</source>
-        <translation type="unfinished"></translation>
+        <translation>Be användaren välja filer att samla in</translation>
     </message>
     <message>
         <source>Grouping attribute 3:</source>
-        <translation type="unfinished"></translation>
+        <translation>Grupperingsattribut 3:</translation>
     </message>
     <message>
         <source>Destination directory:</source>
-        <translation type="unfinished"></translation>
+        <translation>Målkatalog:</translation>
     </message>
     <message>
         <source>Store collected files in:</source>
-        <translation type="unfinished"></translation>
+        <translation>Spara insamlade filer i:</translation>
     </message>
     <message>
         <source>Group collected files:</source>
-        <translation type="unfinished"></translation>
+        <translation>Gruppera insamlade filer:</translation>
     </message>
     <message>
         <source>Grouping attribute 1:</source>
-        <translation type="unfinished"></translation>
+        <translation>Grupperingsattribut 1:</translation>
     </message>
     <message>
         <source>Grouping attribute 2:</source>
-        <translation type="unfinished"></translation>
+        <translation>Grupperingsattribut 2:</translation>
     </message>
     <message>
         <source>Directly in the destination directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Direkt i målkatalogen</translation>
     </message>
     <message>
         <source>Subdirectory based on date &amp; time</source>
-        <translation type="unfinished"></translation>
+        <translation>Undermapp baserad på datum och tid</translation>
     </message>
     <message>
         <source>Subdirectory with name entered by the collecting user</source>
-        <translation type="unfinished"></translation>
+        <translation>Undermapp med namn som anges av den insamlande användaren</translation>
     </message>
     <message>
         <source>Files to collect:</source>
-        <translation type="unfinished"></translation>
+        <translation>Filer att samla in:</translation>
     </message>
     <message>
         <source>Files to exclude:</source>
-        <translation type="unfinished"></translation>
+        <translation>Filer att utesluta:</translation>
     </message>
     <message>
         <source>e.g. *.lnk or *.desktop</source>
-        <translation type="unfinished"></translation>
+        <translation>t.ex. *.lnk eller *.desktop</translation>
     </message>
     <message>
         <source>Collect files recursively</source>
@@ -1896,15 +2025,15 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     </message>
     <message>
         <source>Destination directory (remote):</source>
-        <translation type="unfinished"></translation>
+        <translation>Målkatalog (fjärr):</translation>
     </message>
     <message>
         <source>Default source directory:</source>
-        <translation type="unfinished"></translation>
+        <translation>Standardkällkatalog:</translation>
     </message>
     <message>
         <source>Source directory (remote):</source>
-        <translation type="unfinished"></translation>
+        <translation>Källkatalog (fjärr):</translation>
     </message>
     <message>
         <source>User login name</source>
@@ -1930,8 +2059,8 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
 <context>
     <name>FileTransferController</name>
     <message>
-        <source>Could not open file %1 for reading! Please check your permissions!</source>
-        <translation type="unfinished"></translation>
+        <source>Could not open file %1 for reading. Please check your permissions. The file will be skipped, remaining files will still be transferred.</source>
+        <translation>Kunde inte öppna filen %1 för läsning. Kontrollera behörigheterna. Filen hoppas över, men återstående filer överförs ändå.</translation>
     </message>
 </context>
 <context>
@@ -1943,6 +2072,14 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     <message>
         <source>Options</source>
         <translation>Alternativ</translation>
+    </message>
+    <message>
+        <source>Destination directory on remote computers:</source>
+        <translation>Målkatalog på fjärrdatorer:</translation>
+    </message>
+    <message>
+        <source>Relative (Desktop/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
+        <translation>Relativ (Skrivbord/) eller absolut (/tmp/ eller C:\TMP) eller tom för konfigurerad katalog</translation>
     </message>
     <message>
         <source>Overwrite existing files</source>
@@ -1967,6 +2104,10 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     <message>
         <source>Start</source>
         <translation>Starta</translation>
+    </message>
+    <message>
+        <source>File transfer error</source>
+        <translation>Fel vid filöverföring</translation>
     </message>
 </context>
 <context>
@@ -1997,31 +2138,43 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     </message>
     <message>
         <source>Received file %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tog emot filen %1.</translation>
     </message>
     <message>
         <source>The file %1 is to be collected, but is still open in an application.</source>
-        <translation type="unfinished"></translation>
+        <translation>Filen %1 ska samlas in, men är fortfarande öppen i ett program.</translation>
     </message>
     <message>
         <source>The file %1 is to be collected, but is still open in the application &lt;b&gt;%2&lt;/b&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Filen %1 ska samlas in, men är fortfarande öppen i programmet &lt;b&gt;%2&lt;/b&gt;.</translation>
     </message>
     <message>
         <source>Please save your changes and close the program so that the transfer can be completed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Spara ändringarna och stäng programmet så att överföringen kan slutföras.</translation>
     </message>
     <message>
         <source>Are you sure you want to skip transferring the file %1?</source>
-        <translation type="unfinished"></translation>
+        <translation>Är du säker på att du vill hoppa över överföringen av filen %1?</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory is invalid.</source>
+        <translation>Kunde inte ta emot filen eftersom målkatalogen är ogiltig.</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory could not be created.</source>
+        <translation>Kunde inte ta emot filen eftersom målkatalogen inte kunde skapas.</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because its name is invalid.</source>
+        <translation>Kunde inte ta emot filen eftersom dess namn är ogiltigt.</translation>
     </message>
     <message>
         <source>Could not receive file %1 as it already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunde inte ta emot filen %1 eftersom den redan finns.</translation>
     </message>
     <message>
         <source>Could not receive file %1 as it could not be opened for writing!</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunde inte ta emot filen %1 eftersom den inte kunde öppnas för skrivning!</translation>
     </message>
     <message>
         <source>Transfer files between computers</source>
@@ -2160,11 +2313,11 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     </message>
     <message>
         <source>Veyon service</source>
-        <translation type="unfinished"></translation>
+        <translation>Veyon-tjänsten</translation>
     </message>
     <message>
         <source>The Veyon service needs to be stopped temporarily in order to remove the log files. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>Veyon-tjänsten måste tillfälligt stoppas för att loggfilerna ska kunna tas bort. Fortsätt?</translation>
     </message>
     <message>
         <source>Log files cleared</source>
@@ -2379,8 +2532,8 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
         <translation>Objektets attribut</translation>
     </message>
     <message>
-        <source>e.g. name or description</source>
-        <translation>t.ex. namn eller beskrivning</translation>
+        <source>e.g. name, ou or description</source>
+        <translation>t.ex. namn, ou eller beskrivning</translation>
     </message>
     <message>
         <source>Hostnames stored as fully qualified domain names (FQDN, e.g. myhost.example.org)</source>
@@ -2491,6 +2644,10 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
         <translation>Alternativ för frågor</translation>
     </message>
     <message>
+        <source>Query user groups from user attribute</source>
+        <translation>Hämta användargrupper från användarattribut</translation>
+    </message>
+    <message>
         <source>Query nested user groups (supported by AD only)</source>
         <translation>Fråga efter nästlade användargrupper (stöds endast av AD)</translation>
     </message>
@@ -2531,8 +2688,28 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
         <translation>Integrationstest</translation>
     </message>
     <message>
+        <source>User groups</source>
+        <translation>Användargrupper</translation>
+    </message>
+    <message>
+        <source>List all user groups</source>
+        <translation>Lista alla användargrupper</translation>
+    </message>
+    <message>
         <source>List all groups of a user</source>
         <translation>Lista alla grupper för en användare</translation>
+    </message>
+    <message>
+        <source>Locations</source>
+        <translation>Platser</translation>
+    </message>
+    <message>
+        <source>List all computers at a specific location</source>
+        <translation>Lista alla datorer på en angiven plats</translation>
+    </message>
+    <message>
+        <source>Computers</source>
+        <translation>Datorer</translation>
     </message>
     <message>
         <source>List all groups of a computer</source>
@@ -2541,10 +2718,6 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     <message>
         <source>Get computer object by IP address</source>
         <translation>Hämta datorobjekt via IP-adress</translation>
-    </message>
-    <message>
-        <source>List all entries of a location</source>
-        <translation>Lista alla poster för en plats</translation>
     </message>
     <message>
         <source>List all locations</source>
@@ -2898,7 +3071,7 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     </message>
     <message>
         <source>Map container/OU structure 1:1 to locations</source>
-        <translation type="unfinished"></translation>
+        <translation>Mappa container-/OU-struktur 1:1 till platser</translation>
     </message>
 </context>
 <context>
@@ -2945,7 +3118,7 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     </message>
     <message>
         <source>LDAP/AD support for Veyon</source>
-        <translation type="unfinished"></translation>
+        <translation>LDAP/AD-stöd för Veyon</translation>
     </message>
 </context>
 <context>
@@ -2984,11 +3157,11 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     </message>
     <message>
         <source>Key press interval for text input</source>
-        <translation type="unfinished"></translation>
+        <translation>Tangenttrycksintervall för textinmatning</translation>
     </message>
     <message>
         <source>Key press interval to control input fields</source>
-        <translation type="unfinished"></translation>
+        <translation>Tangenttrycksintervall för att styra inmatningsfält</translation>
     </message>
 </context>
 <context>
@@ -3075,8 +3248,8 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
         <translation>Spara inställningar till fil</translation>
     </message>
     <message>
-        <source>Ctrl+S</source>
-        <translation>Ctrl+S</translation>
+        <source>Ctrl+Shift+S</source>
+        <translation>Ctrl+Shift+S</translation>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
@@ -3100,11 +3273,11 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     </message>
     <message>
         <source>&amp;Standard</source>
-        <translation>Skärm %1$u Standard (%2$u:%3$u)</translation>
+        <translation>&amp;Standard</translation>
     </message>
     <message>
         <source>&amp;Advanced</source>
-        <translation>Avancerat</translation>
+        <translation>&amp;Avancerat</translation>
     </message>
     <message>
         <source>Adjust size of computer icons automatically</source>
@@ -3152,7 +3325,11 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     </message>
     <message>
         <source>Veyon Configurator %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Veyon Configurator %1</translation>
+    </message>
+    <message>
+        <source>Apply configuration (%1)</source>
+        <translation>Tillämpa konfiguration (%1)</translation>
     </message>
     <message>
         <source>Load settings from file</source>
@@ -3161,6 +3338,22 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     <message>
         <source>JSON files (*.json)</source>
         <translation>JSON-filer (*.json)</translation>
+    </message>
+    <message>
+        <source>Could not open the file %1 for reading: %2</source>
+        <translation>Kunde inte öppna filen %1 för läsning: %2</translation>
+    </message>
+    <message>
+        <source>The file %1 does not contain valid settings.</source>
+        <translation>Filen %1 innehåller inga giltiga inställningar.</translation>
+    </message>
+    <message>
+        <source>Could not open the file %1 for writing: %2</source>
+        <translation>Kunde inte öppna filen %1 för skrivning: %2</translation>
+    </message>
+    <message>
+        <source>Could not write the settings to the file %1.</source>
+        <translation>Kunde inte skriva inställningarna till filen %1.</translation>
     </message>
     <message>
         <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
@@ -3188,7 +3381,7 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     </message>
     <message>
         <source>The local configuration backend reported that the configuration is not writable! Please run Veyon Configurator with higher privileges.</source>
-        <translation type="unfinished"></translation>
+        <translation>Den lokala konfigurationsbackendrapporten anger att konfigurationen inte är skrivbar! Kör Veyon Configurator med högre behörighet.</translation>
     </message>
     <message>
         <source>Authentication impossible</source>
@@ -3196,7 +3389,7 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     </message>
     <message>
         <source>No authentication key files were found or your current ones are outdated. Please create new key files using Veyon Configurator. Alternatively set up logon authentication using Veyon Configurator. Otherwise you won&apos;t be able to access computers using Veyon.</source>
-        <translation type="unfinished"></translation>
+        <translation>Inga autentiseringsnyckelfiler hittades eller så är de nuvarande föråldrade. Skapa nya nyckelfiler med Veyon Configurator. Du kan också konfigurera inloggningsautentisering med Veyon Configurator. Annars kan du inte komma åt datorer med Veyon.</translation>
     </message>
     <message>
         <source>Access denied</source>
@@ -3212,7 +3405,7 @@ Se till att namnen på de nycklar som tillhör varandra är identiska på alla d
     </message>
     <message>
         <source>The feature &quot;%1&quot; is still active. Please stop it before closing Veyon.</source>
-        <translation type="unfinished"></translation>
+        <translation>Funktionen ”%1” är fortfarande aktiv. Stoppa den innan du stänger Veyon.</translation>
     </message>
     <message>
         <source>Use custom computer arrangement.
@@ -3250,10 +3443,6 @@ Håll nedtryckt för att ladda arrangemanget från en fil eller spara aktuellt a
         <translation>Skärmbilder</translation>
     </message>
     <message>
-        <source>User interface</source>
-        <translation>Användargränssnitt</translation>
-    </message>
-    <message>
         <source>Text color</source>
         <translation>Textfärg</translation>
     </message>
@@ -3266,20 +3455,12 @@ Håll nedtryckt för att ladda arrangemanget från en fil eller spara aktuellt a
         <translation>Bakgrundsfärg</translation>
     </message>
     <message>
-        <source>Thumbnail spacing</source>
-        <translation>Avstånd mellan miniatyrbilder</translation>
-    </message>
-    <message>
         <source> px</source>
         <translation> bildpunkter</translation>
     </message>
     <message>
         <source>Auto</source>
         <translation>Auto</translation>
-    </message>
-    <message>
-        <source>Computer thumbnail caption</source>
-        <translation>Bildtext för datorns miniatyrbild</translation>
     </message>
     <message>
         <source>Computer and user name</source>
@@ -3302,16 +3483,8 @@ Håll nedtryckt för att ladda arrangemanget från en fil eller spara aktuellt a
         <translation>Användar- och datornamn</translation>
     </message>
     <message>
-        <source>Thumbnail update interval</source>
-        <translation>Uppdateringsintervall för miniatyrbilder</translation>
-    </message>
-    <message>
         <source>Sort order</source>
         <translation>Sorteringsordning</translation>
-    </message>
-    <message>
-        <source>Thumbnail aspect ratio</source>
-        <translation>Bildförhållande för miniatyrbilder</translation>
     </message>
     <message>
         <source>Highest</source>
@@ -3334,28 +3507,20 @@ Håll nedtryckt för att ladda arrangemanget från en fil eller spara aktuellt a
         <translation>Lägsta</translation>
     </message>
     <message>
-        <source>Image quality in monitoring mode</source>
-        <translation>Bildkvalitet i övervakningsläge</translation>
-    </message>
-    <message>
-        <source>Remote access image quality</source>
-        <translation>Bildkvalitet för fjärråtkomst</translation>
-    </message>
-    <message>
         <source>Identify users in guest sessions</source>
-        <translation type="unfinished"></translation>
+        <translation>Identifiera användare i gästsessioner</translation>
     </message>
     <message>
         <source>Never</source>
-        <translation type="unfinished"></translation>
+        <translation>Aldrig</translation>
     </message>
     <message>
         <source>If login name matches</source>
-        <translation type="unfinished"></translation>
+        <translation>Om inloggningsnamnet matchar</translation>
     </message>
     <message>
         <source>If full name matches</source>
-        <translation type="unfinished"></translation>
+        <translation>Om hela namnet matchar</translation>
     </message>
     <message>
         <source>Guest</source>
@@ -3363,7 +3528,7 @@ Håll nedtryckt för att ladda arrangemanget från en fil eller spara aktuellt a
     </message>
     <message>
         <source>Guest user identity extension</source>
-        <translation type="unfinished"></translation>
+        <translation>Tillägg för gästidentitet</translation>
     </message>
     <message>
         <source>None</source>
@@ -3371,11 +3536,11 @@ Håll nedtryckt för att ladda arrangemanget från en fil eller spara aktuellt a
     </message>
     <message>
         <source>Prefix</source>
-        <translation type="unfinished"></translation>
+        <translation>Prefix</translation>
     </message>
     <message>
         <source>Suffix</source>
-        <translation type="unfinished"></translation>
+        <translation>Suffix</translation>
     </message>
     <message>
         <source>Behaviour</source>
@@ -3478,6 +3643,62 @@ Håll nedtryckt för att ladda arrangemanget från en fil eller spara aktuellt a
         <translation>Konfigurationsmallar</translation>
     </message>
     <message>
+        <source>Monitoring view</source>
+        <translation>Övervakningsvy</translation>
+    </message>
+    <message>
+        <source>Visibility mode</source>
+        <translation>Synlighetsläge</translation>
+    </message>
+    <message>
+        <source>Aspect ratio</source>
+        <translation>Bildförhållande</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <source>Blurred</source>
+        <translation>Suddig</translation>
+    </message>
+    <message>
+        <source>Hidden</source>
+        <translation>Dold</translation>
+    </message>
+    <message>
+        <source>Grid spacing</source>
+        <translation>Rutnätsavstånd</translation>
+    </message>
+    <message>
+        <source>Image quality</source>
+        <translation>Bildkvalitet</translation>
+    </message>
+    <message>
+        <source>Display label</source>
+        <translation>Visningsetikett</translation>
+    </message>
+    <message>
+        <source>Refresh rate</source>
+        <translation>Uppdateringsfrekvens</translation>
+    </message>
+    <message>
+        <source>Grid sizing mode</source>
+        <translation>Storleksläge för rutnät</translation>
+    </message>
+    <message>
+        <source>Full-length labels (scales down all thumbnails)</source>
+        <translation>Etiketter i full längd (skalar ned alla miniatyrbilder)</translation>
+    </message>
+    <message>
+        <source>Maximized thumbnails (truncated labels)</source>
+        <translation>Maximerade miniatyrbilder (avkortade etiketter)</translation>
+    </message>
+    <message>
+        <source>Remote access</source>
+        <translation>Fjärråtkomst</translation>
+    </message>
+    <message>
         <source>Advanced</source>
         <translation>Avancerat</translation>
     </message>
@@ -3549,8 +3770,12 @@ Håll nedtryckt för att ladda arrangemanget från en fil eller spara aktuellt a
         <translation>Fråga efter egenskaper för fjärrtillgängliga skärmar</translation>
     </message>
     <message>
-        <source>Identify users in guest sessions</source>
-        <translation type="unfinished"></translation>
+        <source>Identify users</source>
+        <translation>Identifiera användare</translation>
+    </message>
+    <message>
+        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
+        <translation>Klicka på den här knappen för att be användarna i gästsessioner på de valda datorerna att ange sina namn igen.</translation>
     </message>
     <message>
         <source>Identification request</source>
@@ -3562,7 +3787,7 @@ Håll nedtryckt för att ladda arrangemanget från en fil eller spara aktuellt a
     </message>
     <message>
         <source>First name + last name</source>
-        <translation type="unfinished"></translation>
+        <translation>Förnamn + efternamn</translation>
     </message>
     <message>
         <source>Builtin monitoring mode</source>
@@ -3628,6 +3853,28 @@ Håll nedtryckt för att ladda arrangemanget från en fil eller spara aktuellt a
     <message>
         <source>Logon failed with given username and password. Please try again!</source>
         <translation>Inloggning misslyckades med angivet användarnamn och lösenord. Vänligen försök igen!</translation>
+    </message>
+</context>
+<context>
+    <name>PipeWireVncConfigurationWidget</name>
+    <message>
+        <source>PipeWire VNC server configuration</source>
+        <translation>Konfiguration av PipeWire VNC-server</translation>
+    </message>
+    <message>
+        <source>Remember the screen sharing approval across restarts</source>
+        <translation>Kom ihåg godkännandet av skärmdelning mellan omstarter</translation>
+    </message>
+    <message>
+        <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
+        <translation>Godkännandetoken lagras i användarens tillståndskatalog. Alla program som körs som samma användare kan läsa den och dela skärmen utan att be om godkännande.</translation>
+    </message>
+</context>
+<context>
+    <name>PipeWireVncServer</name>
+    <message>
+        <source>Wayland VNC server (PipeWire/XDG Desktop Portal)</source>
+        <translation>Wayland VNC-server (PipeWire/XDG Desktop Portal)</translation>
     </message>
 </context>
 <context>
@@ -3718,10 +3965,6 @@ Håll nedtryckt för att ladda arrangemanget från en fil eller spara aktuellt a
     <message>
         <source>This command broadcasts a Wake-on-LAN (WOL) packet to the network in order to power on the computer with the given MAC address.</source>
         <translation>Detta kommando sänder ett WOL-paket (Wake-on-LAN) till nätverket för att slå på datorn med den angivna MAC-adressen.</translation>
-    </message>
-    <message>
-        <source>Please specify the command to display help for!</source>
-        <translation>Ange det kommando som du vill visa hjälp för!</translation>
     </message>
     <message>
         <source>Confirm reboot</source>
@@ -3834,11 +4077,11 @@ Spara ditt arbete och stäng alla program.</translation>
     <name>RemoteAccessWidget</name>
     <message>
         <source>%1 - Veyon Remote Access</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 – Veyon-fjärråtkomst</translation>
     </message>
     <message>
         <source>%1 - %2 - Veyon Remote Access</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 – %2 – Veyon-fjärråtkomst</translation>
     </message>
 </context>
 <context>
@@ -4040,7 +4283,7 @@ Spara ditt arbete och stäng alla program.</translation>
     </message>
     <message>
         <source>Access allowed by rule &quot;%1&quot;</source>
-        <translation>Åtkomst godkänd av regel ”%1”</translation>
+        <translation>Åtkomst tillåten av regel ”%1”</translation>
     </message>
     <message>
         <source>Access denied by rule &quot;%1&quot;</source>
@@ -4048,7 +4291,7 @@ Spara ditt arbete och stäng alla program.</translation>
     </message>
     <message>
         <source>No rule allowed access</source>
-        <translation>Ingen regel godkänner åtkomst</translation>
+        <translation>Ingen regel tillåter åtkomst</translation>
     </message>
     <message>
         <source>Accessing user not member of an authorized user group</source>
@@ -4076,6 +4319,14 @@ Spara ditt arbete och stäng alla program.</translation>
     <message>
         <source>Show notification on remote connection</source>
         <translation>Visa meddelande om fjärranslutning</translation>
+    </message>
+    <message>
+        <source>Maximum simultaneous server connections</source>
+        <translation>Maximalt antal samtidiga serveranslutningar</translation>
+    </message>
+    <message>
+        <source>Limits simultaneous remote connections to protect the server against resource exhaustion.</source>
+        <translation>Begränsar samtidiga fjärranslutningar för att skydda servern mot resursuttömning.</translation>
     </message>
     <message>
         <source>Hide tray icon</source>
@@ -4114,6 +4365,12 @@ Spara ditt arbete och stäng alla program.</translation>
 Typically this is required to support terminal servers.</source>
         <translation>Om du aktiverar det här alternativet kommer tjänsten att starta en serverprocess för varje interaktiv session på en dator.
 Detta krävs vanligtvis för att stödja terminalservrar.</translation>
+    </message>
+    <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation type="unfinished"/>
     </message>
     <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
@@ -4177,7 +4434,7 @@ Detta krävs vanligtvis för att stödja terminalservrar.</translation>
     </message>
     <message>
         <source>All settings were saved successfully. In order to take effect the Veyon service needs to be restarted. Restart it now?</source>
-        <translation type="unfinished"></translation>
+        <translation>Alla inställningar har sparats. Veyon-tjänsten måste startas om för att ändringarna ska börja gälla. Starta om den nu?</translation>
     </message>
     <message>
         <source>Running</source>
@@ -4202,14 +4459,6 @@ Detta krävs vanligtvis för att stödja terminalservrar.</translation>
     <message>
         <source>Value of a registry key</source>
         <translation>Värde för en registernyckel</translation>
-    </message>
-    <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>Ange eventuellt ett reguljärt uttryck med en capture för att extrahera en del av datornamnet och använda det som datorns visningsnamn.
-
-Exempel: [^-]*-(pc[0-9]*) [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
@@ -4337,7 +4586,7 @@ Exempel: [^-]*-(pc[0-9]*) [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Veyon Master – Slideshow</source>
-        <translation type="unfinished"></translation>
+        <translation>Veyon Master – bildspel</translation>
     </message>
 </context>
 <context>
@@ -4436,6 +4685,22 @@ Exempel: [^-]*-(pc[0-9]*) [^-]*-(PC[0-9]*)</translation>
     <message>
         <source>Use the field below to type your message which will be sent to all selected users.</source>
         <translation>Använd fältet nedan för att skriva ditt meddelande som ska skickas till alla valda användare.</translation>
+    </message>
+    <message>
+        <source>Title:</source>
+        <translation>Titel:</translation>
+    </message>
+    <message>
+        <source>Optional custom title for the message window</source>
+        <translation>Valfri anpassad titel för meddelandefönstret</translation>
+    </message>
+    <message>
+        <source>Message from teacher</source>
+        <translation>Meddelande från lärare</translation>
+    </message>
+    <message>
+        <source>Message from %1</source>
+        <translation>Meddelande från %1</translation>
     </message>
 </context>
 <context>
@@ -4553,10 +4818,6 @@ Exempel: [^-]*-(pc[0-9]*) [^-]*-(PC[0-9]*)</translation>
         <translation>[FAIL]</translation>
     </message>
     <message>
-        <source>Invalid command!</source>
-        <translation>Ogiltigt kommando!</translation>
-    </message>
-    <message>
         <source>Invalid arguments given</source>
         <translation>Ogiltiga argument angivna</translation>
     </message>
@@ -4565,16 +4826,24 @@ Exempel: [^-]*-(pc[0-9]*) [^-]*-(PC[0-9]*)</translation>
         <translation>Inte tillräckligt med argument angivna - använd &quot;%1 help&quot; för mer information</translation>
     </message>
     <message>
+        <source>No command given</source>
+        <translation>Inget kommando angavs</translation>
+    </message>
+    <message>
+        <source>Invalid command given</source>
+        <translation>Ogiltigt kommando angavs</translation>
+    </message>
+    <message>
         <source>Plugin not licensed</source>
         <translation>Plugin inte licensierat</translation>
     </message>
     <message>
-        <source>Unknown result!</source>
-        <translation>Okänt resultat!</translation>
-    </message>
-    <message>
         <source>Available commands:</source>
         <translation>Tillgängliga kommandon:</translation>
+    </message>
+    <message>
+        <source>Unknown command result</source>
+        <translation>Okänt kommandoresultat</translation>
     </message>
     <message>
         <source>Available modules:</source>
@@ -4625,7 +4894,7 @@ Exempel: [^-]*-(pc[0-9]*) [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Could not save your personal settings! Please check the user configuration file path using Veyon Configurator.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunde inte spara dina personliga inställningar. Kontrollera sökvägen till användarkonfigurationsfilen med Veyon Configurator.</translation>
     </message>
 </context>
 <context>
@@ -4705,8 +4974,16 @@ Exempel: [^-]*-(pc[0-9]*) [^-]*-(PC[0-9]*)</translation>
 <context>
     <name>WebApiPlugin</name>
     <message>
+        <source>Show help about command</source>
+        <translation>Visa hjälp om kommandot</translation>
+    </message>
+    <message>
         <source>Run WebAPI server</source>
         <translation>Kör WebAPI-server</translation>
+    </message>
+    <message>
+        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
+        <translation>Kör WebAPI-servern i förgrunden med de konfigurerade inställningarna tills programmet avslutas.</translation>
     </message>
     <message>
         <source>Failed to start WebAPI server at port %1</source>
@@ -4788,7 +5065,7 @@ Exempel: [^-]*-(pc[0-9]*) [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Use custom power scheme with disabled power and sleep buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Använd anpassat energischema med avstängda ström- och viloknappar</translation>
     </message>
     <message>
         <source>Use input device interception driver</source>
@@ -4796,15 +5073,15 @@ Exempel: [^-]*-(pc[0-9]*) [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Disable touchpads and touchscreens</source>
-        <translation type="unfinished"></translation>
+        <translation>Inaktivera styrplattor och pekskärmar</translation>
     </message>
     <message>
         <source>Disable keyboard devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Inaktivera tangentbordsenheter</translation>
     </message>
     <message>
         <source>Disable mouse devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Inaktivera musenheter</translation>
     </message>
     <message>
         <source>Handling of interfering windows</source>

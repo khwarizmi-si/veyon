@@ -1,5 +1,4 @@
-// Copyright (c) 2019-2026 Tobias Junghans <tobydox@veyon.io>
-// This file is part of Veyon - https://veyon.io
+// SPDX-FileCopyrightText: 2019-2026 Tobias Junghans <tobydox@veyon.io>
 // SPDX-License-Identifier: LGPL-2.0-or-later
 
 #pragma once
@@ -20,10 +19,9 @@ static inline QString i18n(const char* str, T arg)
 template<class T>
 static inline QString i18np(const char* singular, const char* plural, T arg)
 {
-	if( arg > 1 )
+	if (arg > 1)
 	{
 		return QObject::tr(plural).arg(arg);
 	}
 	return QObject::tr(singular).arg(arg);
 }
-

@@ -1,26 +1,5 @@
-/*
- * ComputerItemDelegate.cpp - implementation of ComputerItemDelegate
-
- * Copyright (c) 2025-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2025-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <QApplication>
 #include <QPainter>
@@ -30,8 +9,9 @@
 #include "FeatureManager.h"
 
 
-ComputerItemDelegate::ComputerItemDelegate(QObject* parent) :
-	QStyledItemDelegate(parent)
+ComputerItemDelegate::ComputerItemDelegate(bool fullLengthLabels, QObject* parent) :
+	QStyledItemDelegate(parent),
+	m_fullLengthLabels(fullLengthLabels)
 {
 	initFeaturePixmaps();
 }
@@ -56,7 +36,7 @@ QSize ComputerItemDelegate::sizeHint(const QStyleOptionViewItem& option, const Q
 	QStyleOptionViewItem opt = option;
 	const auto style = QApplication::style();
 
-	if (index.model())
+	if (m_fullLengthLabels && index.model())
 	{
 		QSize maxSize;
 		for (int i = 0; i < index.model()->rowCount(); ++i)
@@ -69,14 +49,16 @@ QSize ComputerItemDelegate::sizeHint(const QStyleOptionViewItem& option, const Q
 	}
 
 	initStyleOption(&opt, index);
-	return style->sizeFromContents(QStyle::CT_ItemViewItem, &opt, QSize(), nullptr);
+	const auto size = style->sizeFromContents(QStyle::CT_ItemViewItem, &opt, QSize(), nullptr);
+
+	return {std::min(size.width(), option.decorationSize.width()), size.height()};
 }
 
 
 
 void ComputerItemDelegate::initFeaturePixmaps()
 {
-	for (const auto& feature : VeyonCore::featureManager().features() )
+	for (const auto& feature : VeyonCore::featureManager().features())
 	{
 		if (feature.testFlag(Feature::Flag::Master) && !feature.iconUrl().isEmpty())
 		{

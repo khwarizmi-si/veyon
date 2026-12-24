@@ -1,30 +1,12 @@
-/*
- * LinuxCoreFunctions.h - declaration of LinuxCoreFunctions class
- *
- * Copyright (c) 2017-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
+#include <QDBusConnection>
 #include <QDBusInterface>
+#include <QDBusMessage>
+#include <QDBusPendingCall>
 #include <QSharedPointer>
 
 #include "PlatformCoreFunctions.h"
@@ -44,33 +26,37 @@ struct proc_t;
 class LinuxCoreFunctions : public PlatformCoreFunctions
 {
 public:
-	LinuxCoreFunctions() = default;
+	LinuxCoreFunctions();
 
 	bool applyConfiguration() override;
 
 	bool prepareSessionBusAccess() override;
+	static void finishSessionBusAccess();
 
-	void initNativeLoggingSystem( const QString& appName ) override;
-	void writeToNativeLoggingSystem( const QString& message, Logger::LogLevel loglevel ) override;
+	void initNativeLoggingSystem(const QString& appName) override;
+	void writeToNativeLoggingSystem(const QString& message, Logger::LogLevel loglevel) override;
+
+	StandardInputReader* createStandardInputReader(QObject* parent) override;
 
 	void reboot() override;
-	void powerDown( bool installUpdates ) override;
+	void powerDown(bool installUpdates) override;
 
-	void raiseWindow( QWidget* widget, bool stayOnTop ) override;
+	void raiseWindow(QWidget* widget, bool stayOnTop) override;
 
 	void disableScreenSaver() override;
 	void restoreScreenSaverSettings() override;
 
-	void setSystemUiState( bool enabled ) override;
+	void setSystemUiState(bool enabled) override;
 
 	QString activeDesktopName() override;
 
 	bool isRunningAsAdmin() const override;
-	bool runProgramAsAdmin( const QString& program, const QStringList& parameters ) override;
+	bool runProgramAsAdmin(const QString& program, const QStringList& parameters) override;
 
-	bool runProgramAsUser( const QString& program, const QStringList& parameters,
-						   const QString& username,
-						   const QString& desktop = {} ) override;
+	bool runProgramAsUser(const QString& program, const QStringList& parameters,
+						  const QString& username,
+						  const QString& desktop,
+						  const QByteArray& stdInData) override;
 
 	QString genericUrlHandler() const override;
 
@@ -88,7 +74,7 @@ public:
 	static DBusInterfacePointer consoleKitManager();
 
 	static bool isSystemdManaged();
-	static int systemctl( const QStringList& arguments );
+	static int systemctl(const QStringList& arguments);
 
 	static void restartDisplayManagers();
 
@@ -96,11 +82,11 @@ public:
 	static void forEachChildProcess(const std::function<bool(const pids_stack*)>& visitor,
 									int parentPid, const std::vector<pids_item>& items, bool visitParent);
 #else
-	static void forEachChildProcess( const std::function<bool(proc_t *)>& visitor,
-							 int parentPid, int flags, bool visitParent );
+	static void forEachChildProcess(const std::function<bool(proc_t*)>& visitor,
+									int parentPid, int flags, bool visitParent);
 #endif
 
-	static bool waitForProcess( qint64 pid, int timeout, int sleepInterval );
+	static bool waitForProcess(qint64 pid, int timeout, int sleepInterval);
 
 private:
 	int m_screenSaverTimeout{0};
@@ -110,4 +96,11 @@ private:
 	unsigned short m_dpmsSuspendTimeout{0};
 	unsigned short m_dpmsOffTimeout{0};
 
+	// Wayland screen saver inhibition via DBus
+	const bool m_isWaylandSession;
+	static constexpr auto WaylandScreenSaverInhibitCookie = 0;
+	unsigned m_waylandInhibitCookie{0};
+
+	void disableScreenSaverWayland();
+	void restoreScreenSaverSettingsWayland();
 };

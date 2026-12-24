@@ -1,29 +1,5 @@
-/*
- * VncConnection.h - declaration of VncConnection class
- *
- * Copyright (c) 2008-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * code partly taken from KRDC / vncclientthread.h:
- * Copyright (C) 2007-2008 Urs Wolfer <uwolfer @ kde.org>
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2008-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
@@ -32,6 +8,7 @@
 #include <QMutex>
 #include <QQueue>
 #include <QReadWriteLock>
+#include <QRegion>
 #include <QThread>
 #include <QTimer>
 #include <QWaitCondition>
@@ -50,21 +27,18 @@ class VEYON_CORE_EXPORT VncConnection : public QThread
 public:
 	using KeyCode = unsigned int;
 
-	enum class FramebufferState
-	{
+	enum class FramebufferState {
 		Invalid,
 		Initialized,
 		Valid
-	} ;
+	};
 
-	enum class FramebufferUpdateType
-	{
+	enum class FramebufferUpdateType {
 		Full,
 		Incremental
 	};
 
-	enum class State
-	{
+	enum class State {
 		None,
 		Disconnected,
 		Connecting,
@@ -75,12 +49,12 @@ public:
 		AccessControlFailed,
 		ConnectionFailed,
 		Connected
-	} ;
+	};
 	Q_ENUM(State)
 
-	explicit VncConnection( QObject *parent = nullptr );
+	explicit VncConnection(QObject* parent = nullptr);
 
-	static void initLogging( bool debug );
+	static void initLogging(bool debug);
 
 	QImage image();
 
@@ -88,8 +62,8 @@ public:
 	void stop();
 	void stopAndDeleteLater();
 
-	void setHost( const QString& host );
-	void setPort( int port );
+	void setHost(const QString& host);
+	void setPort(int port);
 
 	State state() const
 	{
@@ -108,7 +82,7 @@ public:
 
 	void setQuality(VncConnectionConfiguration::Quality quality);
 
-	void setUseRemoteCursor( bool enabled );
+	void setUseRemoteCursor(bool enabled);
 
 	void setServerReachable();
 
@@ -121,20 +95,20 @@ public:
 		return m_framebufferState == FramebufferState::Valid;
 	}
 
-	void setScaledSize( QSize s );
+	void setScaledSize(QSize s);
 
 	QImage scaledFramebuffer();
 
-	void setFramebufferUpdateInterval( int interval );
+	void setFramebufferUpdateInterval(int interval);
 
 	void setSkipFramebufferUpdates(bool on)
 	{
 		setControlFlag(ControlFlag::SkipFramebufferUpdates, on);
 	}
 
-	void setSkipHostPing( bool on )
+	void setSkipHostPing(bool on)
 	{
-		setControlFlag( ControlFlag::SkipHostPing, on );
+		setControlFlag(ControlFlag::SkipHostPing, on);
 	}
 
 	void setRequiresManualUpdateRateControl(bool on)
@@ -142,28 +116,38 @@ public:
 		setControlFlag(ControlFlag::RequiresManualUpdateRateControl, on);
 	}
 
+	/** \brief Decode into a buffer of the connection's own and hand out complete updates only
+	 *
+	 * Without it, image() wraps the buffer LibVNCClient decodes into, so a reader painting or
+	 * encoding it at full size can catch an update half written. With it, each connection keeps a
+	 * second framebuffer. Takes effect between two framebuffer updates. */
+	void setPresentCompleteUpdates(bool on)
+	{
+		setControlFlag(ControlFlag::PresentCompleteUpdates, on);
+	}
+
 	void rescaleFramebuffer();
 
 	static constexpr int VncConnectionTag = 0x590123;
 
-	static void* clientData( rfbClient* client, int tag );
-	void setClientData( int tag, void* data );
+	static void* clientData(rfbClient* client, int tag);
+	void setClientData(int tag, void* data);
 
-	static qint64 libvncClientDispatcher( char * buffer, const qint64 bytes,
-										  SocketDevice::SocketOperation operation, void * user );
+	static qint64 libvncClientDispatcher(char* buffer, const qint64 bytes,
+										 SocketDevice::SocketOperation operation, void* user);
 
-	void mouseEvent( int x, int y, int buttonMask );
+	void mouseEvent(int x, int y, int buttonMask);
 	void keyEvent(KeyCode key, bool pressed);
-	void clientCut( const QString& text );
+	void clientCut(const QString& text);
 
 Q_SIGNALS:
 	void connectionPrepared();
-	void imageUpdated( int x, int y, int w, int h );
+	void imageUpdated(int x, int y, int w, int h);
 	void framebufferUpdateComplete();
-	void framebufferSizeChanged( int w, int h );
-	void cursorPosChanged( int x, int y );
-	void cursorShapeUpdated( const QPixmap& cursorShape, int xh, int yh );
-	void gotCut( const QString& text );
+	void framebufferSizeChanged(int w, int h);
+	void cursorPosChanged(int x, int y);
+	void cursorShapeUpdated(const QImage& cursorShape, int xh, int yh);
+	void gotCut(const QString& text);
 	void stateChanged();
 
 protected:
@@ -184,8 +168,9 @@ private:
 		DeleteAfterFinished = 0x10,
 		SkipHostPing = 0x20,
 		RequiresManualUpdateRateControl = 0x40,
-		TriggerFramebufferUpdate = 0x80,
-		SkipFramebufferUpdates = 0x100
+		SkipFramebufferUpdates = 0x80,
+		PresentCompleteUpdates = 0x100,
+		UpdateQuality = 0x200,
 	};
 
 	~VncConnection() override;
@@ -194,34 +179,37 @@ private:
 	void handleConnection();
 	void closeConnection();
 
-	void setState( State state );
+	void setState(State state);
 
-	void setControlFlag( ControlFlag flag, bool on );
-	bool isControlFlagSet( ControlFlag flag );
+	void setControlFlag(ControlFlag flag, bool on);
+	bool isControlFlagSet(ControlFlag flag);
 
 	bool initFrameBuffer();
 	void requestFrameufferUpdate(FramebufferUpdateType updateType);
 	void finishFrameBufferUpdate();
+	void presentFramebufferUpdate();
+	void updatePresentationMode();
 
 	int fullFramebufferUpdateTimeout() const;
 	int incrementalFramebufferUpdateTimeout() const;
 
 	void updateEncodingSettingsFromQuality();
+	void applyQualityChange();
 
 	void sendEvents();
 
-	void deleteLaterInMainThread();
+	void deleteLaterInOwnerThread();
 
 	// hooks for LibVNCClient
-	static int8_t hookInitFrameBuffer( rfbClient* client );
-	static void hookUpdateFB( rfbClient* client, int x, int y, int w, int h );
-	static void hookFinishFrameBufferUpdate( rfbClient* client );
-	static int8_t hookHandleCursorPos( rfbClient* client, int x, int y );
-	static void hookCursorShape( rfbClient* client, int xh, int yh, int w, int h, int bpp );
-	static void hookCutText( rfbClient* client, const char *text, int textlen );
-	static void rfbClientLogDebug( const char* format, ... );
-	static void rfbClientLogNone( const char* format, ... );
-	static void framebufferCleanup( void* framebuffer );
+	static int8_t hookInitFrameBuffer(rfbClient* client);
+	static void hookUpdateFB(rfbClient* client, int x, int y, int w, int h);
+	static void hookFinishFrameBufferUpdate(rfbClient* client);
+	static int8_t hookHandleCursorPos(rfbClient* client, int x, int y);
+	static void hookCursorShape(rfbClient* client, int xh, int yh, int w, int h, int bpp);
+	static void hookCutText(rfbClient* client, const char* text, int textlen);
+	static void rfbClientLogDebug(const char* format, ...);
+	static void rfbClientLogNone(const char* format, ...);
+	static void framebufferCleanup(void* framebuffer);
 
 	// intervals and timeouts
 	int m_threadTerminationTimeout{VncConnectionConfiguration::DefaultThreadTerminationTimeout};
@@ -235,6 +223,7 @@ private:
 	int m_socketKeepaliveIdleTime{VncConnectionConfiguration::DefaultSocketKeepaliveIdleTime};
 	int m_socketKeepaliveInterval{VncConnectionConfiguration::DefaultSocketKeepaliveInterval};
 	int m_socketKeepaliveCount{VncConnectionConfiguration::DefaultSocketKeepaliveCount};
+	static constexpr int MinimumFramebufferUpdateInterval = 10;
 
 	// states and flags
 	std::atomic<State> m_state;
@@ -243,7 +232,7 @@ private:
 
 	// connection parameters and data
 	rfbClient* m_client;
-	VncConnectionConfiguration::Quality m_quality = VncConnectionConfiguration::Quality::Highest;
+	std::atomic<VncConnectionConfiguration::Quality> m_quality{VncConnectionConfiguration::Quality::Highest};
 	QString m_host;
 	int m_port;
 	int m_defaultPort{-1};
@@ -252,18 +241,25 @@ private:
 	// thread and timing control
 	QMutex m_globalMutex;
 	QMutex m_eventQueueMutex;
+	QWaitCondition m_throttleSleeper;
 	QWaitCondition m_updateIntervalSleeper;
 	QAtomicInt m_framebufferUpdateInterval;
 	QElapsedTimer m_fullFramebufferUpdateTimer{};
 	QElapsedTimer m_incrementalFramebufferUpdateTimer{};
 
 	// queue for RFB and custom events
-	QQueue<VncEvent *> m_eventQueue;
+	QQueue<VncEvent*> m_eventQueue;
 
 	// framebuffer data and thread synchronization objects
-	QImage m_image{};
+	QImage m_framebuffer{};					 // LibVNCClient's buffer, written by the connection thread only
+	QList<QRect> m_updatedRects{};			 // decoded since the last presented update, when presenting
+	bool m_presentingCompleteUpdates{false}; // connection thread only
+	QImage m_image{};						 // m_framebuffer itself, or a copy that receives complete updates only
 	QImage m_scaledFramebuffer{};
 	QSize m_scaledSize{};
 	QReadWriteLock m_imgLock{};
 
-} ;
+	// parts of the framebuffer received since it has been initialized, connection thread only
+	QRegion m_initialFramebufferUpdateRegion{};
+	QElapsedTimer m_initialFramebufferUpdateTimer{};
+};

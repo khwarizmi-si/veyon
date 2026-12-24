@@ -1,26 +1,5 @@
-/*
- * DemoServerConnection.h - header file for DemoServerConnection class
- *
- * Copyright (c) 2006-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2006-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
@@ -43,8 +22,16 @@ public:
 		ProtocolRetryTime = 250,
 	};
 
-	DemoServerConnection( DemoServer* demoServer, const Password& demoAccessToken, quintptr socketDescriptor );
+	DemoServerConnection(DemoServer* demoServer, const Password& demoAccessToken, quintptr socketDescriptor);
 	~DemoServerConnection() = default;
+
+	qsizetype fbuSequenceNumber() const
+	{
+		return m_fbuSequenceNumber;
+	}
+
+Q_SIGNALS:
+	void synchronizationLost(int epochId);
 
 private:
 	void run() override;
@@ -65,9 +52,8 @@ private:
 
 	const QMap<int, int> m_rfbClientToServerMessageSizes;
 
-	int m_keyFrame;
-	int m_framebufferUpdateMessageIndex;
+	QAtomicInteger<qsizetype> m_fbuSequenceNumber = 0;
+	int m_epochId;
 
 	const int m_framebufferUpdateInterval;
-
-} ;
+};

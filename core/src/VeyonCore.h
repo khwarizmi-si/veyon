@@ -1,41 +1,20 @@
-/*
- * VeyonCore.h - declaration of VeyonCore class + basic headers
- *
- * Copyright (c) 2006-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2006-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
+#include <QDebug>
 #include <QObject>
 #include <QtEndian>
-#include <QDebug>
 
 #include <atomic>
 #include <functional>
 #include <type_traits>
 
 #if defined(veyon_core_EXPORTS)
-#  define VEYON_CORE_EXPORT Q_DECL_EXPORT
+#define VEYON_CORE_EXPORT Q_DECL_EXPORT
 #else
-#  define VEYON_CORE_EXPORT Q_DECL_IMPORT
+#define VEYON_CORE_EXPORT Q_DECL_IMPORT
 #endif
 
 class QCoreApplication;
@@ -74,6 +53,7 @@ public:
 		Version_4_8,
 		Version_4_9,
 		Version_4_10,
+		Version_4_11,
 	};
 	Q_ENUM(ApplicationVersion)
 
@@ -83,7 +63,8 @@ public:
 		Worker,
 		Master,
 		CLI,
-		Configurator
+		Configurator,
+		AuthHelper,
 	};
 	Q_ENUM(Component)
 
@@ -100,7 +81,7 @@ public:
 	};
 	Q_ENUM(UiColorScheme)
 
-	VeyonCore( QCoreApplication* application, Component component, const QString& appComponentName );
+	VeyonCore(QCoreApplication* application, Component component, const QString& appComponentName);
 	~VeyonCore() override;
 
 	static VeyonCore* instance();
@@ -122,52 +103,52 @@ public:
 
 	static VeyonConfiguration& config()
 	{
-		return *( instance()->m_config );
+		return *(instance()->m_config);
 	}
 
 	static AuthenticationCredentials& authenticationCredentials()
 	{
-		return *( instance()->m_authenticationCredentials );
+		return *(instance()->m_authenticationCredentials);
 	}
 
 	static CryptoCore& cryptoCore()
 	{
-		return *( instance()->m_cryptoCore );
+		return *(instance()->m_cryptoCore);
 	}
 
 	static PluginManager& pluginManager()
 	{
-		return *( instance()->m_pluginManager );
+		return *(instance()->m_pluginManager);
 	}
 
 	static PlatformPluginInterface& platform()
 	{
-		return *( instance()->m_platformPlugin );
+		return *(instance()->m_platformPlugin);
 	}
 
 	static BuiltinFeatures& builtinFeatures()
 	{
-		return *( instance()->m_builtinFeatures );
+		return *(instance()->m_builtinFeatures);
 	}
 
 	static FeatureManager& featureManager()
 	{
-		return *( instance()->m_featureManager );
+		return *(instance()->m_featureManager);
 	}
 
 	static UserGroupsBackendManager& userGroupsBackendManager()
 	{
-		return *( instance()->m_userGroupsBackendManager );
+		return *(instance()->m_userGroupsBackendManager);
 	}
 
 	static NetworkObjectDirectoryManager& networkObjectDirectoryManager()
 	{
-		return *( instance()->m_networkObjectDirectoryManager );
+		return *(instance()->m_networkObjectDirectoryManager);
 	}
 
 	static Filesystem& filesystem()
 	{
-		return *( instance()->m_filesystem );
+		return *(instance()->m_filesystem);
 	}
 
 	static void setupApplicationParameters();
@@ -182,18 +163,17 @@ public:
 
 	static bool isDebugging();
 
-	static QByteArray shortenFuncinfo( const QByteArray& info );
-	static QByteArray cleanupFuncinfo( QByteArray info );
+	static QByteArray shortenFuncinfo(const QByteArray& info);
+	static QByteArray cleanupFuncinfo(QByteArray info);
 
-	static QString stripDomain( const QString& username );
-	static QString stringify( const QVariantMap& map );
+	static QString stripDomain(const QString& username);
+	static QString stringify(const QVariantMap& map);
 
-	static QString screenName( const QScreen& screen, int index );
+	static QString screenName(const QScreen& screen, int index);
 
-	static bool isAuthenticationKeyNameValid( const QString& authKeyName );
+	static bool isAuthenticationKeyNameValid(const QString& authKeyName);
 
-	enum class AuthenticationMethod
-	{
+	enum class AuthenticationMethod {
 		LogonAuthentication,
 		KeyFileAuthentication,
 	};
@@ -205,7 +185,7 @@ private:
 	void initPlatformPlugin();
 	void initSession();
 	void initConfiguration();
-	void initLogging( const QString& appComponentName );
+	void initLogging(const QString& appComponentName);
 	void initLocaleAndTranslation();
 	void initUi();
 	void initCryptoCore();
@@ -242,12 +222,15 @@ Q_SIGNALS:
 	void initialized();
 	void applicationLoaded();
 	void exited();
-
 };
 
 #define V_FUNC_INFO VeyonCore::shortenFuncinfo(Q_FUNC_INFO).constData()
 
-#define vDebug() if( VeyonCore::isDebugging()==false ); else qDebug() << V_FUNC_INFO
+#define vDebug() \
+	if (VeyonCore::isDebugging() == false) \
+		; \
+	else \
+		qDebug() << V_FUNC_INFO
 #define vInfo() qInfo() << V_FUNC_INFO
 #define vWarning() qWarning() << V_FUNC_INFO
 #define vCritical() qCritical() << V_FUNC_INFO

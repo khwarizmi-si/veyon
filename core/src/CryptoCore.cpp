@@ -1,28 +1,7 @@
-/*
- * CryptoCore.cpp - core functions for crypto features
- *
- * Copyright (c) 2017-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
-#include <openssl/bn.h>
+#include <QRandomGenerator>
 
 #include "CryptoCore.h"
 
@@ -34,13 +13,13 @@ CryptoCore::CryptoCore() :
 
 	vDebug() << "CryptoCore instance created - features supported by QCA" << qcaVersionStr() << features;
 
-	if( features.contains( QStringLiteral( "rsa" ) ) == false )
+	if (features.contains(QStringLiteral("rsa")) == false)
 	{
-		qFatal( "CryptoCore: RSA not supported! Please install a QCA plugin which provides RSA support "
-				"(e.g. packages such as libqca-qt5-2-plugins or qca-qt5-ossl)." );
+		qFatal("CryptoCore: RSA not supported! Please install a QCA plugin which provides RSA support "
+			   "(e.g. packages such as libqca-qt5-2-plugins or qca-qt5-ossl).");
 	}
 
-	m_defaultPrivateKey = PrivateKey::fromPEMFile( QStringLiteral(":/core/default-pkey.pem") );
+	m_defaultPrivateKey = PrivateKey::fromPEMFile(QStringLiteral(":/core/default-pkey.pem"));
 }
 
 
@@ -54,39 +33,30 @@ CryptoCore::~CryptoCore()
 
 QByteArray CryptoCore::generateChallenge()
 {
-	const auto challengeBigNum = BN_new();
+	static_assert(ChallengeSize % sizeof(quint32) == 0);
 
-	if( challengeBigNum == nullptr )
-	{
-		vCritical() << "BN_new() failed";
-		return QByteArray();
-	}
+	using ChallengeWords = std::array<quint32, ChallengeSize / sizeof(quint32)>;
 
-	// generate a random challenge
-	BN_rand( challengeBigNum, ChallengeSize * 8, 0, 0 );
-	QByteArray chall( BN_num_bytes( challengeBigNum ), 0 );
-	BN_bn2bin( challengeBigNum, reinterpret_cast<unsigned char *>( chall.data() ) );
-	BN_free( challengeBigNum );
+	ChallengeWords challenge{};
+	QRandomGenerator::system()->fillRange(challenge.data(), challenge.size());
 
-	return chall;
+	return QByteArray(reinterpret_cast<const char*>(challenge.data()), ChallengeSize);
 }
 
 
 
-QString CryptoCore::encryptPassword( const PlaintextPassword& password ) const
+QString CryptoCore::encryptPassword(const PlaintextPassword& password) const
 {
-	return QString::fromLatin1( m_defaultPrivateKey.toPublicKey().
-								encrypt( password, DefaultEncryptionAlgorithm ).toByteArray().toHex() );
+	return QString::fromLatin1(m_defaultPrivateKey.toPublicKey().encrypt(password, DefaultEncryptionAlgorithm).toByteArray().toHex());
 }
 
 
 
-CryptoCore::PlaintextPassword CryptoCore::decryptPassword( const QString& encryptedPassword ) const
+CryptoCore::PlaintextPassword CryptoCore::decryptPassword(const QString& encryptedPassword) const
 {
 	PlaintextPassword decryptedPassword;
 
-	if( PrivateKey( m_defaultPrivateKey ).decrypt( QByteArray::fromHex( encryptedPassword.toUtf8() ),
-												   &decryptedPassword, DefaultEncryptionAlgorithm ) )
+	if (PrivateKey(m_defaultPrivateKey).decrypt(QByteArray::fromHex(encryptedPassword.toUtf8()), &decryptedPassword, DefaultEncryptionAlgorithm))
 	{
 		return decryptedPassword;
 	}

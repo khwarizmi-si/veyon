@@ -1,29 +1,12 @@
-/*
- * FeatureMessage.cpp - implementation of a message encapsulation class for features
- *
- * Copyright (c) 2017-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include <QJsonArray>
+#include <QJsonDocument>
 
 #include "FeatureManager.h"
 #include "FeatureMessage.h"
+#include "PluginManager.h"
 #include "VariantArrayMessage.h"
 
 
@@ -33,9 +16,9 @@ bool FeatureMessage::sendPlain(QIODevice* ioDevice) const
 	{
 		VariantArrayMessage message(ioDevice);
 
-		message.write( m_featureUid );
+		message.write(m_featureUid);
 		message.write(CommandType(m_command));
-		message.write( m_arguments );
+		message.write(m_arguments);
 
 		return message.send();
 	}
@@ -64,25 +47,25 @@ bool FeatureMessage::sendAsRfbMessage(QIODevice* ioDevice) const
 
 
 
-bool FeatureMessage::isReadyForReceive( QIODevice* ioDevice )
+bool FeatureMessage::isReadyForReceive(QIODevice* ioDevice)
 {
 	return ioDevice != nullptr &&
-			VariantArrayMessage( ioDevice ).isReadyForReceive();
+		VariantArrayMessage(ioDevice).isReadyForReceive();
 }
 
 
 
-bool FeatureMessage::receive( QIODevice* ioDevice )
+bool FeatureMessage::receive(QIODevice* ioDevice)
 {
-	if( ioDevice != nullptr )
+	if (ioDevice != nullptr)
 	{
-		VariantArrayMessage message( ioDevice );
+		VariantArrayMessage message(ioDevice);
 
-		if( message.receive() )
+		if (message.receive())
 		{
-			m_featureUid = message.read().toUuid(); // Flawfinder: ignore
+			m_featureUid = message.read().toUuid();					  // Flawfinder: ignore
 			m_command = Command(message.read().value<CommandType>()); // Flawfinder: ignore
-			m_arguments = message.read().toMap(); // Flawfinder: ignore
+			m_arguments = message.read().toMap();					  // Flawfinder: ignore
 			return true;
 		}
 
@@ -98,11 +81,99 @@ bool FeatureMessage::receive( QIODevice* ioDevice )
 
 
 
+// compact JSON of a one-element array without the brackets: strings quoted, containers expanded
+static QString jsonValue(const QVariant& value)
+{
+	const auto json = QJsonDocument(QJsonArray{QJsonValue::fromVariant(value)}).toJson(QJsonDocument::Compact);
+	return QString::fromUtf8(json.mid(1, json.size() - 2));
+}
+
+
+
+// keys can come from a peer, so they are escaped like values (no line breaks or control characters
+// in the log) but without the quotes, and long keys are truncated
+static QString escapedKey(const QString& key)
+{
+	static constexpr auto MaximumKeyLength = 64;
+
+	const auto quoted = jsonValue(key.left(MaximumKeyLength));
+	auto escaped = quoted.mid(1, quoted.size() - 2);
+	if (key.size() > MaximumKeyLength)
+	{
+		escaped += QStringLiteral("...");
+	}
+	return escaped;
+}
+
+
+
+// formats arguments for log output as "{key=value, ...}" with "<redacted>" instead of the value of
+// every key in sensitiveKeys (compared case-insensitively); local variant of Logger::redacted() of 4.12
+static QString redacted(const QVariantMap& arguments, const QStringList& sensitiveKeys)
+{
+	QStringList entries;
+	entries.reserve(arguments.size());
+
+	for (auto it = arguments.constBegin(), end = arguments.constEnd(); it != end; ++it)
+	{
+		if (sensitiveKeys.contains(it.key(), Qt::CaseInsensitive))
+		{
+			entries.append(escapedKey(it.key()) + QStringLiteral("=<redacted>"));
+		}
+		else
+		{
+			entries.append(escapedKey(it.key()) + QLatin1Char('=') + jsonValue(it.value()));
+		}
+	}
+
+	return QLatin1Char('{') + entries.join(QStringLiteral(", ")) + QLatin1Char('}');
+}
+
+
+
+// keys of the sensitive arguments of a feature, as declared by the feature plugins
+static QStringList sensitiveArguments(Feature::Uid featureUid)
+{
+	QStringList keys;
+
+	for (auto pluginObject : VeyonCore::pluginManager().pluginObjects())
+	{
+		const auto featureProviderInterface = qobject_cast<FeatureProviderInterface*>(pluginObject);
+		if (featureProviderInterface)
+		{
+			keys += featureProviderInterface->sensitiveArguments(featureUid);
+		}
+	}
+
+	return keys;
+}
+
+
+
+// arguments of a feature message for log output: values of sensitive arguments and all values of
+// features unknown here (e.g. from a newer peer) are redacted
+static QString redactedArguments(const FeatureMessage& message)
+{
+	const auto& arguments = message.arguments();
+
+	if (VeyonCore::featureManager().feature(message.featureUid()).isValid() == false)
+	{
+		return redacted(arguments, arguments.keys());
+	}
+
+	return redacted(arguments, sensitiveArguments(message.featureUid()));
+}
+
+
+
 QDebug operator<<(QDebug stream, const FeatureMessage& message)
 {
+	// never print the values of sensitive arguments
 	stream << QStringLiteral("FeatureMessage(%1,%2,%3)")
 				  .arg(VeyonCore::featureManager().feature(message.featureUid()).name())
 				  .arg(FeatureMessage::CommandType(message.command()))
-				  .arg(VeyonCore::stringify(message.arguments())).toUtf8().constData();
+				  .arg(redactedArguments(message))
+				  .toUtf8()
+				  .constData();
 	return stream;
 }

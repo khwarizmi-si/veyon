@@ -1,6 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
-<TS version="2.1" language="it">
+<?xml version="1.0" ?><!DOCTYPE TS><TS version="2.1" language="it">
 <context>
     <name>AboutDialog</name>
     <message>
@@ -1727,6 +1725,10 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>Impossibile inviare il messaggio di controllo della funzionalità all&apos;host %1</translation>
     </message>
     <message>
+        <source>Failed to control feature on host %1</source>
+        <translation>Impossibile controllare la funzionalità sull&apos;host %1</translation>
+    </message>
+    <message>
         <source>Feature-related CLI operations</source>
         <translation>Operazioni CLI relative alle funzionalità</translation>
     </message>
@@ -1736,10 +1738,105 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     </message>
 </context>
 <context>
+    <name>FileCollectController</name>
+    <message>
+        <source>The collection was cancelled.</source>
+        <translation>La raccolta è stata annullata.</translation>
+    </message>
+    <message>
+        <source>The file transfer was interrupted.</source>
+        <translation>Il trasferimento del file è stato interrotto.</translation>
+    </message>
+    <message>
+        <source>The announced file size is invalid.</source>
+        <translation>La dimensione del file annunciata non è valida.</translation>
+    </message>
+    <message>
+        <source>The file name is not supported on this computer.</source>
+        <translation>Il nome del file non è supportato su questo computer.</translation>
+    </message>
+    <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation>Il percorso di output contiene una cartella nascosta.</translation>
+    </message>
+    <message>
+        <source>The output directory could not be created.</source>
+        <translation>Impossibile creare la directory di output.</translation>
+    </message>
+    <message>
+        <source>The output path is outside of the collection directory.</source>
+        <translation>Il percorso di output si trova al di fuori della directory di raccolta.</translation>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
+        <translation>Il file di output esiste già.</translation>
+    </message>
+    <message>
+        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
+        <translation>Impossibile aprire il file di output in scrittura. Potrebbe essere un collegamento o appartenere a un altro utente.</translation>
+    </message>
+    <message>
+        <source>The file is larger than announced.</source>
+        <translation>Il file è più grande di quanto annunciato.</translation>
+    </message>
+    <message>
+        <source>The output file could not be written.</source>
+        <translation>Impossibile scrivere il file di output.</translation>
+    </message>
+    <message>
+        <source>The file was skipped on the computer because it is still open in an application.</source>
+        <translation>Il file è stato saltato sul computer perché è ancora aperto in un&apos;applicazione.</translation>
+    </message>
+    <message>
+        <source>The file transfer was not started.</source>
+        <translation>Il trasferimento del file non è stato avviato.</translation>
+    </message>
+</context>
+<context>
     <name>FileCollectDialog</name>
     <message>
         <source>File transfer</source>
         <translation>Trasferimento di file</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Impostazioni</translation>
+    </message>
+    <message>
+        <source>Subfolder handling</source>
+        <translation>Gestione delle sottocartelle</translation>
+    </message>
+    <message>
+        <source>*.* or *.docx;*.pdf (leave empty for all files)</source>
+        <translation>*.* o *.docx;*.pdf (lasciare vuoto per tutti i file)</translation>
+    </message>
+    <message>
+        <source>File pattern</source>
+        <translation>Modello di file</translation>
+    </message>
+    <message>
+        <source>Local destination directory</source>
+        <translation>Directory di destinazione locale</translation>
+    </message>
+    <message>
+        <source>Relative (Documents/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
+        <translation>Percorso relativo (Documents/) o assoluto (/tmp/ o C:\TMP) oppure vuoto per usare la directory configurata</translation>
+    </message>
+    <message>
+        <source>Source directory on remote computers</source>
+        <translation>Directory sorgente sui computer remoti</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Predefinito</translation>
+    </message>
+    <message>
+        <source>Files in source directory only</source>
+        <translation>“Solo i file nella directory sorgente</translation>
+    </message>
+    <message>
+        <source>Files in source directory and subdirectories</source>
+        <translation>“File nella directory sorgente e nelle sottodirectory</translation>
     </message>
     <message>
         <source>Collected files</source>
@@ -1750,12 +1847,16 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>Progresso complessivo</translation>
     </message>
     <message>
-        <source>Output directory</source>
-        <translation>Directory di output</translation>
-    </message>
-    <message>
         <source>Start</source>
         <translation>Inizio</translation>
+    </message>
+    <message>
+        <source>Select destination directory</source>
+        <translation>Indica la cartela di destinazione</translation>
+    </message>
+    <message>
+        <source>Open output directory</source>
+        <translation>Apri la directory di output</translation>
     </message>
     <message>
         <source>Enter collection name</source>
@@ -1773,6 +1874,18 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
         <translation>La directory di output &quot;%1&quot; non esiste e non è stato possibile crearla. Verificare la configurazione e i permessi dei file per la directory di destinazione configurata.</translation>
     </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
+        <translation>&lt;b&gt;Attenzione:&lt;/b&gt; La raccolta è stata annullata. I file non raccolti sono contrassegnati nell&apos;elenco qui sopra.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;Attenzione:&lt;/b&gt; Impossibile raccogliere 1 file. È contrassegnato nell&apos;elenco qui sopra, il motivo è indicato nel tooltip.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
+        <translation>&lt;b&gt;Attenzione:&lt;/b&gt; Impossibile raccogliere %1 file. Sono contrassegnati nell&apos;elenco qui sopra, il motivo è indicato nel tooltip.</translation>
+    </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
@@ -1788,6 +1901,18 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <source>Number of files</source>
         <translation>Numero di file</translation>
     </message>
+    <message>
+        <source>1 file could not be collected.</source>
+        <translation>Impossibile raccogliere 1 file.</translation>
+    </message>
+    <message>
+        <source>%1 files could not be collected.</source>
+        <translation>Impossibile raccogliere %1 file.</translation>
+    </message>
+    <message>
+        <source>%1 (%2 not collected)</source>
+        <translation>%1 (%2 non raccolti)</translation>
+    </message>
 </context>
 <context>
     <name>FileTransferConfigurationPage</name>
@@ -1798,6 +1923,10 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     <message>
         <source>Settings for distributing files</source>
         <translation>Impostazioni per la distribuzione del file</translation>
+    </message>
+    <message>
+        <source>Allow master to choose the destination directory</source>
+        <translation>Consenti a Veyon Master di scegliere la directory di destinazione</translation>
     </message>
     <message>
         <source>Settings for collecting files</source>
@@ -1927,8 +2056,8 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
 <context>
     <name>FileTransferController</name>
     <message>
-        <source>Could not open file %1 for reading! Please check your permissions!</source>
-        <translation>Impossibile aprire il file %1 per la lettura! Per favore controlla le tue autorizzazioni!</translation>
+        <source>Could not open file %1 for reading. Please check your permissions. The file will be skipped, remaining files will still be transferred.</source>
+        <translation>Impossibile aprire il file %1 in lettura. Verificare i permessi. Il file verrà saltato, mentre i restanti file verranno comunque trasferiti.</translation>
     </message>
 </context>
 <context>
@@ -1940,6 +2069,14 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     <message>
         <source>Options</source>
         <translation>Opzioni</translation>
+    </message>
+    <message>
+        <source>Destination directory on remote computers:</source>
+        <translation>Directory di destinazione sui computer remoti:</translation>
+    </message>
+    <message>
+        <source>Relative (Desktop/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
+        <translation>Relativo (Desktop/) o assoluto (/tmp/ o C:\TMP) o vuoto per la directory configurata</translation>
     </message>
     <message>
         <source>Overwrite existing files</source>
@@ -1964,6 +2101,10 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     <message>
         <source>Start</source>
         <translation>Inizio</translation>
+    </message>
+    <message>
+        <source>File transfer error</source>
+        <translation>Errore nel trasferimento del file</translation>
     </message>
 </context>
 <context>
@@ -2011,6 +2152,18 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     <message>
         <source>Are you sure you want to skip transferring the file %1?</source>
         <translation>Vuoi davvero saltare il trasferimento del file %1?</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory is invalid.</source>
+        <translation>Impossibile ricevere il file perché la directory di destinazione non è valida.</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory could not be created.</source>
+        <translation>Impossibile ricevere il file perché non è stato possibile creare la directory di destinazione.</translation>
+    </message>
+    <message>
+        <source>Could not receive the file because its name is invalid.</source>
+        <translation>Impossibile ricevere il file perché il nome non è valido.</translation>
     </message>
     <message>
         <source>Could not receive file %1 as it already exists.</source>
@@ -2376,8 +2529,8 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>Attributi degli oggetti</translation>
     </message>
     <message>
-        <source>e.g. name or description</source>
-        <translation>es. nome o descrizione</translation>
+        <source>e.g. name, ou or description</source>
+        <translation>es. nome, ou o descrizione</translation>
     </message>
     <message>
         <source>Hostnames stored as fully qualified domain names (FQDN, e.g. myhost.example.org)</source>
@@ -2488,6 +2641,10 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>Opzioni di query</translation>
     </message>
     <message>
+        <source>Query user groups from user attribute</source>
+        <translation>Interroga i gruppi di utenti in base all&apos;attributo utente</translation>
+    </message>
+    <message>
         <source>Query nested user groups (supported by AD only)</source>
         <translation>Interroga gruppi di utenti annidati (supportato solo da AD)</translation>
     </message>
@@ -2528,8 +2685,28 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>Test integrazione</translation>
     </message>
     <message>
+        <source>User groups</source>
+        <translation>Gruppi utenti</translation>
+    </message>
+    <message>
+        <source>List all user groups</source>
+        <translation>Elenca tutti i gruppi di utenti</translation>
+    </message>
+    <message>
         <source>List all groups of a user</source>
         <translation>Visualizza i gruppi a cui appartiene un User</translation>
+    </message>
+    <message>
+        <source>Locations</source>
+        <translation>Posizioni</translation>
+    </message>
+    <message>
+        <source>List all computers at a specific location</source>
+        <translation>Elenca tutti i computer in una posizione specifica</translation>
+    </message>
+    <message>
+        <source>Computers</source>
+        <translation>Computer</translation>
     </message>
     <message>
         <source>List all groups of a computer</source>
@@ -2538,10 +2715,6 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
     <message>
         <source>Get computer object by IP address</source>
         <translation>Identifica il computer mediante indirizzo IP</translation>
-    </message>
-    <message>
-        <source>List all entries of a location</source>
-        <translation>Elenca tutte le voci di una posizione</translation>
     </message>
     <message>
         <source>List all locations</source>
@@ -3062,8 +3235,8 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>Salva impostazioni su file</translation>
     </message>
     <message>
-        <source>Ctrl+S</source>
-        <translation>Ctrl+S</translation>
+        <source>Ctrl+Shift+S</source>
+        <translation>Ctrl+Shift+S</translation>
     </message>
     <message>
         <source>L&amp;oad settings from file</source>
@@ -3142,12 +3315,32 @@ Assicurati che i nomi delle chiavi che appartengono l&apos;una all&apos;altra si
         <translation>Veyon Configurator %1</translation>
     </message>
     <message>
+        <source>Apply configuration (%1)</source>
+        <translation>Applica configurazione (%1)</translation>
+    </message>
+    <message>
         <source>Load settings from file</source>
         <translation>Carica impostazioni da file</translation>
     </message>
     <message>
         <source>JSON files (*.json)</source>
         <translation>File JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>Could not open the file %1 for reading: %2</source>
+        <translation>Impossibile aprire il file %1 in lettura: %2</translation>
+    </message>
+    <message>
+        <source>The file %1 does not contain valid settings.</source>
+        <translation>Il file %1 non contiene impostazioni valide.</translation>
+    </message>
+    <message>
+        <source>Could not open the file %1 for writing: %2</source>
+        <translation>Impossibile aprire il file %1 in scrittura: %2</translation>
+    </message>
+    <message>
+        <source>Could not write the settings to the file %1.</source>
+        <translation>Impossibile scrivere le impostazioni nel file %1.</translation>
     </message>
     <message>
         <source>Do you really want to reset the local configuration and revert all settings to their defaults?</source>
@@ -3237,10 +3430,6 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
         <translation>Catture dello schermo</translation>
     </message>
     <message>
-        <source>User interface</source>
-        <translation>Interfaccia Utente</translation>
-    </message>
-    <message>
         <source>Text color</source>
         <translation>Colore del testo</translation>
     </message>
@@ -3253,20 +3442,12 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
         <translation>Colore di sfondo</translation>
     </message>
     <message>
-        <source>Thumbnail spacing</source>
-        <translation>Spaziatura delle miniature</translation>
-    </message>
-    <message>
         <source> px</source>
         <translation> px</translation>
     </message>
     <message>
         <source>Auto</source>
         <translation>Automatico</translation>
-    </message>
-    <message>
-        <source>Computer thumbnail caption</source>
-        <translation>Miniatura anteprima computer</translation>
     </message>
     <message>
         <source>Computer and user name</source>
@@ -3289,16 +3470,8 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
         <translation>Nome dell&apos;utente e del computer</translation>
     </message>
     <message>
-        <source>Thumbnail update interval</source>
-        <translation>Intervallo di aggiornamento delle miniature</translation>
-    </message>
-    <message>
         <source>Sort order</source>
         <translation>Ordinamento</translation>
-    </message>
-    <message>
-        <source>Thumbnail aspect ratio</source>
-        <translation>Proporzioni delle miniature</translation>
     </message>
     <message>
         <source>Highest</source>
@@ -3319,14 +3492,6 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     <message>
         <source>Lowest</source>
         <translation>Minima</translation>
-    </message>
-    <message>
-        <source>Image quality in monitoring mode</source>
-        <translation>Qualità dell&apos;immagine in modalità di monitoraggio</translation>
-    </message>
-    <message>
-        <source>Remote access image quality</source>
-        <translation>Qualità dell&apos;immagine per l&apos;accesso remoto</translation>
     </message>
     <message>
         <source>Identify users in guest sessions</source>
@@ -3350,7 +3515,7 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     </message>
     <message>
         <source>Guest user identity extension</source>
-        <translation type="unfinished"></translation>
+        <translation>Estensione identità utente ospite</translation>
     </message>
     <message>
         <source>None</source>
@@ -3358,11 +3523,11 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     </message>
     <message>
         <source>Prefix</source>
-        <translation type="unfinished"></translation>
+        <translation>Prefisso</translation>
     </message>
     <message>
         <source>Suffix</source>
-        <translation type="unfinished"></translation>
+        <translation>Suffisso</translation>
     </message>
     <message>
         <source>Behaviour</source>
@@ -3465,6 +3630,62 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
         <translation>Modelli di configurazione</translation>
     </message>
     <message>
+        <source>Monitoring view</source>
+        <translation>Vista di monitoraggio</translation>
+    </message>
+    <message>
+        <source>Visibility mode</source>
+        <translation>Modalità di visibilità</translation>
+    </message>
+    <message>
+        <source>Aspect ratio</source>
+        <translation>Proporzioni</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normale</translation>
+    </message>
+    <message>
+        <source>Blurred</source>
+        <translation>Sfocato</translation>
+    </message>
+    <message>
+        <source>Hidden</source>
+        <translation>Nascosto</translation>
+    </message>
+    <message>
+        <source>Grid spacing</source>
+        <translation>Spaziatura della griglia</translation>
+    </message>
+    <message>
+        <source>Image quality</source>
+        <translation>Qualità dell&apos;immagine</translation>
+    </message>
+    <message>
+        <source>Display label</source>
+        <translation>Etichetta di visualizzazione</translation>
+    </message>
+    <message>
+        <source>Refresh rate</source>
+        <translation>Frequenza di aggiornamento</translation>
+    </message>
+    <message>
+        <source>Grid sizing mode</source>
+        <translation>Modalità di dimensionamento della griglia</translation>
+    </message>
+    <message>
+        <source>Full-length labels (scales down all thumbnails)</source>
+        <translation>Etichette a lunghezza intera (ridimensiona tutte le miniature)</translation>
+    </message>
+    <message>
+        <source>Maximized thumbnails (truncated labels)</source>
+        <translation>Miniature ingrandite (etichette troncate)</translation>
+    </message>
+    <message>
+        <source>Remote access</source>
+        <translation>Accesso remoto</translation>
+    </message>
+    <message>
         <source>Advanced</source>
         <translation>Avanzato</translation>
     </message>
@@ -3536,8 +3757,12 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
         <translation>Interroga le proprietà delle schermate disponibili in remoto</translation>
     </message>
     <message>
-        <source>Identify users in guest sessions</source>
-        <translation>Identifica gli utenti nelle sessioni guest</translation>
+        <source>Identify users</source>
+        <translation>Identifica utenti</translation>
+    </message>
+    <message>
+        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
+        <translation>Fare clic su questo pulsante per chiedere agli utenti nelle sessioni guest dei computer selezionati di inserire nuovamente il proprio nome.</translation>
     </message>
     <message>
         <source>Identification request</source>
@@ -3615,6 +3840,28 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     <message>
         <source>Logon failed with given username and password. Please try again!</source>
         <translation>Logon fallito con le credenziali fornite. Riprova!</translation>
+    </message>
+</context>
+<context>
+    <name>PipeWireVncConfigurationWidget</name>
+    <message>
+        <source>PipeWire VNC server configuration</source>
+        <translation>Configurazione del server VNC PipeWire</translation>
+    </message>
+    <message>
+        <source>Remember the screen sharing approval across restarts</source>
+        <translation>Ricorda l&apos;approvazione della condivisione dello schermo tra i riavvii</translation>
+    </message>
+    <message>
+        <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
+        <translation>Il token di approvazione viene memorizzato nella cartella di stato dell&apos;utente. Qualsiasi programma eseguito dallo stesso utente può leggere e condividere lo schermo senza chiedere autorizzazione.</translation>
+    </message>
+</context>
+<context>
+    <name>PipeWireVncServer</name>
+    <message>
+        <source>Wayland VNC server (PipeWire/XDG Desktop Portal)</source>
+        <translation>“Wayland VNC server (PipeWire/XDG Desktop Portal)</translation>
     </message>
 </context>
 <context>
@@ -3705,10 +3952,6 @@ Tieni premuto per caricare la disposizione da un file o salvare la disposizione 
     <message>
         <source>This command broadcasts a Wake-on-LAN (WOL) packet to the network in order to power on the computer with the given MAC address.</source>
         <translation>Questo comando trasmette un pacchetto Wake-on-LAN (WOL) alla rete per accendere il computer con l&apos;indirizzo MAC specificato.</translation>
-    </message>
-    <message>
-        <source>Please specify the command to display help for!</source>
-        <translation>Si prega di specificare il comando per visualizzare la guida per!</translation>
     </message>
     <message>
         <source>Confirm reboot</source>
@@ -4065,6 +4308,14 @@ Si prega di salvare il lavoro e chiudere tutti i programmi.</translation>
         <translation>Mostra notifica sulla connessione remota</translation>
     </message>
     <message>
+        <source>Maximum simultaneous server connections</source>
+        <translation>Numero massimo di connessioni simultanee al server</translation>
+    </message>
+    <message>
+        <source>Limits simultaneous remote connections to protect the server against resource exhaustion.</source>
+        <translation>Limita il numero di connessioni remote simultanee per proteggere il server dall&apos;esaurimento delle risorse.</translation>
+    </message>
+    <message>
         <source>Hide tray icon</source>
         <translation>Nascondi l&apos;icona tray</translation>
     </message>
@@ -4100,6 +4351,14 @@ Si prega di salvare il lavoro e chiudere tutti i programmi.</translation>
         <source>Enabling this option will make the service launch a server process for every interactive session on a computer.
 Typically this is required to support terminal servers.</source>
         <translation>Abilitando questa opzione, il servizio avvierà un processo server per ogni sessione interattiva su un computer. In genere ciò è necessario per supportare i server terminal.</translation>
+    </message>
+    <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
+        <translation>Inserisci il percorso completo di un valore del Registro di sistema da leggere nel contesto dell&apos;utente della sessione.
+
+Esempio: HKEY_CURRENT_USER\Software\Example\ValueName</translation>
     </message>
     <message>
         <source>Active session mode (single server instance for active local or remote session)</source>
@@ -4188,14 +4447,6 @@ Typically this is required to support terminal servers.</source>
     <message>
         <source>Value of a registry key</source>
         <translation>Valore di una chiave di registro</translation>
-    </message>
-    <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
-        <translation>Facoltativamente, inserisci un&apos;espressione regolare con un&apos;acquisizione per estrarre una parte del nome del computer e utilizzarla come nome visualizzato per il computer.
-
-Esempio: [^-]*-(PC[0-9]*)</translation>
     </message>
     <message>
         <source>Enable if a single Veyon Server instance should be launched for the currently active session, no matter if local or remote.</source>
@@ -4423,6 +4674,22 @@ Esempio: [^-]*-(PC[0-9]*)</translation>
         <source>Use the field below to type your message which will be sent to all selected users.</source>
         <translation>Utilizza il campo qui sotto per scrivere il messaggio che vuoi inviare agli utenti selezionati.</translation>
     </message>
+    <message>
+        <source>Title:</source>
+        <translation>Titolo:</translation>
+    </message>
+    <message>
+        <source>Optional custom title for the message window</source>
+        <translation>Titolo personalizzato facoltativo per la finestra del messaggio</translation>
+    </message>
+    <message>
+        <source>Message from teacher</source>
+        <translation>Messaggio dall&apos;insegnante</translation>
+    </message>
+    <message>
+        <source>Message from %1</source>
+        <translation>Messaggio da %1</translation>
+    </message>
 </context>
 <context>
     <name>TextMessageFeaturePlugin</name>
@@ -4539,10 +4806,6 @@ Esempio: [^-]*-(PC[0-9]*)</translation>
         <translation>[FALLITO]</translation>
     </message>
     <message>
-        <source>Invalid command!</source>
-        <translation>Comando non valido!</translation>
-    </message>
-    <message>
         <source>Invalid arguments given</source>
         <translation>Argomenti dati non validi</translation>
     </message>
@@ -4551,16 +4814,24 @@ Esempio: [^-]*-(PC[0-9]*)</translation>
         <translation>Non sono stati dati abbastanza argomenti - usa &quot;%1 help&quot; per maggiori informazioni</translation>
     </message>
     <message>
+        <source>No command given</source>
+        <translation>Nessun comando specificato</translation>
+    </message>
+    <message>
+        <source>Invalid command given</source>
+        <translation>Comando non valido</translation>
+    </message>
+    <message>
         <source>Plugin not licensed</source>
         <translation>Plugin non concesso in licenza</translation>
     </message>
     <message>
-        <source>Unknown result!</source>
-        <translation>Risultato sconosciuto!</translation>
-    </message>
-    <message>
         <source>Available commands:</source>
         <translation>Comandi disponibili:</translation>
+    </message>
+    <message>
+        <source>Unknown command result</source>
+        <translation>Risultato del comando sconosciuto</translation>
     </message>
     <message>
         <source>Available modules:</source>
@@ -4691,8 +4962,16 @@ Esempio: [^-]*-(PC[0-9]*)</translation>
 <context>
     <name>WebApiPlugin</name>
     <message>
+        <source>Show help about command</source>
+        <translation>Mostra aiuto per i comandi</translation>
+    </message>
+    <message>
         <source>Run WebAPI server</source>
         <translation>Esegui il server API Web</translation>
+    </message>
+    <message>
+        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
+        <translation>Esegue il server API Web in primo piano con le impostazioni configurate fino al termine del programma.</translation>
     </message>
     <message>
         <source>Failed to start WebAPI server at port %1</source>

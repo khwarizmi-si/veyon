@@ -1723,6 +1723,10 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Failed to control feature on host %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Feature-related CLI operations</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1732,9 +1736,104 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
 </context>
 <context>
+    <name>FileCollectController</name>
+    <message>
+        <source>The collection was cancelled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file transfer was interrupted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The announced file size is invalid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file name is not supported on this computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The output path contains a hidden directory.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The output directory could not be created.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The output path is outside of the collection directory.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The output file already exists.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The output file could not be opened for writing. It may be a link or belong to another user.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file is larger than announced.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The output file could not be written.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file was skipped on the computer because it is still open in an application.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file transfer was not started.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>FileCollectDialog</name>
     <message>
         <source>File transfer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Subfolder handling</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>*.* or *.docx;*.pdf (leave empty for all files)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File pattern</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Local destination directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Relative (Documents/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Source directory on remote computers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Files in source directory only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Files in source directory and subdirectories</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1746,11 +1845,15 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Output directory</source>
+        <source>Start</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Start</source>
+        <source>Select destination directory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open output directory</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1769,6 +1872,18 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>The output directory &quot;%1&quot; does not exist and could not be created. Please check the configuration and the file permissions for the configured destination directory.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; The collection was cancelled. Files that were not collected are marked in the list above.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; 1 file could not be collected. It is marked in the list above, the reason is shown as tooltip.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Warning:&lt;/b&gt; %1 files could not be collected. They are marked in the list above, the reason is shown as tooltip.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>FileCollectTreeModel</name>
@@ -1784,6 +1899,18 @@ Make sure that the names of the keys belonging to each other are identical on al
         <source>Number of files</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>1 file could not be collected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 files could not be collected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (%2 not collected)</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>FileTransferConfigurationPage</name>
@@ -1793,6 +1920,10 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Settings for distributing files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allow master to choose the destination directory</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1923,7 +2054,7 @@ Make sure that the names of the keys belonging to each other are identical on al
 <context>
     <name>FileTransferController</name>
     <message>
-        <source>Could not open file %1 for reading! Please check your permissions!</source>
+        <source>Could not open file %1 for reading. Please check your permissions. The file will be skipped, remaining files will still be transferred.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1935,6 +2066,14 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Destination directory on remote computers:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Relative (Desktop/) or absolute (/tmp/ or C:\TMP) or empty for configured directory</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1959,6 +2098,10 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File transfer error</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2006,6 +2149,18 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Are you sure you want to skip transferring the file %1?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory is invalid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not receive the file because the destination directory could not be created.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not receive the file because its name is invalid.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2372,7 +2527,7 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>e.g. name or description</source>
+        <source>e.g. name, ou or description</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2484,6 +2639,10 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Query user groups from user attribute</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Query nested user groups (supported by AD only)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2524,7 +2683,27 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>User groups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>List all user groups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>List all groups of a user</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Locations</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>List all computers at a specific location</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Computers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2533,10 +2712,6 @@ Make sure that the names of the keys belonging to each other are identical on al
     </message>
     <message>
         <source>Get computer object by IP address</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>List all entries of a location</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3049,7 +3224,7 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Ctrl+S</source>
+        <source>Ctrl+Shift+S</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3129,11 +3304,31 @@ Make sure that the names of the keys belonging to each other are identical on al
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Apply configuration (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Load settings from file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>JSON files (*.json)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not open the file %1 for reading: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file %1 does not contain valid settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not open the file %1 for writing: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not write the settings to the file %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3222,10 +3417,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>User interface</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Text color</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3238,19 +3429,11 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Thumbnail spacing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source> px</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Auto</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Computer thumbnail caption</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3274,15 +3457,7 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Thumbnail update interval</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Sort order</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Thumbnail aspect ratio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3303,14 +3478,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Lowest</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Image quality in monitoring mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Remote access image quality</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3450,6 +3617,62 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Monitoring view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Visibility mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aspect ratio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blurred</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hidden</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grid spacing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Image quality</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Display label</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Refresh rate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grid sizing mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Full-length labels (scales down all thumbnails)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Maximized thumbnails (truncated labels)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remote access</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Advanced</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3521,7 +3744,11 @@ Press and hold to load arrangement from a file or save current arrangement to a 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Identify users in guest sessions</source>
+        <source>Identify users</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click this button to ask the users in guest sessions on the selected computers to enter their names again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3599,6 +3826,28 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>Logon failed with given username and password. Please try again!</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PipeWireVncConfigurationWidget</name>
+    <message>
+        <source>PipeWire VNC server configuration</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remember the screen sharing approval across restarts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The approval token is stored in the user&apos;s state directory. Any program running as the same user can read it and share the screen without asking.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PipeWireVncServer</name>
+    <message>
+        <source>Wayland VNC server (PipeWire/XDG Desktop Portal)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3689,10 +3938,6 @@ Press and hold to load arrangement from a file or save current arrangement to a 
     </message>
     <message>
         <source>This command broadcasts a Wake-on-LAN (WOL) packet to the network in order to power on the computer with the given MAC address.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Please specify the command to display help for!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4048,6 +4293,14 @@ Please save your work and close all programs.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Maximum simultaneous server connections</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Limits simultaneous remote connections to protect the server against resource exhaustion.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Hide tray icon</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4082,6 +4335,12 @@ Please save your work and close all programs.</source>
     <message>
         <source>Enabling this option will make the service launch a server process for every interactive session on a computer.
 Typically this is required to support terminal servers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter the full path of a registry value to read in the context of the session user.
+
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4170,12 +4429,6 @@ Typically this is required to support terminal servers.</source>
     </message>
     <message>
         <source>Value of a registry key</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
-
-Example: [^-]*-(PC[0-9]*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4404,6 +4657,22 @@ Example: [^-]*-(PC[0-9]*)</source>
         <source>Use the field below to type your message which will be sent to all selected users.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Title:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Optional custom title for the message window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Message from teacher</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Message from %1</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>TextMessageFeaturePlugin</name>
@@ -4520,10 +4789,6 @@ Example: [^-]*-(PC[0-9]*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Invalid command!</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Invalid arguments given</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4532,15 +4797,23 @@ Example: [^-]*-(PC[0-9]*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No command given</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invalid command given</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Plugin not licensed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Unknown result!</source>
+        <source>Available commands:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Available commands:</source>
+        <source>Unknown command result</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4672,7 +4945,15 @@ Example: [^-]*-(PC[0-9]*)</source>
 <context>
     <name>WebApiPlugin</name>
     <message>
+        <source>Show help about command</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Run WebAPI server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Runs the WebAPI server in the foreground with the configured settings until the program is terminated.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

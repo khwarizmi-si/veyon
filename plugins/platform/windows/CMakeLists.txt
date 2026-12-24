@@ -29,6 +29,7 @@ build_veyon_plugin(windows-platform
 	${ultravnc_DIR}/winvnc/winvnc/vnckeymap.cpp
 	${ultravnc_DIR}/addon/ms-logon/authSSP/authSSP.cpp
 	${ultravnc_DIR}/addon/ms-logon/authSSP/GenClientServerContext.cpp
+
 	WindowsPlatformConfiguration.h
 	WindowsPlatformPlugin.h
 	WindowsCoreFunctions.h
@@ -42,6 +43,7 @@ build_veyon_plugin(windows-platform
 	WindowsServiceCore.h
 	WindowsServiceFunctions.h
 	WindowsSessionFunctions.h
+	WindowsSmartObjects.h
 	WindowsUserFunctions.h
 	WtsSessionManager.h
 	DesktopInputController.h
@@ -69,5 +71,5 @@ target_include_directories(windows-platform PRIVATE
 target_link_libraries(windows-platform PRIVATE -lws2_32 -lwtsapi32 -lnetapi32 -luserenv -limm32 -lntdll -linterception -liphlpapi -lsetupapi -lsecur32)
 target_link_libraries(windows-platform PRIVATE Qt6::GuiPrivate)
 target_compile_definitions(windows-platform PRIVATE ULTRAVNC_VEYON_SUPPORT)
-target_compile_options(windows-platform PRIVATE "-Wno-unknown-pragmas" "-Wno-unused-but-set-variable")
+target_compile_options(windows-platform PRIVATE "-Wno-unknown-pragmas;-flarge-source-files;-Wno-misleading-indentation;-Wno-unused-but-set-variable")
 set_source_files_properties(WindowsNetworkFunctions.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION TRUE SKIP_PRECOMPILE_HEADERS TRUE)

@@ -1,26 +1,5 @@
-/*
- * PluginManager.h - header for the PluginManager class
- *
- * Copyright (c) 2017-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
@@ -35,7 +14,7 @@ class VEYON_CORE_EXPORT PluginManager : public QObject
 {
 	Q_OBJECT
 public:
-	explicit PluginManager( QObject* parent = nullptr );
+	explicit PluginManager(QObject* parent = nullptr);
 	~PluginManager();
 
 	void loadPlatformPlugins();
@@ -52,22 +31,35 @@ public:
 		return m_pluginObjects;
 	}
 
-	void registerExtraPluginInterface( QObject* pluginObject );
+	void registerExtraPluginInterface(QObject* pluginObject);
 
 	PluginUidList pluginUids() const;
 
-	PluginInterface* pluginInterface( Plugin::Uid pluginUid );
+	PluginInterface* pluginInterface(Plugin::Uid pluginUid);
 
-	QString pluginName( Plugin::Uid pluginUid ) const;
+	QString pluginName(Plugin::Uid pluginUid) const;
+
+	// loads the plugin with all symbols resolved at load time and instantiates it only if it has been
+	// built for exactly this Veyon version (see buildVersion()); logs an error (once per file and
+	// process) if a plugin library cannot be loaded or was built for a different Veyon version
+	static QObject* loadPluginInstance(QPluginLoader& pluginLoader);
+
+	// the Veyon version (major.minor.patch) plugins have to be built for
+	static QString buildVersion();
+
+	// plugin files which failed to load in this process
+	static QStringList incompatiblePluginFiles();
 
 private:
+	static QString pluginBuildVersion(const QString& filePath);
+	static void reportIncompatiblePlugin(const QString& filePath, const QString& reason);
+
 	void initPluginSearchPath();
-	void loadPlugins( const QString& nameFilter );
+	void loadPlugins(const QString& nameFilter);
 
 	QStringList m_pluginSearchPaths;
 	PluginInterfaceList m_pluginInterfaces;
 	QObjectList m_pluginObjects;
-	QList<QPluginLoader *> m_pluginLoaders;
+	QList<QPluginLoader*> m_pluginLoaders;
 	bool m_noDebugMessages;
-
 };

@@ -1,4 +1,5 @@
 add_subdirectory(auth-helper)
+add_subdirectory(input-helper)
 
 include(BuildVeyonPlugin)
 
@@ -21,15 +22,23 @@ build_veyon_plugin(linux-platform
 	LinuxPlatformConfigurationPage.ui
 	LinuxFilesystemFunctions.cpp
 	LinuxInputDeviceFunctions.cpp
+	AuthenticationLimiter.cpp
+	AuthenticationLimiter.h
+	InputBlockHelper.cpp
+	InputBlockHelper.h
 	LinuxNetworkFunctions.cpp
 	LinuxServerProcess.cpp
+	LinuxServiceBusInterface.cpp
 	LinuxServiceCore.cpp
 	LinuxServiceFunctions.cpp
+	LinuxSessionEnvironment.cpp
 	LinuxSessionFunctions.cpp
 	LinuxUserFunctions.cpp
 	LinuxPlatformPlugin.h
 	LinuxPlatformConfiguration.h
+	LinuxSessionEnvironment.h
 	LinuxCoreFunctions.h
+	LinuxDBusInterfaces.h
 	LinuxDesktopIntegration.h
 	LinuxFilesystemFunctions.h
 	LinuxInputDeviceFunctions.h
@@ -38,6 +47,7 @@ build_veyon_plugin(linux-platform
 	LinuxKeyboardShortcutTrapper.h
 	LinuxNetworkFunctions.h
 	LinuxServerProcess.h
+	LinuxServiceBusInterface.h
 	LinuxServiceCore.h
 	LinuxServiceFunctions.h
 	LinuxSessionFunctions.h
@@ -59,6 +69,7 @@ target_include_directories(linux-platform PRIVATE ../common)
 
 target_link_libraries(linux-platform PRIVATE
 	Qt${QT_MAJOR_VERSION}::DBus
+	Qt${QT_MAJOR_VERSION}::Network
 	${X11_LIBRARIES}
 )
 

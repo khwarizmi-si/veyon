@@ -1,26 +1,5 @@
-/*
- * ComputerControlInterface.h - interface class for controlling a computer
- *
- * Copyright (c) 2017-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
@@ -28,8 +7,8 @@
 #include "Feature.h"
 #include "Lockable.h"
 #include "PlatformSessionFunctions.h"
-#include "VeyonCore.h"
 #include "VeyonConnection.h"
+#include "VeyonCore.h"
 
 class VEYON_CORE_EXPORT ComputerControlInterface : public QObject, public Lockable
 {
@@ -47,20 +26,21 @@ public:
 
 	using State = VncConnection::State;
 
-	struct ScreenProperties {
+	struct ScreenProperties
+	{
 		int index;
 		QString name;
 		QRect geometry;
 		bool operator==(const ScreenProperties& other) const
 		{
 			return other.index == index &&
-				   other.name == name &&
-				   other.geometry == geometry;
+				other.name == name &&
+				other.geometry == geometry;
 		}
 	};
 	using ScreenList = QList<ScreenProperties>;
 
-	explicit ComputerControlInterface( const Computer& computer, int port = -1, QObject* parent = nullptr );
+	explicit ComputerControlInterface(const Computer& computer, int port = -1, QObject* parent = nullptr);
 	~ComputerControlInterface() override;
 
 	VeyonConnection* connection() const
@@ -73,7 +53,7 @@ public:
 		return m_connection ? m_connection->vncConnection() : nullptr;
 	}
 
-	void start( QSize scaledFramebufferSize = {}, UpdateMode updateMode = UpdateMode::Monitoring, AuthenticationProxy* authenticationProxy = nullptr );
+	void start(QSize scaledFramebufferSize = {}, UpdateMode updateMode = UpdateMode::Monitoring, AuthenticationProxy* authenticationProxy = nullptr);
 	void stop();
 
 	const Computer& computer() const
@@ -102,7 +82,7 @@ public:
 		return m_scaledFramebufferSize;
 	}
 
-	void setScaledFramebufferSize( QSize size );
+	void setScaledFramebufferSize(QSize size);
 
 	QImage scaledFramebuffer() const;
 
@@ -153,14 +133,14 @@ public:
 		return m_activeFeatures;
 	}
 
-	void setActiveFeatures( const FeatureUidList& activeFeatures );
+	void setActiveFeatures(const FeatureUidList& activeFeatures);
 
 	Feature::Uid designatedModeFeature() const
 	{
 		return m_designatedModeFeature;
 	}
 
-	void setDesignatedModeFeature( Feature::Uid designatedModeFeature )
+	void setDesignatedModeFeature(Feature::Uid designatedModeFeature)
 	{
 		m_designatedModeFeature = designatedModeFeature;
 	}
@@ -168,7 +148,7 @@ public:
 	void sendFeatureMessage(const FeatureMessage& featureMessage);
 	bool isMessageQueueEmpty();
 
-	void setUpdateMode( UpdateMode updateMode );
+	void setUpdateMode(UpdateMode updateMode);
 	UpdateMode updateMode() const
 	{
 		return m_updateMode;
@@ -205,10 +185,10 @@ private:
 	void updateSessionInfo();
 	void updateScreens();
 
-	void handleFeatureMessage( const FeatureMessage& message );
+	void handleFeatureMessage(const FeatureMessage& message);
 
 	static constexpr int ConnectionWatchdogPingDelay = 10000;
-	static constexpr int ConnectionWatchdogTimeout = ConnectionWatchdogPingDelay*2;
+	static constexpr int ConnectionWatchdogTimeout = ConnectionWatchdogPingDelay * 2;
 	static constexpr int ServerVersionQueryTimeout = 5000;
 	static constexpr int UpdateIntervalDisabled = 5000;
 
@@ -251,7 +231,6 @@ Q_SIGNALS:
 	void stateChanged();
 	void activeFeaturesChanged();
 	void propertyChanged(QUuid propertyId);
-
 };
 
 class VEYON_CORE_EXPORT ComputerControlInterfaceList : public QList<ComputerControlInterface::Pointer>

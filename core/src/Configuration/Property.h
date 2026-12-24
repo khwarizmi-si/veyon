@@ -1,40 +1,19 @@
-/*
- * Configuration/Property.h - Configuration::Property class
- *
- * Copyright (c) 2019-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2019-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
 #include <QUuid>
 
-#include "VeyonCore.h"
 #include "Configuration/Password.h"
+#include "VeyonCore.h"
 
-namespace Configuration
-{
+namespace Configuration {
 
 class Object;
 class Proxy;
 
+// clang-format off
 template<typename T, typename = void> struct CheapestType          { using Type = const T &; };
 template<typename T> struct CheapestType<T, typename std::enable_if<std::is_enum<T>::value >::type> { using Type = T; };
 template<>           struct CheapestType<bool>    { using Type = bool; };
@@ -50,14 +29,14 @@ template<>           struct CheapestType<float>   { using Type = float; };
 template<>           struct CheapestType<double>  { using Type = double; };
 template<>           struct CheapestType<QUuid>   { using Type = QUuid; };
 template<typename T> struct CheapestType<T *>     { using Type = T *; };
+// clang-format on
 
 
 class VEYON_CORE_EXPORT Property : public QObject
 {
 	Q_OBJECT
 public:
-	enum class Flag
-	{
+	enum class Flag {
 		Standard = 0x01,
 		Advanced = 0x02,
 		Hidden = 0x04,
@@ -66,19 +45,19 @@ public:
 	Q_DECLARE_FLAGS(Flags, Flag)
 	Q_FLAG(Flags)
 
-	Property( Object* object, const QString& key, const QString& parentKey,
-			  const QVariant& defaultValue, Flags flags );
+	Property(Object* object, const QString& key, const QString& parentKey,
+			 const QVariant& defaultValue, Flags flags);
 
-	Property( Proxy* proxy, const QString& key, const QString& parentKey,
-			  const QVariant& defaultValue, Flags flags );
+	Property(Proxy* proxy, const QString& key, const QString& parentKey,
+			 const QVariant& defaultValue, Flags flags);
 
 	QObject* lambdaContext() const;
 
 	QVariant variantValue() const;
 
-	void setVariantValue( const QVariant& value ) const;
+	void setVariantValue(const QVariant& value) const;
 
-	static Property* find( QObject* parent, const QString& key, const QString& parentKey );
+	static Property* find(QObject* parent, const QString& key, const QString& parentKey);
 
 	const QString& key() const
 	{
@@ -92,7 +71,7 @@ public:
 
 	QString absoluteKey() const
 	{
-		if( m_parentKey.isEmpty() )
+		if (m_parentKey.isEmpty())
 		{
 			return m_key;
 		}
@@ -117,7 +96,6 @@ private:
 	const QString m_parentKey;
 	const QVariant m_defaultValue;
 	const Flags m_flags;
-
 };
 
 
@@ -127,15 +105,15 @@ class TypedProperty : public Property
 public:
 	using Type = typename CheapestType<T>::Type;
 
-	TypedProperty( Object* object, const QString& key, const QString& parentKey,
-				   const QVariant& defaultValue, Flags flags ) :
-		Property( object, key, parentKey, defaultValue, flags )
+	TypedProperty(Object* object, const QString& key, const QString& parentKey,
+				  const QVariant& defaultValue, Flags flags) :
+		Property(object, key, parentKey, defaultValue, flags)
 	{
 	}
 
-	TypedProperty( Proxy* proxy, const QString& key, const QString& parentKey,
-				   const QVariant& defaultValue, Flags flags ) :
-		Property( proxy, key, parentKey, defaultValue, flags )
+	TypedProperty(Proxy* proxy, const QString& key, const QString& parentKey,
+				  const QVariant& defaultValue, Flags flags) :
+		Property(proxy, key, parentKey, defaultValue, flags)
 	{
 	}
 
@@ -144,9 +122,9 @@ public:
 		return variantValue().template value<T>();
 	}
 
-	void setValue( Type value ) const
+	void setValue(Type value) const
 	{
-		setVariantValue( QVariant::fromValue( value ) );
+		setVariantValue(QVariant::fromValue(value));
 	}
 };
 
@@ -154,24 +132,24 @@ template<>
 VEYON_CORE_EXPORT Password TypedProperty<Password>::value() const;
 
 template<>
-VEYON_CORE_EXPORT void TypedProperty<Password>::setValue( const Password& value ) const;
+VEYON_CORE_EXPORT void TypedProperty<Password>::setValue(const Password& value) const;
 
 
-#define DECLARE_CONFIG_PROPERTY(className,config,type, name, setter, key, parentKey, defaultValue, flags) \
-	private: \
-		const Configuration::TypedProperty<type>* m_##name{ new Configuration::TypedProperty<type>( this, QStringLiteral(key), QStringLiteral(parentKey), defaultValue, flags ) }; \
-	public: \
-		type name() const \
-		{											\
-			return m_##name->value();			\
-		} \
-		const Configuration::TypedProperty<type>& name##Property() const \
-		{ \
-			return *m_##name; \
-		} \
-		void setter( Configuration::TypedProperty<type>::Type value ) const \
-		{ \
-			m_##name->setValue( value ); \
-		}
+#define DECLARE_CONFIG_PROPERTY(className, config, type, name, setter, key, parentKey, defaultValue, flags) \
+private: \
+	const Configuration::TypedProperty<type>* m_##name{new Configuration::TypedProperty<type>(this, QStringLiteral(key), QStringLiteral(parentKey), defaultValue, flags)}; \
+public: \
+	type name() const \
+	{ \
+		return m_##name->value(); \
+	} \
+	const Configuration::TypedProperty<type>& name##Property() const \
+	{ \
+		return *m_##name; \
+	} \
+	void setter(Configuration::TypedProperty<type>::Type value) const \
+	{ \
+		m_##name->setValue(value); \
+	}
 
 }

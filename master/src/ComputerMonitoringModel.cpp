@@ -1,26 +1,5 @@
-/*
- * ComputerMonitoringModel.cpp - implementation of ComputerMonitoringModel
- *
- * Copyright (c) 2018-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2018-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "ComputerControlListModel.h"
 #include "ComputerMonitoringModel.h"
@@ -30,20 +9,20 @@
 #endif
 
 
-ComputerMonitoringModel::ComputerMonitoringModel( QObject* parent ) :
-	QSortFilterProxyModel( parent )
+ComputerMonitoringModel::ComputerMonitoringModel(QObject* parent) :
+	QSortFilterProxyModel(parent)
 {
 #if defined(QT_TESTLIB_LIB)
-	new QAbstractItemModelTester( this, QAbstractItemModelTester::FailureReportingMode::Warning, this );
+	new QAbstractItemModelTester(this, QAbstractItemModelTester::FailureReportingMode::Warning, this);
 #endif
 
-	setFilterCaseSensitivity( Qt::CaseInsensitive );
-	setUserLoginNameRole( ComputerControlListModel::UserLoginNameRole );
+	setFilterCaseSensitivity(Qt::CaseInsensitive);
+	setUserLoginNameRole(ComputerControlListModel::UserLoginNameRole);
 }
 
 
 
-void ComputerMonitoringModel::setStateRole( int role )
+void ComputerMonitoringModel::setStateRole(int role)
 {
 	beginResetModel();
 	m_stateRole = role;
@@ -52,7 +31,7 @@ void ComputerMonitoringModel::setStateRole( int role )
 
 
 
-void ComputerMonitoringModel::setUserLoginNameRole( int role )
+void ComputerMonitoringModel::setUserLoginNameRole(int role)
 {
 	beginResetModel();
 	m_userLoginNameRole = role;
@@ -61,7 +40,7 @@ void ComputerMonitoringModel::setUserLoginNameRole( int role )
 
 
 
-void ComputerMonitoringModel::setStateFilter( ComputerControlInterface::State state )
+void ComputerMonitoringModel::setStateFilter(ComputerControlInterface::State state)
 {
 	beginResetModel();
 	m_stateFilter = state;
@@ -70,9 +49,9 @@ void ComputerMonitoringModel::setStateFilter( ComputerControlInterface::State st
 
 
 
-void ComputerMonitoringModel::setFilterNonEmptyUserLoginNames( bool enabled )
+void ComputerMonitoringModel::setFilterNonEmptyUserLoginNames(bool enabled)
 {
-	if( enabled != m_filterNonEmptyUserLoginNames )
+	if (enabled != m_filterNonEmptyUserLoginNames)
 	{
 		beginResetModel();
 		m_filterNonEmptyUserLoginNames = enabled;
@@ -82,23 +61,26 @@ void ComputerMonitoringModel::setFilterNonEmptyUserLoginNames( bool enabled )
 
 
 
-bool ComputerMonitoringModel::filterAcceptsRow( int sourceRow, const QModelIndex& sourceParent ) const
+bool ComputerMonitoringModel::filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const
 {
-	if( m_stateFilter != ComputerControlInterface::State::None &&
+	if (m_stateFilter != ComputerControlInterface::State::None &&
 		m_stateRole >= 0 &&
-		sourceModel()->data( sourceModel()->index( sourceRow, 0, sourceParent ),
-							 m_stateRole ).value<ComputerControlInterface::State>() != m_stateFilter )
+		sourceModel()->data(sourceModel()->index(sourceRow, 0, sourceParent),
+							m_stateRole)
+				.value<ComputerControlInterface::State>() != m_stateFilter)
 	{
 		return false;
 	}
 
-	if( m_filterNonEmptyUserLoginNames &&
+	if (m_filterNonEmptyUserLoginNames &&
 		userLoginNameRole() >= 0 &&
-		sourceModel()->data( sourceModel()->index( sourceRow, 0, sourceParent ),
-							 m_userLoginNameRole ).toString().isEmpty() )
+		sourceModel()->data(sourceModel()->index(sourceRow, 0, sourceParent),
+							m_userLoginNameRole)
+			.toString()
+			.isEmpty())
 	{
 		return false;
 	}
 
-	return QSortFilterProxyModel::filterAcceptsRow( sourceRow, sourceParent );
+	return QSortFilterProxyModel::filterAcceptsRow(sourceRow, sourceParent);
 }

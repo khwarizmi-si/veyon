@@ -1,26 +1,5 @@
-/*
- * Feature.h - declaration of the Feature class
- *
- * Copyright (c) 2017-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
@@ -37,8 +16,7 @@ class VEYON_CORE_EXPORT Feature
 public:
 	using Uid = QUuid;
 
-	enum class Flag
-	{
+	enum class Flag {
 		None = 0x0000,
 		Mode = 0x0001,
 		Action = 0x0002,
@@ -51,37 +29,37 @@ public:
 		Worker = 0x0400,
 		Builtin = 0x1000,
 		AllComponents = Master | Service | Worker
-	} ;
+	};
 
 	Q_DECLARE_FLAGS(Flags, Flag)
 	Q_FLAG(Flags)
 
-	explicit Feature( const QString& name,
-					  Flags flags,
-					  Uid uid,
-					  Uid parentUid,
-					  const QString& displayName,
-					  const QString& displayNameActive,
-					  const QString& description,
-					  const QString& iconUrl = {},
-					  const QKeySequence& shortcut = {} ) :
-		m_name( name ),
-		m_flags( flags ),
-		m_uid( uid ),
-		m_parentUid( parentUid ),
-		m_displayName( displayName ),
-		m_displayNameActive( displayNameActive ),
-		m_description( description ),
-		m_iconUrl( iconUrl ),
-		m_shortcut( shortcut )
+	explicit Feature(const QString& name,
+					 Flags flags,
+					 Uid uid,
+					 Uid parentUid,
+					 const QString& displayName,
+					 const QString& displayNameActive,
+					 const QString& description,
+					 const QString& iconUrl = {},
+					 const QKeySequence& shortcut = {}) :
+		m_name(name),
+		m_flags(flags),
+		m_uid(uid),
+		m_parentUid(parentUid),
+		m_displayName(displayName),
+		m_displayNameActive(displayNameActive),
+		m_description(description),
+		m_iconUrl(iconUrl),
+		m_shortcut(shortcut)
 	{
 	}
 
-	explicit Feature( Uid uid = Uid() ) :
+	explicit Feature(Uid uid = Uid()) :
 		m_name(),
-		m_flags( Flag::None ),
-		m_uid( uid ),
-		m_parentUid( QUuid() ),
+		m_flags(Flag::None),
+		m_uid(uid),
+		m_parentUid(QUuid()),
 		m_displayName(),
 		m_displayNameActive(),
 		m_description(),
@@ -90,22 +68,22 @@ public:
 	{
 	}
 
-	Feature( const Feature& other ) :
-		m_name( other.name() ),
-		m_flags( other.flags() ),
-		m_uid( other.uid() ),
-		m_parentUid( other.parentUid() ),
-		m_displayName( other.displayName() ),
-		m_displayNameActive( other.displayNameActive() ),
-		m_description( other.description() ),
-		m_iconUrl( other.iconUrl() ),
-		m_shortcut( other.shortcut() )
+	Feature(const Feature& other) :
+		m_name(other.name()),
+		m_flags(other.flags()),
+		m_uid(other.uid()),
+		m_parentUid(other.parentUid()),
+		m_displayName(other.displayName()),
+		m_displayNameActive(other.displayNameActive()),
+		m_description(other.description()),
+		m_iconUrl(other.iconUrl()),
+		m_shortcut(other.shortcut())
 	{
 	}
 
 	~Feature() = default;
 
-	Feature& operator=( const Feature& other )
+	Feature& operator=(const Feature& other)
 	{
 		m_name = other.name();
 		m_flags = other.flags();
@@ -120,12 +98,12 @@ public:
 		return *this;
 	}
 
-	bool operator==( const Feature& other ) const
+	bool operator==(const Feature& other) const
 	{
 		return other.uid() == uid();
 	}
 
-	bool operator!=( const Feature& other ) const
+	bool operator!=(const Feature& other) const
 	{
 		return other.uid() != uid();
 	}
@@ -135,9 +113,9 @@ public:
 		return m_flags != QFlags<Flag>::Int(Flag::None);
 	}
 
-	bool testFlag( Flag flag ) const
+	bool testFlag(Flag flag) const
 	{
-		return m_flags.testFlag( flag );
+		return m_flags.testFlag(flag);
 	}
 
 	const QString& name() const
@@ -155,7 +133,7 @@ public:
 		return m_parentUid;
 	}
 
-	void setParentUid( Uid uid )
+	void setParentUid(Uid uid)
 	{
 		m_parentUid = uid;
 	}
@@ -165,7 +143,7 @@ public:
 		return m_displayName;
 	}
 
-	void setDisplayName( const QString& displayName )
+	void setDisplayName(const QString& displayName)
 	{
 		m_displayName = displayName;
 	}
@@ -185,7 +163,7 @@ public:
 		return m_iconUrl;
 	}
 
-	void setIconUrl( const QString& iconUrl )
+	void setIconUrl(const QString& iconUrl)
 	{
 		m_iconUrl = iconUrl;
 	}
@@ -210,7 +188,6 @@ private:
 	QString m_description;
 	QString m_iconUrl;
 	QKeySequence m_shortcut;
-
 };
 
 Q_DECLARE_OPERATORS_FOR_FLAGS(Feature::Flags)

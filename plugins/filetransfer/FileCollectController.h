@@ -1,26 +1,5 @@
-/*
- * FileCollectController.h - declaration of FileCollectController class
- *
- * Copyright (c) 2025-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2025-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
@@ -66,6 +45,13 @@ public:
 	};
 	Q_ENUM(CollectedFilesGroupingAttribute)
 
+	enum class SubfolderHandling {
+		Default,
+		NonRecursive,
+		Recursive,
+	};
+	Q_ENUM(SubfolderHandling)
+
 	explicit FileCollectController(FileTransferPlugin* plugin);
 	~FileCollectController() override;
 
@@ -79,10 +65,29 @@ public:
 	void setInterfaces(const ComputerControlInterfaceList& computerControlInterfaces);
 	void setCollectionName(const QString& collectionName);
 
+	void setCollectSourceDirectory(const QString& sourceDir);
+	void setFilePattern(const QString& pattern);
+	void setSubfolderHandling(SubfolderHandling subfolderHandling);
+	void setDestinationDirectory(const QString& destDir);
+
+	QString collectSourceDirectory() const { return m_collectSourceDirectory; }
+	QString filePattern() const { return m_filePattern; }
+
+	QString destinationDirectory() const
+	{
+		return m_destinationDirectory;
+	}
+
 	QString outputDirectory() const;
 
 	QString outputFilePath(ComputerControlInterface::Pointer computerControlInterface,
-						   const QString& fileName) const;
+						   const QString& remoteFileName) const;
+
+	// maps characters not allowed in file names to "_"
+	static QString safeGroupingValue(QString value);
+	static QString withoutHiddenComponents(const QString& relativePath);
+	static bool hasHiddenDirectory(const QString& baseDirectory, const QString& outputDirectory);
+	static QString unusedFilePath(const QString& filePath);
 
 	void start();
 	void stop();
@@ -128,8 +133,14 @@ Q_SIGNALS:
 	void finished();
 
 private:
+	// returns the collection if it exists and is neither finished nor cancelled, otherwise nullptr
+	FileCollection* activeCollection(const ComputerControlInterface::Pointer& computerControlInterface,
+									 FileCollection::Id collectionId);
 	void initiateNextFileTransfer(ComputerControlInterface::Pointer computerControlInterface,
 								  FileCollection& collection);
+	// records the current file as not collected and continues with the next one
+	void skipFailedFile(ComputerControlInterface::Pointer computerControlInterface,
+						FileCollection& collection, const QString& reason);
 
 	FileTransferPlugin* m_plugin = nullptr;
 
@@ -141,6 +152,9 @@ private:
 	CollectedFilesGroupingMode m_collectedFilesGroupingMode;
 	std::array<CollectedFilesGroupingAttribute, 3> m_collectedFilesGroupingAttributes;
 
-	bool m_running = false;
+	QString m_collectSourceDirectory;
+	QString m_filePattern;
+	SubfolderHandling m_subfolderHandling = SubfolderHandling::Default;
 
+	bool m_running = false;
 };

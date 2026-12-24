@@ -1,47 +1,29 @@
-/*
- * LinuxInputDeviceFunctions.h - declaration of LinuxInputDeviceFunctions class
- *
- * Copyright (c) 2017-2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2017-2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #pragma once
 
 #include "PlatformInputDeviceFunctions.h"
 
-// clazy:excludeall=copyable-polymorphic
+class InputBlockHelper;
 
 class LinuxInputDeviceFunctions : public PlatformInputDeviceFunctions
 {
 public:
-	LinuxInputDeviceFunctions() = default;
-	virtual ~LinuxInputDeviceFunctions() = default;
+	LinuxInputDeviceFunctions();
+	~LinuxInputDeviceFunctions();
 
 	void enableInputDevices() override;
 	void disableInputDevices() override;
 
-	KeyboardShortcutTrapper* createKeyboardShortcutTrapper( QObject* parent ) override;
+	KeyboardShortcutTrapper* createKeyboardShortcutTrapper(QObject* parent) override;
 
 private:
 	void setEmptyKeyMapTable();
 	void restoreKeyMapTable();
+
+	void disableInputDevicesWayland();
+	void enableInputDevicesWayland();
 
 	bool m_inputDevicesDisabled{false};
 	void* m_origKeyTable{nullptr};
@@ -50,4 +32,6 @@ private:
 	int m_keyCodeCount{0};
 	int m_keySymsPerKeyCode{0};
 
+	const bool m_isWaylandSession;
+	InputBlockHelper* m_inputBlockHelper{nullptr};
 };

@@ -35,7 +35,7 @@ makensis veyon.nsi
 
 popd > /dev/null
 
-installers=( "${install_files}"/veyon-*setup.exe veyon-*setup.exe )
+installers=( "${install_files}"/veyon-*setup.exe )
 if [ "${#installers[@]}" -eq 0 ]; then
 	echo "ERROR: base installer was not produced by NSIS" >&2
 	exit 1

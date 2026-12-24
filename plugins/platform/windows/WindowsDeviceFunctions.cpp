@@ -1,26 +1,5 @@
-/*
- * WindowsDeviceFunctions.cpp - implementation of WindowsDeviceFunctions class
- *
- * Copyright (c) 2026 Tobias Junghans <tobydox@veyon.io>
- *
- * This file is part of Veyon - https://veyon.io
- *
- * This program is free software; you can redistribute it and/or
- * modify it under the terms of the GNU General Public
- * License as published by the Free Software Foundation; either
- * version 2 of the License, or (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- * General Public License for more details.
- *
- * You should have received a copy of the GNU General Public
- * License along with this program (see COPYING); if not, write to the
- * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
- * Boston, MA 02111-1307, USA.
- *
- */
+// SPDX-FileCopyrightText: 2026 Tobias Junghans <tobydox@veyon.io>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <windows.h>
 #include <setupapi.h>
@@ -135,37 +114,37 @@ static bool looksLikeTouchpad(const QString& name,
 	const QString allText = nameText + u'\n' + manufacturerText + u'\n' + idText;
 
 	const bool mentionsTouchpad =
-			nameText.contains(QStringLiteral("touchpad")) ||
-			nameText.contains(QStringLiteral("touch pad")) ||
-			nameText.contains(QStringLiteral("precision touchpad")) ||
-			nameText.contains(QStringLiteral("precision touch pad"));
+		nameText.contains(QStringLiteral("touchpad")) ||
+		nameText.contains(QStringLiteral("touch pad")) ||
+		nameText.contains(QStringLiteral("precision touchpad")) ||
+		nameText.contains(QStringLiteral("precision touch pad"));
 
 	const bool mentionsKnownTouchpadVendor =
-			manufacturerText.contains(QStringLiteral("synaptics")) ||
-			manufacturerText.contains(QStringLiteral("elan")) ||
-			manufacturerText.contains(QStringLiteral("alps")) ||
-			manufacturerText.contains(QStringLiteral("sentelic")) ||
-			manufacturerText.contains(QStringLiteral("cypress")) ||
-			nameText.contains(QStringLiteral("synaptics")) ||
-			nameText.contains(QStringLiteral("elan")) ||
-			nameText.contains(QStringLiteral("alps")) ||
-			nameText.contains(QStringLiteral("sentelic")) ||
-			nameText.contains(QStringLiteral("cypress"));
+		manufacturerText.contains(QStringLiteral("synaptics")) ||
+		manufacturerText.contains(QStringLiteral("elan")) ||
+		manufacturerText.contains(QStringLiteral("alps")) ||
+		manufacturerText.contains(QStringLiteral("sentelic")) ||
+		manufacturerText.contains(QStringLiteral("cypress")) ||
+		nameText.contains(QStringLiteral("synaptics")) ||
+		nameText.contains(QStringLiteral("elan")) ||
+		nameText.contains(QStringLiteral("alps")) ||
+		nameText.contains(QStringLiteral("sentelic")) ||
+		nameText.contains(QStringLiteral("cypress"));
 
 	const bool mentionsI2cHid =
-			allText.contains(QStringLiteral("i2c hid")) ||
-			allText.contains(QStringLiteral("hidi2c"));
+		allText.contains(QStringLiteral("i2c hid")) ||
+		allText.contains(QStringLiteral("hidi2c"));
 
 	const bool looksLikeTouchscreenOrPen =
-			allText.contains(QStringLiteral("touch screen")) ||
-			allText.contains(QStringLiteral("touchscreen")) ||
-			allText.contains(QStringLiteral("digitizer")) ||
-			allText.contains(QStringLiteral("pen")) ||
-			allText.contains(QStringLiteral("stylus"));
+		allText.contains(QStringLiteral("touch screen")) ||
+		allText.contains(QStringLiteral("touchscreen")) ||
+		allText.contains(QStringLiteral("digitizer")) ||
+		allText.contains(QStringLiteral("pen")) ||
+		allText.contains(QStringLiteral("stylus"));
 
 	const bool looksLikeMouseOnly =
-			nameText.contains(QStringLiteral("mouse")) &&
-			!mentionsTouchpad;
+		nameText.contains(QStringLiteral("mouse")) &&
+		!mentionsTouchpad;
 
 	if (looksLikeTouchscreenOrPen || looksLikeMouseOnly)
 	{
@@ -201,31 +180,31 @@ static bool looksLikeTouchscreen(const QString& name,
 	const QString allText = nameText + u'\n' + manufacturerText + u'\n' + idText;
 
 	const bool mentionsTouchscreen =
-			nameText.contains(QStringLiteral("touch screen")) ||
-			nameText.contains(QStringLiteral("touchscreen")) ||
-			nameText.contains(QStringLiteral("hid-compliant touch screen")) ||
-			nameText.contains(QStringLiteral("hid compliant touch screen"));
+		nameText.contains(QStringLiteral("touch screen")) ||
+		nameText.contains(QStringLiteral("touchscreen")) ||
+		nameText.contains(QStringLiteral("hid-compliant touch screen")) ||
+		nameText.contains(QStringLiteral("hid compliant touch screen"));
 
 	const bool mentionsTouchscreenInIds =
-			idText.contains(QStringLiteral("touch screen")) ||
-			idText.contains(QStringLiteral("touchscreen"));
+		idText.contains(QStringLiteral("touch screen")) ||
+		idText.contains(QStringLiteral("touchscreen"));
 
 	const bool mentionsDigitizer =
-			nameText.contains(QStringLiteral("digitizer")) ||
-			manufacturerText.contains(QStringLiteral("digitizer"));
+		nameText.contains(QStringLiteral("digitizer")) ||
+		manufacturerText.contains(QStringLiteral("digitizer"));
 
 	const bool looksLikeTouchpad =
-			allText.contains(QStringLiteral("touchpad")) ||
-			allText.contains(QStringLiteral("touch pad")) ||
-			allText.contains(QStringLiteral("precision touchpad")) ||
-			allText.contains(QStringLiteral("precision touch pad"));
+		allText.contains(QStringLiteral("touchpad")) ||
+		allText.contains(QStringLiteral("touch pad")) ||
+		allText.contains(QStringLiteral("precision touchpad")) ||
+		allText.contains(QStringLiteral("precision touch pad"));
 
 	const bool looksLikePenOnly =
-			allText.contains(QStringLiteral("pen")) ||
-			allText.contains(QStringLiteral("stylus"));
+		allText.contains(QStringLiteral("pen")) ||
+		allText.contains(QStringLiteral("stylus"));
 
 	const bool looksLikeMouse =
-			nameText.contains(QStringLiteral("mouse"));
+		nameText.contains(QStringLiteral("mouse"));
 
 	if (looksLikeTouchpad || looksLikeMouse)
 	{
@@ -256,7 +235,7 @@ bool WindowsDeviceFunctions::setDeviceState(const Device& device, State state)
 	}
 
 	const HDEVINFO deviceInfoSet =
-			SetupDiGetClassDevsW(nullptr, nullptr, nullptr, DIGCF_PRESENT | DIGCF_ALLCLASSES);
+		SetupDiGetClassDevsW(nullptr, nullptr, nullptr, DIGCF_PRESENT | DIGCF_ALLCLASSES);
 
 	if (deviceInfoSet == INVALID_HANDLE_VALUE)
 	{

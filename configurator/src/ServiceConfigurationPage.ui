@@ -32,6 +32,26 @@
         </property>
        </widget>
       </item>
+      <item row="4" column="0">
+       <widget class="QLabel" name="serverConnectionLimitLabel">
+        <property name="text">
+         <string>Maximum simultaneous server connections</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="1">
+       <widget class="QSpinBox" name="serverConnectionLimit">
+        <property name="toolTip">
+         <string>Limits simultaneous remote connections to protect the server against resource exhaustion.</string>
+        </property>
+        <property name="minimum">
+         <number>1</number>
+        </property>
+        <property name="maximum">
+         <number>10000</number>
+        </property>
+       </widget>
+      </item>
       <item row="0" column="0" colspan="2">
        <widget class="QCheckBox" name="isTrayIconHidden">
         <property name="text">
@@ -388,9 +408,9 @@ Typically this is required to support terminal servers.</string>
       <item row="2" column="1">
        <widget class="QLineEdit" name="sessionMetaDataRegistryKey">
         <property name="toolTip">
-         <string>Optionally enter a regular expression with a capture to extract a part of the computer name and use it as the display name for the computer.
+         <string>Enter the full path of a registry value to read in the context of the session user.
 
-Example: [^-]*-(PC[0-9]*)</string>
+Example: HKEY_CURRENT_USER\Software\Example\ValueName</string>
         </property>
        </widget>
       </item>
@@ -423,6 +443,7 @@ Example: [^-]*-(PC[0-9]*)</string>
   <tabstop>activeSessionModeEnabled</tabstop>
   <tabstop>multiSessionModeEnabled</tabstop>
   <tabstop>maximumSessionCount</tabstop>
+  <tabstop>serverConnectionLimit</tabstop>
   <tabstop>veyonServerPort</tabstop>
   <tabstop>vncServerPort</tabstop>
   <tabstop>featureWorkerManagerPort</tabstop>
